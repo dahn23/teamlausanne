@@ -766,6 +766,11 @@ input.pd-native{display:none}
    pastille. La direction voit une pastille cliquable pour chaque prof de la
    journée (db/260) : l'anneau sur toutes les aurait vidé de son sens. */
 .et-presence.et-mine{box-shadow:inset 0 0 0 2px var(--blue)}
+/* Tous les élèves sont pointés, l'après-midi du prof ne l'est pas : la grille
+   paraît finie, et c'est là qu'on oublie son propre clic. La pastille le dit
+   plutôt que d'attendre qu'on y pense. */
+.et-presence.et-aconfirmer{box-shadow:inset 0 0 0 2px #d08700;background:#fff6e5;color:#7a5618}
+.et-presence.et-aconfirmer::after{content:" — à confirmer";font-weight:600;opacity:.85}
 /* Jour qui n'est pas attribué à ce prof : toute la ligne grisée */
 .et-cal tr.et-notmine td,.et-cal tr.et-notmine th{background:#eceef2;color:var(--muted)}
 /* ---- Leçons privées de tennis dans le calendrier des études ----

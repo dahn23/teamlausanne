@@ -901,8 +901,20 @@ dans **Par jeune**.
 
 ### Confirmer son après-midi d'études (prof)
 
-Dans **Études › Calendrier**, chaque journée porte le nom de son ou ses
-profs sous la date. **Cliquez sur votre nom** pour confirmer :
+Après votre après-midi, deux gestes dans **Études › Calendrier**, dans cet
+ordre :
+
+1. **pointez vos élèves** — un clic par case : présent, en retard, absent,
+   pas prévu, puis vide à nouveau ;
+2. **confirmez votre après-midi** — cliquez sur votre nom sous la date.
+
+Dès que toutes les cases d'élèves de la journée sont remplies, votre pastille
+passe en **orange** et affiche *« — à confirmer »* : c'est le second geste
+qui reste à faire. La grille a l'air finie à ce moment-là, et c'est
+précisément là qu'on oublie son propre clic.
+
+Chaque journée porte le nom de son ou ses profs sous la date. **Cliquez sur
+votre nom** pour confirmer :
 
 - un clic → **présent**, l'écran demande vos heures (4 par défaut) ;
 - un deuxième clic → **absent** ;

@@ -23917,6 +23917,7 @@ async function loadEtudesCalendar() {
   }));
   cont.querySelectorAll(".et-presence").forEach((b) => b.addEventListener("click", () => etProfPresence(b)));
   cont.querySelectorAll(".et-prof-edit").forEach((b) => b.addEventListener("click", () => openEtProfModal(b.dataset.day, b.dataset.date)));
+  for (const d of days) etMajRappel(d.id);
   if (!$("et-prof-save").dataset.w) {
     $("et-prof-save").dataset.w = "1";
     $("et-prof-save").addEventListener("click", saveEtProfModal);
@@ -23985,10 +23986,26 @@ function etProfCellHtml(dayId, dayProfs, profOptions, canEdit) {
 async function etCycle(cell) {
   const next = etNext(cell.dataset.status);
   const { error } = await sb.rpc("set_etudes_attendance", { p_day: cell.dataset.day, p_youth: cell.dataset.youth, p_status: next || "neutral" });
-  if (error) { alert(error.message); return; }
+  if (error) { uiAlert(error.message); return; }
   cell.dataset.status = next;
-  cell.className = "att-chip et-cell " + ET_CLS[next];
+  // On ne remplace QUE la classe de statut : réécrire className en entier
+  // emportait l'anneau « élève attendu » (.et-due) et la pastille de leçon
+  // privée (.et-cell-priv), et la grille perdait ses repères au premier clic.
+  for (const c of Object.values(ET_CLS)) cell.classList.remove(c);
+  cell.classList.add(ET_CLS[next]);
   cell.textContent = ET_LBL[next];
+  etMajRappel(cell.dataset.day);
+}
+// Tous les élèves pointés, mais le prof n'a pas encore confirmé SON après-midi :
+// c'est le geste qu'on oublie, parce que la grille paraît finie. Sa pastille
+// passe en orange et le dit. Simple rappel — le serveur reste seul juge de ce
+// qui est validable (db/261), donc un rappel faux ne casse rien.
+function etMajRappel(dayId) {
+  const moi = document.querySelector(`.et-presence.et-mine[data-day="${dayId}"]`);
+  if (!moi) return;
+  const cases = [...document.querySelectorAll(`.et-cell[data-day="${dayId}"]`)];
+  const tout = cases.length > 0 && cases.every((c) => c.dataset.status);
+  moi.classList.toggle("et-aconfirmer", tout && !moi.dataset.status);
 }
 // ---- Réglages : générer le calendrier d'une saison ----
 async function loadEtudesReglages() {
