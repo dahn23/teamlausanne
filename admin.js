@@ -11286,7 +11286,7 @@ async function loadHeures() {
   const isManager = hasAny(myAppRoles, ["superadmin", "admin", "secretaire", "head_coach"]);
   applyHeuresSub();
   if (isManager) {
-    const [{ data, error }, pa] = await Promise.all([sb.rpc("staff_hours_month", { p_ym: heuresYm }), sb.rpc("prive_adultes_month", { p_ym: heuresYm }), loadSalSlips(), loadPaieMois(), loadSurFacture(), loadPaiements()]);
+    const [{ data, error }, pa] = await Promise.all([sb.rpc("staff_hours_month", { p_ym: heuresYm }), sb.rpc("prive_adultes_month", { p_ym: heuresYm }), loadSalSlips(), loadPaieMois(), loadSurFacture(), loadPaiements(), loadCoachOk()]);
     heuresData = error ? { coaches: [], profs: [] } : (data || { coaches: [], profs: [] });
     heuresPa = pa.error ? [] : (pa.data || []);
     renderHeures();
@@ -11544,6 +11544,57 @@ async function sfDemander(pids) {
 // Les compensés (pays_in_kind) n'attendent aucun virement : leur travail est
 // déduit de leur propre facture. Ils sont hors décompte, pas en dette.
 let payList = [];
+
+/* « Validé » — la coche qui dit « c'est bien ça qu'il touche » (db/257).
+   ⚠ À ne pas confondre avec les deux marques voisines, sur la même ligne :
+     · « ✓ 26/26 » est CALCULÉ — combien de séances ont leur appel fait ;
+     · « ✓ payé » dit que le virement est parti.
+   Celle-ci est une DÉCISION : quelqu'un a lu le mois de cette personne et
+   l'approuve. On enregistre les heures et le montant AU MOMENT DU CLIC :
+   si le total bouge après coup, la coche le dit au lieu de mentir. */
+let okList = [];
+async function loadCoachOk() {
+  if (!canSalaries()) { okList = []; return; }
+  const { data } = await sb.from("payroll_coach_ok").select("*").eq("ym", heuresYm);
+  okList = data || [];
+}
+const okDe = (pid) => okList.find((r) => r.person_id === pid);
+const okBouge = (o, h) => !!o && Math.abs(Number(o.heures) - h) > 0.001;
+
+function okCell(x) {
+  const o = okDe(x.person_id), h = Number(x.hours) || 0;
+  if (!o) {
+    return `<td class="sal-col"><button type="button" class="ghost ok-tog" data-pid="${x.person_id}"
+      title="Valider ce décompte : c'est bien ce qu'il ou elle touche ce mois-ci">valider</button></td>`;
+  }
+  const bouge = okBouge(o, h);
+  const quand = o.validated_at ? " le " + dFD(o.validated_at) : "";
+  return `<td class="sal-col"><button type="button" class="${bouge ? "ok-drift" : "ok-on"} ok-tog" data-pid="${x.person_id}"
+    title="${bouge
+      ? `Validé à ${o.heures} h${quand}, mais le décompte est aujourd'hui à ${h} h — cliquer pour revalider`
+      : `Validé${quand} — cliquer pour retirer la validation`}">${bouge ? `⚠ ${o.heures} h` : "✓ validé"}</button></td>`;
+}
+
+async function okToggle(pid) {
+  const x = [...(heuresData.coaches || []), ...(heuresData.profs || [])].find((r) => r.person_id === pid);
+  if (!x) return;
+  const o = okDe(pid), h = Number(x.hours) || 0;
+  // Une coche PÉRIMÉE se revalide au clic (on reprend le nouveau total) ;
+  // une coche à jour se retire. Sans cette distinction, corriger une coche
+  // périmée demanderait deux clics dont le premier efface la trace.
+  if (o && !okBouge(o, h)) {
+    const { error } = await sb.from("payroll_coach_ok").delete().eq("ym", heuresYm).eq("person_id", pid);
+    if (error) return uiAlert("Échec : " + error.message);
+  } else {
+    const { error } = await sb.from("payroll_coach_ok").upsert({
+      ym: heuresYm, person_id: pid, heures: h, montant: heAmount(x).total ?? null,
+      validated_at: new Date().toISOString(), validated_by: meId,
+    }, { onConflict: "ym,person_id" });
+    if (error) return uiAlert("Échec : " + error.message);
+  }
+  await loadCoachOk();
+  renderHeures();
+}
 
 async function loadPaiements() {
   if (!canSalaries()) { payList = []; return; }
@@ -11838,6 +11889,7 @@ function renderHeures() {
       <td>${allVal ? '<span class="he-val">✓ ' + x.courses + "/" + x.total_courses + "</span>" : '<span class="muted">' + x.courses + "/" + x.total_courses + "</span>"}</td>
       ${salExtraCell(x.person_id, x.extra)}
       ${salNetCell(x.person_id)}
+      ${okCell(x)}
       ${payCell(x)}
       <td class="he-acts"><button class="ghost he-detail" data-id="${x.person_id}" data-name="${esc(x.name)}">Détail</button></td></tr>`;
   }).join("");
@@ -11857,11 +11909,13 @@ function renderHeures() {
       <td>${allVal ? '<span class="he-val">✓ ' + x.days + "/" + x.total_days + "</span>" : '<span class="muted">' + x.days + "/" + x.total_days + "</span>"}</td>
       ${salExtraCell(x.person_id, x.extra)}
       ${salNetCell(x.person_id)}
+      ${okCell(x)}
       ${payCell(x)}
       <td></td></tr>`;
   }).join("");
   document.querySelectorAll("#heures-coaches .he-detail").forEach((b) => b.addEventListener("click", () => coachDetail(b.dataset.id, b.dataset.name)));
   document.querySelectorAll("#view-heures .pay-tog").forEach((b) => b.addEventListener("click", () => payToggle(b.dataset.pid)));
+  document.querySelectorAll("#view-heures .ok-tog").forEach((b) => b.addEventListener("click", () => okToggle(b.dataset.pid)));
   // .sal-col = colonnes de la fiche de paie ; .pay-col = tarif, montant, IBAN.
   // Les deux ne s'affichent que pour qui peut voir la paie. Le SERVEUR ne
   // renvoie plus tarif/montant/IBAN aux autres (db/230) : ce masquage n'est

@@ -825,6 +825,36 @@ Pour qui n'a pas la paie, ces colonnes ne sont pas seulement masquées : le
 serveur ne les envoie pas (db/230). Jusqu'au 06.11.2026 elles partaient dans
 le navigateur de tout head coach — tarif, montant et IBAN de chaque collègue.
 
+### Les trois marques d'une ligne, et ce qu'elles veulent dire
+
+Elles se suivent sur la même ligne et on les confond facilement. Elles
+répondent à trois questions différentes :
+
+| Colonne | Qui la pose | Ce qu'elle dit |
+|---|---|---|
+| **Validé** — *« ✓ 25/26 »* | personne, c'est calculé | combien de séances ont leur **appel fait** |
+| **Bon à payer** | **vous**, d'un clic | vous avez **relu ce décompte** et c'est bien ce que cette personne touche |
+| **Payé** | **vous**, d'un clic | le **virement est parti** |
+
+**« Bon à payer »** est la marque qui manquait. Avant, rien ne distinguait un
+décompte « pas encore regardé » d'un décompte « regardé et bon » : on
+recommençait la lecture à chaque passage. Maintenant on coche, et on ne
+revient que sur ce qui n'est pas coché.
+
+⚠ **La coche retient le total du moment.** Si le décompte bouge après
+coup — une séance validée, une absence corrigée — la coche passe à
+l'orange et affiche le chiffre approuvé : *« ⚠ 23,25 h »* alors que la ligne
+en montre 24,25. Un clic de plus la remet à jour sur le nouveau total. Sans
+cela, une coche posée en début de mois continuerait d'approuver un montant
+qui n'existe plus.
+
+Cliquer sur une coche **à jour** la retire. Cliquer sur une coche **périmée**
+la revalide — ce qui est presque toujours ce qu'on veut, et évite d'effacer
+la trace pour la reposer juste après.
+
+Réservé à **admin, superadmin ou l'étiquette « Paie (salaires) »** : décider
+de ce qu'on verse n'est pas la même chose que voir les heures de l'équipe.
+
 ### Mes heures et mes fiches de salaire
 
 Tout le monde, coach ou prof, a son propre bloc en haut de l'onglet Heures —

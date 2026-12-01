@@ -21,7 +21,7 @@
   <!-- Poppins : la police de l'interface (console + Mon espace). Noto Sans reste
        en repli, il est prevu par la charte. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" />
-  <link rel="stylesheet" href="style.css?v=422" />
+  <link rel="stylesheet" href="style.css?v=423" />
   <!-- Filet de diagnostic : admin.js est un module, et une seule erreur de
        syntaxe y empeche l'analyse du fichier entier — aucun gestionnaire pose,
        .side et .admin-main restent a opacity 0. L'utilisateur voit une page
@@ -2451,10 +2451,10 @@
           <div id="heures-surfacture"></div>
           <div id="heures-salaires"></div>
           <h2 style="margin:14px 0 6px;font-size:1.05rem">Coachs — cours</h2>
-          <div class="table-wrap"><table class="crm-table"><thead><tr><th>Coach</th><th>Cours</th><th>Heures</th><th class="pay-col">Tarif/h</th><th class="pay-col">Montant</th><th class="pay-col">IBAN</th><th>Validé</th><th class="sal-col" title="Montant brut ajouté au salaire ou aux heures × tarif">Extra (brut)</th><th class="sal-col">Net à payer</th><th class="sal-col" title="Virement effectué pour ce mois">Payé</th><th></th></tr></thead><tbody id="heures-coaches"></tbody></table>
+          <div class="table-wrap"><table class="crm-table"><thead><tr><th>Coach</th><th>Cours</th><th>Heures</th><th class="pay-col">Tarif/h</th><th class="pay-col">Montant</th><th class="pay-col">IBAN</th><th>Validé</th><th class="sal-col" title="Montant brut ajouté au salaire ou aux heures × tarif">Extra (brut)</th><th class="sal-col">Net à payer</th><th class="sal-col" title="Décompte relu et approuvé : c’est bien ce que cette personne touche ce mois-ci. À distinguer de la colonne « Validé », qui compte les appels faits.">Bon à payer</th><th class="sal-col" title="Virement effectué pour ce mois">Payé</th><th></th></tr></thead><tbody id="heures-coaches"></tbody></table>
             <p id="heures-coaches-empty" class="muted" hidden style="font-size:.85rem">Aucun cours ce mois-ci.</p></div>
           <h2 style="margin:22px 0 6px;font-size:1.05rem">Profs — études</h2>
-          <div class="table-wrap"><table class="crm-table"><thead><tr><th>Prof</th><th>Après-midis</th><th>Heures</th><th class="pay-col">Tarif</th><th class="pay-col">Montant</th><th class="pay-col">IBAN</th><th>Validé</th><th class="sal-col" title="Montant brut ajouté">Extra (brut)</th><th class="sal-col">Net à payer</th><th class="sal-col" title="Virement effectué pour ce mois">Payé</th><th></th></tr></thead><tbody id="heures-profs"></tbody></table>
+          <div class="table-wrap"><table class="crm-table"><thead><tr><th>Prof</th><th>Après-midis</th><th>Heures</th><th class="pay-col">Tarif</th><th class="pay-col">Montant</th><th class="pay-col">IBAN</th><th>Validé</th><th class="sal-col" title="Montant brut ajouté">Extra (brut)</th><th class="sal-col">Net à payer</th><th class="sal-col" title="Décompte relu et approuvé : c’est bien ce que cette personne touche ce mois-ci. À distinguer de la colonne « Validé », qui compte les appels faits.">Bon à payer</th><th class="sal-col" title="Virement effectué pour ce mois">Payé</th><th></th></tr></thead><tbody id="heures-profs"></tbody></table>
             <p id="heures-profs-empty" class="muted" hidden style="font-size:.85rem">Aucun prof assigné ce mois-ci (voir Études › Profs).</p></div>
           </div><!-- /heures-recap -->
         </div>

@@ -4778,6 +4778,17 @@ tr.enc-ok td{background:#f4fbf6}
 .pay-on{font-size:.78rem;font-weight:800;color:#1c6b3a;background:#d8f3e3;border:1px solid #9bd9b7;
   border-radius:7px;padding:3px 9px;cursor:pointer;white-space:nowrap}
 .pay-on:hover{background:#c4ecd4}
+/* « Bon à payer » (db/257) : le décompte est relu et approuvé. BLEU et non
+   vert — le vert de la colonne voisine dit « l'argent est parti », et deux
+   verts côte à côte se liraient comme la même chose. */
+.ok-on{font-size:.78rem;font-weight:800;color:#0b3fa8;background:#dde8ff;border:1px solid #a9c4f5;
+  border-radius:7px;padding:3px 9px;cursor:pointer;white-space:nowrap}
+.ok-on:hover{background:#cbdcff}
+/* Approuvé, puis le total a bougé : la coche ne vaut plus rien tant qu'on ne
+   l'a pas reposée. Orange — ce n'est pas une faute, c'est à revoir. */
+.ok-drift{font-size:.78rem;font-weight:800;color:#8a5a12;background:#fdeed2;border:1px solid #e8c88a;
+  border-radius:7px;padding:3px 9px;cursor:pointer;white-space:nowrap}
+.ok-drift:hover{background:#fbe3b8}
 /* Réglé sans nous : la banque s'en charge. Même famille de vert, plus discret,
    et pas un bouton — il n'y a rien à faire. */
 .pay-auto{font-size:.76rem;font-weight:700;color:#4a6b57;background:#eef6f1;border:1px solid #d3e6da;
