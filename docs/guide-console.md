@@ -825,35 +825,38 @@ Pour qui n'a pas la paie, ces colonnes ne sont pas seulement masquées : le
 serveur ne les envoie pas (db/230). Jusqu'au 06.11.2026 elles partaient dans
 le navigateur de tout head coach — tarif, montant et IBAN de chaque collègue.
 
-### Les trois marques d'une ligne, et ce qu'elles veulent dire
+### La colonne VALIDÉ : deux informations dans la même case
 
-Elles se suivent sur la même ligne et on les confond facilement. Elles
-répondent à trois questions différentes :
-
-| Colonne | Qui la pose | Ce qu'elle dit |
+| Ce qu'on lit | Qui le pose | Ce que ça dit |
 |---|---|---|
-| **Validé** — *« ✓ 25/26 »* | personne, c'est calculé | combien de séances ont leur **appel fait** |
-| **Bon à payer** | **vous**, d'un clic | vous avez **relu ce décompte** et c'est bien ce que cette personne touche |
-| **Payé** | **vous**, d'un clic | le **virement est parti** |
+| le **nombre** — *25/26* | personne, c'est compté | combien de séances ont leur **appel fait** |
+| la **couleur** | **vous**, d'un clic | le décompte est **relu et approuvé** : c'est bien ce que cette personne touche |
 
-**« Bon à payer »** est la marque qui manquait. Avant, rien ne distinguait un
-décompte « pas encore regardé » d'un décompte « regardé et bon » : on
-recommençait la lecture à chaque passage. Maintenant on coche, et on ne
-revient que sur ce qui n'est pas coché.
+Et la colonne **Payé**, plus loin, dit une troisième chose : le **virement
+est parti**.
 
-⚠ **La coche retient le total du moment.** Si le décompte bouge après
-coup — une séance validée, une absence corrigée — la coche passe à
-l'orange et affiche le chiffre approuvé : *« ⚠ 23,25 h »* alors que la ligne
-en montre 24,25. Un clic de plus la remet à jour sur le nouveau total. Sans
-cela, une coche posée en début de mois continuerait d'approuver un montant
-qui n'existe plus.
+Les quatre aspects de la case :
+- **25/26** en gris — des appels manquent, pas encore approuvé ;
+- **✓ 54/54** en vert — tous les appels sont faits, pas encore approuvé ;
+- **✓ 30/30** en bleu — **approuvé** ;
+- **⚠ 23,25 h** en orange — approuvé, puis le total a bougé.
 
-Cliquer sur une coche **à jour** la retire. Cliquer sur une coche **périmée**
-la revalide — ce qui est presque toujours ce qu'on veut, et évite d'effacer
-la trace pour la reposer juste après.
+**Cliquer sur la case** l'approuve. Recliquer retire l'approbation.
 
-Réservé à **admin, superadmin ou l'étiquette « Paie (salaires) »** : décider
-de ce qu'on verse n'est pas la même chose que voir les heures de l'équipe.
+⚠ **L'approbation retient le total du moment.** Si le décompte change
+ensuite — une séance validée, une absence corrigée — la case passe à
+l'orange et affiche le chiffre approuvé : *« ⚠ 23,25 h »* alors que la
+personne en est à 24,25. Un clic de plus la remet à jour sur le nouveau
+total. Sans cela, une approbation posée en début de mois continuerait de
+couvrir un montant qui n'existe plus.
+
+Cliquer sur une case **à jour** retire l'approbation ; cliquer sur une case
+**périmée** la revalide au nouveau total — c'est presque toujours ce qu'on
+veut, et ça évite d'effacer la trace pour la reposer juste après.
+
+Réservé à **admin, superadmin ou l'étiquette « Paie (salaires) »** : pour
+les autres, la case reste du texte. Voir les heures de l'équipe et décider
+de ce qu'on verse sont deux droits différents.
 
 ### Mes heures et mes fiches de salaire
 

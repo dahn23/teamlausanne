@@ -11561,18 +11561,26 @@ async function loadCoachOk() {
 const okDe = (pid) => okList.find((r) => r.person_id === pid);
 const okBouge = (o, h) => !!o && Math.abs(Number(o.heures) - h) > 0.001;
 
-function okCell(x) {
-  const o = okDe(x.person_id), h = Number(x.hours) || 0;
-  if (!o) {
-    return `<td class="sal-col"><button type="button" class="ghost ok-tog" data-pid="${x.person_id}"
-      title="Valider ce décompte : c'est bien ce qu'il ou elle touche ce mois-ci">valider</button></td>`;
-  }
-  const bouge = okBouge(o, h);
-  const quand = o.validated_at ? " le " + dFD(o.validated_at) : "";
-  return `<td class="sal-col"><button type="button" class="${bouge ? "ok-drift" : "ok-on"} ok-tog" data-pid="${x.person_id}"
-    title="${bouge
-      ? `Validé à ${o.heures} h${quand}, mais le décompte est aujourd'hui à ${h} h — cliquer pour revalider`
-      : `Validé${quand} — cliquer pour retirer la validation`}">${bouge ? `⚠ ${o.heures} h` : "✓ validé"}</button></td>`;
+/* Le compte des appels ET la décision d'approuver vivent dans la MÊME case.
+   Deux colonnes côte à côte — l'une calculée (« 25/26 »), l'autre décidée —
+   se lisaient comme deux versions du même chiffre, et on ne savait plus
+   laquelle regarder. Le NOMBRE dit les appels faits, la COULEUR dit si le
+   décompte est approuvé. */
+function valCell(x, fait, total) {
+  const tout = total > 0 && fait === total;
+  const txt = (tout ? "\u2713 " : "") + fait + "/" + total;
+  // Voir les heures de l'équipe et décider de ce qu'on verse sont deux
+  // droits distincts : sans le second, la case reste du texte.
+  if (!canSalaries()) return `<td>${tout ? `<span class="he-val">${txt}</span>` : `<span class="muted">${txt}</span>`}</td>`;
+  const o = okDe(x.person_id), h = Number(x.hours) || 0, bouge = okBouge(o, h);
+  const quand = o?.validated_at ? " le " + dFD(o.validated_at) : "";
+  const cls = o ? (bouge ? "ok-drift" : "ok-on") : `ok-off ${tout ? "he-val" : "muted"}`;
+  const titre = o
+    ? (bouge ? `Validé à ${o.heures} h${quand}, mais le décompte est aujourd'hui à ${h} h \u2014 cliquer pour revalider`
+             : `Validé${quand} \u2014 cliquer pour retirer la validation`)
+    : "Cliquer pour valider : c'est bien ce que cette personne touche ce mois-ci";
+  return `<td><button type="button" class="${cls} ok-tog" data-pid="${x.person_id}"
+    title="${esc(titre)}">${bouge ? `\u26a0 ${o.heures} h` : txt}</button></td>`;
 }
 
 async function okToggle(pid) {
@@ -11886,10 +11894,9 @@ function renderHeures() {
       <td class="pay-col">${x.in_kind ? '<span class="he-kind-t">Compensé</span>' : salaried ? '<span class="he-sal">Salarié</span>' : (x.rate != null ? x.rate + ".–" : '<span class="muted">—</span>')}</td>
       <td class="pay-col">${x.in_kind ? '<span class="muted">déduit de sa facture</span>' : salaried ? `<b>${total.toLocaleString("fr-CH")} CHF</b> <span class="muted" style="font-size:.78rem">brut / mois</span>${extraTxt}` : (base != null || extra || stage ? `${total.toLocaleString("fr-CH")} CHF${extraTxt}` : "—")}</td>
       <td class="pay-col" style="font-size:.8rem">${x.iban ? esc(x.iban) : '<span class="muted">—</span>'}</td>
-      <td>${allVal ? '<span class="he-val">✓ ' + x.courses + "/" + x.total_courses + "</span>" : '<span class="muted">' + x.courses + "/" + x.total_courses + "</span>"}</td>
+      ${valCell(x, x.courses, x.total_courses)}
       ${salExtraCell(x.person_id, x.extra)}
       ${salNetCell(x.person_id)}
-      ${okCell(x)}
       ${payCell(x)}
       <td class="he-acts"><button class="ghost he-detail" data-id="${x.person_id}" data-name="${esc(x.name)}">Détail</button></td></tr>`;
   }).join("");
@@ -11906,10 +11913,9 @@ function renderHeures() {
       <td class="pay-col">${salaried ? '<span class="he-sal">Salarié</span>' : (x.rate != null ? x.rate + ".–" : '<span class="muted">—</span>')}</td>
       <td class="pay-col">${base != null || extra || stage ? `${total.toLocaleString("fr-CH")} CHF${extraTxt}` : "—"}</td>
       <td class="pay-col" style="font-size:.8rem">${x.iban ? esc(x.iban) : '<span class="muted">—</span>'}</td>
-      <td>${allVal ? '<span class="he-val">✓ ' + x.days + "/" + x.total_days + "</span>" : '<span class="muted">' + x.days + "/" + x.total_days + "</span>"}</td>
+      ${valCell(x, x.days, x.total_days)}
       ${salExtraCell(x.person_id, x.extra)}
       ${salNetCell(x.person_id)}
-      ${okCell(x)}
       ${payCell(x)}
       <td></td></tr>`;
   }).join("");

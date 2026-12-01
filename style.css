@@ -4778,9 +4778,14 @@ tr.enc-ok td{background:#f4fbf6}
 .pay-on{font-size:.78rem;font-weight:800;color:#1c6b3a;background:#d8f3e3;border:1px solid #9bd9b7;
   border-radius:7px;padding:3px 9px;cursor:pointer;white-space:nowrap}
 .pay-on:hover{background:#c4ecd4}
-/* « Bon à payer » (db/257) : le décompte est relu et approuvé. BLEU et non
-   vert — le vert de la colonne voisine dit « l'argent est parti », et deux
-   verts côte à côte se liraient comme la même chose. */
+/* Colonne VALIDÉ (db/257) : le nombre dit les appels faits, la couleur dit
+   si le décompte est approuvé. Pas encore approuvé = l'aspect d'avant, en
+   bouton — il faut qu'on voie qu'on peut cliquer sans que ça crie. */
+.ok-off{background:none;border:0;padding:2px 4px;font:inherit;font-weight:inherit;color:inherit;
+  cursor:pointer;border-radius:6px}
+.ok-off:hover{background:#eef1f7;text-decoration:underline}
+/* Approuvé : le décompte est relu. BLEU et non vert — le vert de la colonne
+   « Payé » dit « l'argent est parti », et deux verts se liraient pareil. */
 .ok-on{font-size:.78rem;font-weight:800;color:#0b3fa8;background:#dde8ff;border:1px solid #a9c4f5;
   border-radius:7px;padding:3px 9px;cursor:pointer;white-space:nowrap}
 .ok-on:hover{background:#cbdcff}
