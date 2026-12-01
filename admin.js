@@ -11895,7 +11895,7 @@ function renderHeures() {
       <td class="pay-col">${x.in_kind ? '<span class="muted">déduit de sa facture</span>' : salaried ? `<b>${total.toLocaleString("fr-CH")} CHF</b> <span class="muted" style="font-size:.78rem">brut / mois</span>${extraTxt}` : (base != null || extra || stage ? `${total.toLocaleString("fr-CH")} CHF${extraTxt}` : "—")}</td>
       <td class="pay-col" style="font-size:.8rem">${x.iban ? esc(x.iban) : '<span class="muted">—</span>'}</td>
       ${valCell(x, x.courses, x.total_courses)}
-      ${salExtraCell(x.person_id, x.extra)}
+      ${salExtraCell(x.person_id, x.extra, x.extra_n)}
       ${salNetCell(x.person_id)}
       ${payCell(x)}
       <td class="he-acts"><button class="ghost he-detail" data-id="${x.person_id}" data-name="${esc(x.name)}">Détail</button></td></tr>`;
@@ -11914,7 +11914,7 @@ function renderHeures() {
       <td class="pay-col">${base != null || extra || stage ? `${total.toLocaleString("fr-CH")} CHF${extraTxt}` : "—"}</td>
       <td class="pay-col" style="font-size:.8rem">${x.iban ? esc(x.iban) : '<span class="muted">—</span>'}</td>
       ${valCell(x, x.days, x.total_days)}
-      ${salExtraCell(x.person_id, x.extra)}
+      ${salExtraCell(x.person_id, x.extra, x.extra_n)}
       ${salNetCell(x.person_id)}
       ${payCell(x)}
       <td></td></tr>`;
@@ -14436,11 +14436,25 @@ let salPeople = null;                                  // staff payable (attribu
 let salParsed = null, salBytes = null, salMailId = null; // import en cours
 
 async function loadSalSlips() {
+  xtWire();
+  await xtChargerDerniers();
   if (!canSalaries()) { salSlips = []; return; }
   const { data } = await sb.from("salary_slips").select("*").eq("ym", heuresYm);
   salSlips = data || [];
 }
 const salSlipOf = (pid) => salSlips.find((s) => s.person_id === pid);
+// Commandes de la fenêtre des extras, reliées UNE fois. Les relier à chaque
+// rendu empilerait les écouteurs et « + Ajouter » insérerait deux lignes.
+function xtWire() {
+  if (!$("xt-modal") || $("xt-modal").dataset.w) return;
+  $("xt-modal").dataset.w = "1";
+  $("xt-close").addEventListener("click", () => $("xt-modal").classList.add("hidden"));
+  $("xt-modal").addEventListener("click", (e) => { if (e.target === $("xt-modal")) $("xt-modal").classList.add("hidden"); });
+  $("xt-add").addEventListener("click", xtAjouter);
+  $("xt-kind").addEventListener("change", xtMajTarif);
+  $("xt-qte").addEventListener("input", xtMajTotal);
+  $("xt-unit").addEventListener("input", xtMajTotal);
+}
 // Montant d'une ligne coach : salaire brut OU heures × tarif, + extra (brut) du mois.
 function heAmount(x) {
   const base = x.salary != null ? Number(x.salary) : (x.rate != null ? Math.round(x.hours * Number(x.rate) * 100) / 100 : null);
@@ -14451,8 +14465,103 @@ function heAmount(x) {
   const stage = x.stage_fee != null ? Number(x.stage_fee) : 0;
   return { base, extra, stage, total: Math.round(((base || 0) + extra + stage) * 100) / 100 };
 }
-function salExtraCell(pid, extra) {
-  return `<td class="sal-col"><input class="sal-net sal-extra" data-pid="${pid}" type="number" step="0.05" value="${extra != null ? Number(extra).toFixed(2) : ""}" placeholder="—" title="Montant brut ajouté au salaire / aux heures" /></td>`;
+/* Extra = des LIGNES, pas un montant libre (db/262). La case montre le total
+   et de combien de motifs il est fait ; le détail s'ouvre d'un clic. Un seul
+   chiffre ne disait ni combien de jours de tournoi, ni lesquels, ni à quel
+   tarif — une valeur dormait en octobre sans que personne sache quoi. */
+function salExtraCell(pid, extra, n) {
+  const t = Number(extra) || 0, nb = Number(n) || 0;
+  const txt = nb ? `${t.toLocaleString("fr-CH", { minimumFractionDigits: 2 })} <span class="xt-n">${nb}</span>` : "+";
+  const titre = nb
+    ? `${nb} ligne${nb > 1 ? "s" : ""} — cliquer pour voir le détail ou en ajouter`
+    : "Ajouter un extra : jour de tournoi, heures hors contrat, autre";
+  return `<td class="sal-col"><button type="button" class="xt-btn${nb ? " xt-on" : ""}" data-pid="${pid}"
+    title="${esc(titre)}">${txt}</button></td>`;
+}
+
+// ---- Extras de paie : les motifs d'une personne pour le mois affiché ----
+// Un head coach qui part une journée de week-end suivre un tournoi de nos
+// joueurs touche un forfait par jour ; des heures hors contrat se paient à
+// l'heure. Une ligne = un motif, une quantité, un tarif.
+let xtPid = null, xtLignes = [], xtDerniers = {};
+const XT_KIND = { tournoi: "Jour de tournoi", heures: "Heures hors contrat", autre: "Autre" };
+
+async function xtOuvrir(pid) {
+  xtPid = pid;
+  const qui = [...(heuresData.coaches || []), ...(heuresData.profs || [])].find((r) => r.person_id === pid);
+  $("xt-qui").textContent = qui?.name || "—";
+  $("xt-mois").textContent = heuresYm;
+  $("xt-msg").textContent = "";
+  $("xt-modal").classList.remove("hidden");
+  await xtCharger();
+  xtMajTarif();
+}
+
+async function xtCharger() {
+  const { data, error } = await sb.from("payroll_extras").select("*")
+    .eq("person_id", xtPid).eq("ym", heuresYm).order("on_date", { nullsFirst: false }).order("created_at");
+  if (error) { $("xt-liste").innerHTML = `<p class="error">${esc(error.message)}</p>`; return; }
+  xtLignes = data || [];
+  const t = xtLignes.reduce((a, x) => a + Number(x.total_chf), 0);
+  $("xt-liste").innerHTML = xtLignes.length
+    ? `<table class="crm-table xt-table"><thead><tr><th>Motif</th><th>Date</th><th>Qté</th><th>Tarif</th><th>Total</th><th></th></tr></thead><tbody>
+        ${xtLignes.map((x) => `<tr>
+          <td><b>${esc(XT_KIND[x.kind] || x.kind)}</b>${x.label ? `<br><span class="muted">${esc(x.label)}</span>` : ""}</td>
+          <td>${x.on_date ? frDate(x.on_date) : `<span class="muted">—</span>`}</td>
+          <td>${Number(x.qty)}</td>
+          <td>${Number(x.unit_chf).toLocaleString("fr-CH")}</td>
+          <td><b>${Number(x.total_chf).toLocaleString("fr-CH", { minimumFractionDigits: 2 })}</b></td>
+          <td><button type="button" class="ghost xt-del" data-id="${x.id}" title="Supprimer cette ligne">✕</button></td>
+        </tr>`).join("")}
+       </tbody><tfoot><tr><th colspan="4">Total du mois</th><th>${t.toLocaleString("fr-CH", { minimumFractionDigits: 2 })}</th><th></th></tr></tfoot></table>`
+    : '<p class="muted" style="font-size:.86rem">Aucun extra ce mois-ci.</p>';
+  $("xt-liste").querySelectorAll(".xt-del").forEach((b) => b.addEventListener("click", () => xtSupprimer(b.dataset.id)));
+}
+
+// Le tarif proposé = le DERNIER employé pour cette personne et ce motif. On ne
+// code en dur aucun montant : 250 le jour de tournoi et 55 l'heure sont les
+// termes d'UN contrat, pas une règle de l'académie, et le prochain coach aura
+// les siens. Deuxième saisie = un seul clic, sans rien figer.
+function xtMajTarif() {
+  const k = $("xt-kind").value;
+  const dernier = xtDerniers[xtPid + "|" + k];
+  $("xt-unit").value = dernier != null ? dernier : "";
+  $("xt-qte-lbl").textContent = k === "heures" ? "Heures" : k === "tournoi" ? "Jours" : "Quantité";
+  xtMajTotal();
+}
+function xtMajTotal() {
+  const q = parseFloat($("xt-qte").value), u = parseFloat($("xt-unit").value);
+  $("xt-total").textContent = (isNaN(q) || isNaN(u)) ? "—"
+    : (Math.round(q * u * 100) / 100).toLocaleString("fr-CH", { minimumFractionDigits: 2 }) + " CHF";
+}
+async function xtChargerDerniers() {
+  if (!canSalaries()) { xtDerniers = {}; return; }
+  const { data } = await sb.from("payroll_extras").select("person_id,kind,unit_chf,created_at").order("created_at");
+  xtDerniers = {};
+  for (const x of data || []) xtDerniers[x.person_id + "|" + x.kind] = Number(x.unit_chf);
+}
+async function xtAjouter() {
+  const q = parseFloat($("xt-qte").value), u = parseFloat($("xt-unit").value);
+  if (isNaN(q) || q <= 0) { $("xt-msg").textContent = "Indique une quantité."; return; }
+  if (isNaN(u) || u === 0) { $("xt-msg").textContent = "Indique un tarif."; return; }
+  $("xt-msg").textContent = "";
+  const { error } = await sb.from("payroll_extras").insert({
+    person_id: xtPid, ym: heuresYm, kind: $("xt-kind").value,
+    label: $("xt-label").value.trim() || null,
+    on_date: $("xt-date").value || null, qty: q, unit_chf: u,
+  });
+  if (error) { $("xt-msg").textContent = error.message; return; }
+  $("xt-label").value = ""; $("xt-date").value = ""; $("xt-qte").value = "1";
+  await xtChargerDerniers();
+  await xtCharger();
+  await loadHeures();                 // le montant du mois change
+}
+async function xtSupprimer(id) {
+  if (!(await uiConfirm("Supprimer cette ligne d'extra ?"))) return;
+  const { error } = await sb.from("payroll_extras").delete().eq("id", id);
+  if (error) { uiAlert(error.message); return; }
+  await xtCharger();
+  await loadHeures();
 }
 // Ordre permanent (net mensuel déjà versé par la banque) d'une personne du mois affiché.
 function heSO(pid) {
@@ -14481,16 +14590,21 @@ function salNetCell(pid) {
     ${s?.invoice_id ? '<span class="sal-fact" title="Transmis à Factures">✓ facture</span>' : ""}${soTxt}</span></td>`;
 }
 function bindSalCells() {
+  // Boutons Extra : un par ligne, redessinés à chaque rendu du tableau.
+  document.querySelectorAll("#view-heures .xt-btn").forEach((b) =>
+    b.addEventListener("click", () => xtOuvrir(b.dataset.pid)));
+  // .sal-net ne porte plus que le NET à payer : l'extra est passé en lignes
+  // (db/262) et .sal-extra n'existe plus. La branche qui écrivait
+  // salary_slips.extra est retirée, sinon elle remplirait une colonne que
+  // plus aucune fonction ne lit.
   document.querySelectorAll("#view-heures .sal-net").forEach((inp) => inp.addEventListener("change", async () => {
     const pid = inp.dataset.pid, v = inp.value === "" ? null : Number(inp.value);
-    const isExtra = inp.classList.contains("sal-extra");
     const { data: sess } = await sb.auth.getSession();
-    const row = { person_id: pid, ym: heuresYm, updated_at: new Date().toISOString(), updated_by: sess?.session?.user?.id || null };
-    row[isExtra ? "extra" : "net"] = v;
-    const { error } = await sb.from("salary_slips").upsert(row, { onConflict: "person_id,ym" });
+    const { error } = await sb.from("salary_slips").upsert(
+      { person_id: pid, ym: heuresYm, net: v, updated_at: new Date().toISOString(), updated_by: sess?.session?.user?.id || null },
+      { onConflict: "person_id,ym" });
     if (error) { uiAlert("Enregistrement impossible : " + error.message); return; }
-    if (isExtra) await loadHeures();                       // recalcule le montant (salaire/heures + extra)
-    else { await loadSalSlips(); renderSalBox(); }
+    await loadSalSlips(); renderSalBox();
   }));
   // ⚠️ Le bloc « Mes fiches de salaire » vit AUSSI dans #view-heures, et
   // renderMySalaires a déjà relié ses boutons — il est dessiné AVANT celui-ci

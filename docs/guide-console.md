@@ -941,6 +941,46 @@ jeunes soient tous marqués — c'est le seul moyen de rattraper un prof qui a
 oublié, et le pendant de la réparation d'appel des coachs. Leurs pastilles
 sont cliquables mais sans l'anneau bleu.
 
+### La colonne « Extra (brut) » : des lignes, pas un montant
+
+Tout ce qui s'ajoute au décompte du mois et ne vient ni des cours ni des
+après-midis d'études : **un jour de tournoi** passé à suivre nos joueurs le
+week-end, **des heures hors contrat**, ou autre chose.
+
+La case montre le **total** et, en pastille, **de combien de motifs** il est
+fait. Un clic ouvre le détail et permet d'ajouter une ligne :
+
+| Champ | À quoi il sert |
+|---|---|
+| **Motif** | Jour de tournoi · Heures hors contrat · Autre |
+| **Date** | facultative, mais c'est elle qui rend un jour de tournoi vérifiable |
+| **Jours / Heures** | la quantité — le libellé suit le motif choisi |
+| **Tarif unitaire** | ce que vaut un jour, ou une heure |
+| **Précision** | facultative : le lieu, le tournoi, le joueur accompagné |
+
+Le **tarif proposé est le dernier employé** pour cette personne et ce motif.
+Rien n'est codé en dur : les montants d'un contrat sont ceux d'**une**
+personne, pas une règle de l'académie, et le coach suivant aura les siens.
+La deuxième saisie ne demande donc qu'un clic, sans rien figer.
+
+Le total des lignes est ce qui part dans la colonne Montant, le décompte PDF,
+le CSV et l'export fiduciaire — rien n'a changé en aval, seul l'intérieur du
+chiffre est devenu lisible.
+
+Une **déduction** s'écrit avec un tarif négatif.
+
+⚠ Jusqu'au 01.12.2026 c'était un **montant libre**, un seul par personne et
+par mois. Trois valeurs existaient en tout, dont une dont plus
+personne ne savait de quoi elle était faite. Elles ont été reprises telles
+quelles, en ligne « Autre », avec la mention que le motif n'avait pas été
+enregistré.
+
+⚠ Une personne qui n'a **que** des extras ce mois-là — un coach parti un
+week-end sans donner de cours — apparaît quand même dans la liste. Sans cela
+sa ligne n'existerait pas et son extra ne se verrait nulle part.
+
+Réservé à **admin, superadmin ou l'étiquette « Paie (salaires) »**, comme
+tout le reste de l'argent.
 ### Mes heures et mes fiches de salaire
 
 Tout le monde, coach ou prof, a son propre bloc en haut de l'onglet Heures —

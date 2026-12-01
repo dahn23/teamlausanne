@@ -1448,6 +1448,25 @@ html{-webkit-tap-highlight-color:transparent}
 .sty-j.sty-j-over{border-color:var(--blue);background:#dbe6ff;color:var(--blue-ink)}
 .sty-j-n{background:rgba(0,0,0,.14);border-radius:99px;padding:0 5px;font-size:.72rem;line-height:1.5}
 .sty-j.on .sty-j-n{background:rgba(255,255,255,.26)}
+/* ---- Extras de paie (db/262) ---- */
+/* La case Extra : un bouton, parce qu'elle ouvre le détail. « + » quand il
+   n'y a rien, le total et le nombre de motifs quand il y en a. */
+.xt-btn{width:100%;border:1px solid var(--line);background:#fff;color:var(--muted);
+  border-radius:8px;padding:6px 8px;font-size:.84rem;font-weight:700;cursor:pointer;text-align:center}
+.xt-btn:hover{border-color:var(--blue)}
+.xt-btn.xt-on{background:#eef4ff;border-color:#c3d3f5;color:#2a3a8c}
+.xt-n{display:inline-block;min-width:16px;margin-left:4px;padding:0 4px;border-radius:7px;
+  background:#2a3a8c;color:#fff;font-size:.7rem;line-height:1.5;vertical-align:1px}
+.xt-table{margin:0 0 14px}
+.xt-table tfoot th{background:#f4f6fa}
+/* Le formulaire d'ajout : une grille, pour que le total et le bouton tiennent
+   sur la même ligne que les champs sur un écran large et s'empilent sur un
+   téléphone. */
+.xt-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.xt-form label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;font-weight:600}
+.xt-form .xt-wide{grid-column:1/-1}
+.xt-tot{font-size:.9rem;align-self:end;padding-bottom:7px;white-space:nowrap}
+@media(max-width:560px){.xt-form{grid-template-columns:1fr}}
 .sty-avis{background:#fff6e5;border:1px solid #e8cfa0;color:#7a5618;border-radius:10px;
   padding:9px 12px;margin:0 0 10px;font-size:.84rem;line-height:1.45}
 /* Même bandeau d'avertissement pour le Calendrier des études : un sport-études
