@@ -23828,7 +23828,15 @@ async function loadEtudesCalendar() {
   // Colonnes = les élèves qui viennent en étude : un sport-études « pas prévu » TOUS les jours de la saison
   // (planning posé dans « Par jeune ») n'a rien à faire dans la grille du prof (22.10.2026 : 3 élèves sur 11).
   // Ses leçons privées restent dans la colonne de gauche (« tous »), où les profs les voient.
-  const youths = tous.filter((y) => (days || []).some((d) => attOf(d.id, y.id) !== "not_planned"));
+  // ⚠ Un jeune SANS AUCUNE ligne n'est pas « prévu », il est non planifié : il
+  // sortait ici en colonne vide, indiscernable d'un appel à faire, et c'est ce
+  // qui a bloqué les profs en novembre 2026. Même définition que
+  // etudes_jeunes_attendus (db/261) : au moins une séance autre que « pas prévu ».
+  const faitEtude = (y) => (days || []).some((d) => { const st = attOf(d.id, y.id); return st && st !== "not_planned"; });
+  const youths = tous.filter(faitEtude);
+  // ...mais on ne les fait pas disparaître sans un mot : un sport-études sans
+  // la moindre ligne n'a pas de planning d'étude, et ça se règle dans « Par jeune ».
+  const sansPlan = tous.filter((y) => !(days || []).some((d) => attOf(d.id, y.id)));
   // Colonnes triées : jeunes qui viennent le plus souvent d'abord (moins de « pas prévu »), puis prénom.
   const npCount = {};
   for (const a of att) if (a.status === "not_planned") npCount[a.youth_person_id] = (npCount[a.youth_person_id] || 0) + 1;
@@ -23840,7 +23848,12 @@ async function loadEtudesCalendar() {
   const profOptions = people.filter((p) => hasRoleIn(p.id, ["prof"]));
   const canEditProfs = hasAny(myAppRoles, ["superadmin", "admin"]); // admin : saisie possible à tout moment
   if (!(days || []).length) { cont.innerHTML = '<p class="muted" style="font-size:.85rem">Aucun jour dans le calendrier pour cette saison.</p>'; return; }
-  if (!youths.length) { cont.innerHTML = '<p class="muted" style="font-size:.85rem">Aucun jeune en sport-études pour cette saison (à définir dans les fiches › Saisons).</p>'; return; }
+  const avisSansPlan = sansPlan.length
+    ? `<p class="et-avis">${sansPlan.length === 1 ? "1 jeune en sport-études n'a pas de planning d'étude" : sansPlan.length + " jeunes en sport-études n'ont pas de planning d'étude"} :
+        <b>${sansPlan.map((y) => esc(y.first_name + " " + (y.last_name || "").slice(0, 1) + ".")).join(", ")}</b>.
+        Ils ne figurent pas dans la grille et ne bloquent personne — à régler dans <b>Par jeune</b> s'ils doivent venir.</p>`
+    : "";
+  if (!youths.length) { cont.innerHTML = avisSansPlan + '<p class="muted" style="font-size:.85rem">Aucun jeune ne vient en étude cette saison (planning à poser dans « Par jeune »).</p>'; return; }
   const nmF = (id) => people.find((x) => x.id === id)?.first_name || "?";
   let html = '<table class="crm-table et-cal"><thead><tr><th>Date &amp; prof(s)</th>'
     + youths.map((y) => `<th title="${esc(y.first_name)} ${esc(y.last_name)}">${esc(y.first_name)} ${esc((y.last_name || "").slice(0, 1))}.</th>`).join("") + "</tr></thead><tbody>";
@@ -23897,7 +23910,7 @@ async function loadEtudesCalendar() {
         }).join("")
       + "</tr>";
   }
-  cont.innerHTML = html + "</tbody></table>";
+  cont.innerHTML = avisSansPlan + html + "</tbody></table>";
   cont.querySelectorAll(".et-cell").forEach((c) => c.addEventListener("click", () => {
     if (c.dataset.locked) { uiAlert(c.dataset.lockmsg || "Saisie non disponible pour ce jour."); return; }
     etCycle(c);

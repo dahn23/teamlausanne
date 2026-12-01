@@ -214,7 +214,7 @@ Compétition et performance ne l'ont pas : la frise déroutait leurs familles.
 - **Ne pas laisser de zones au-delà de la planification réelle.** Une zone
   posée sur un week-end dont personne ne s'est occupé promet un tournoi qui
   n'existe pas.
-- **La planification de Célyan Lorival sert de modèle** : reprise du tableur
+- **La planification d'un junior de l'élite sert de modèle** : reprise du tableur
   annuel, du 28 septembre au 29 mars, avec le tennis et la prépa physique de
   chaque semaine.
 
@@ -874,24 +874,30 @@ validé. Deux chemins, et un seul :
 1. **Le prof confirme son après-midi** — il clique sur son nom dans le
    Calendrier des études, à partir de 12h50 le jour même, et indique ses
    heures (4 par défaut). C'est le chemin normal.
-2. **La journée est complète** — chaque jeune de la filière sport-études a
-   une ligne de présence ce jour-là (présent, absent ou « pas prévu », peu
-   importe, mais une ligne). Le prof a fait son travail, la journée se valide
-   toute seule.
+2. **La journée est complète** — chaque élève **qui vient en étude** a une
+   ligne de présence ce jour-là (présent, en retard, absent ou « pas prévu »,
+   peu importe, mais une ligne). Le prof a fait son travail, la journée se
+   valide toute seule.
 
-⚠ **Un jeune inscrit en sport-études en cours de saison fait tomber le
-deuxième chemin.** Il arrive sans aucune ligne de présence, et une seule
-colonne vide suffit : la journée n'est plus complète. Jusqu'au 01.12.2026 la
-garde regardait le groupe **tel qu'il est aujourd'hui**, donc l'arrivée d'un
-jeune en novembre remettait à zéro **toute la saison, mois déjà passés
-compris** — trois profs sont restés à *0/4 journées, 0 h* depuis la rentrée
-sans que rien ne le signale. Depuis db/259, un jeune ne compte que pour les
-journées **à partir de son entrée dans la filière**.
+**« Qui vient en étude » n'est pas « qui est en sport-études ».** Sur treize
+sport-études, trois vont à l'étude ; les autres sont « pas prévu » tous les
+jours de la saison. La journée n'attend donc que ces trois-là. C'est la même
+liste que les colonnes du Calendrier des études — un seul groupe, trois
+endroits qui le lisent.
 
-Donc : si un prof affiche *1/4* et que vous savez qu'il a travaillé les
-quatre après-midis, regardez d'abord **les colonnes vides du Calendrier des
-études** — c'est presque toujours un nouvel élève dont personne n'a encore
-pris la présence. Remplir ses cases valide la journée pour le prof.
+⚠ Jusqu'au 01.12.2026 la garde réclamait une ligne pour **les treize**, et
+regardait le groupe **tel qu'il est aujourd'hui**. Deux élèves inscrites en
+sport-études en cours de saison, sans planning d'étude, ont donc suffi à
+vider **toute la saison, mois déjà passés compris** : trois profs sont restés
+à *0/4 journées, 0 h* depuis la rentrée sans que rien ne le signale. La garde
+demandait treize lignes dans une grille qui n'en montre que trois, ce qui la
+rendait invérifiable.
+
+Donc : si un prof affiche moins que son dû, regardez **les cases vides du
+Calendrier des études** pour les élèves affichés, et le bandeau orange
+au-dessus de la grille, qui nomme les sport-études **sans planning d'étude**.
+Ceux-là ne bloquent personne ; s'ils doivent venir, leur planning se pose
+dans **Par jeune**.
 
 ### Confirmer son après-midi d'études (prof)
 
@@ -907,12 +913,11 @@ premier clic posait **absent**, et un prof qui cliquait une fois pour
 confirmer sa journée se marquait absent sans un mot — c'est corrigé, le
 premier clic dit « j'étais là ».
 
-⚠ **Avant de vous déclarer présent, marquez tous les jeunes de la journée.**
-Si une case d'élève est encore vide, la console refuse et **vous dit
-lesquels** : *« Il manque la présence de … »*, suivi des prénoms. C'est
-presque toujours un nouvel élève arrivé en cours de saison, dont personne
-n'a encore pris la présence — ses colonnes sont vides depuis le début. S'il
-ne vient pas en étude, « pas prévu » (—) est une réponse valable et suffit.
+⚠ **Avant de vous déclarer présent, marquez les élèves de la journée** — ceux
+qui sont dans la grille, c'est-à-dire ceux qui viennent en étude, pas tous
+les sport-études. Si une case est encore vide, la console refuse et **vous
+dit lesquels** : *« Il manque la présence de … »*, suivi des prénoms. « Pas
+prévu » (—) est une réponse valable et suffit.
 
 ⚠ **La saisie ouvre à 12h50 le jour même**, et seulement sur les journées
 qui vous sont attribuées. Les autres lignes sont grisées. Rien ne se périme
