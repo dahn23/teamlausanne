@@ -818,6 +818,18 @@ le monde — pas un arrangement par coach. Jusqu'au 01.12.2026 seul
 « Privé-adultes » l'était : « Privé » était payé à tous sans que personne
 l'ait décidé.
 
+⚠⚠ **C'est le TYPE de cours qui décide, pas le mot « privé ».** Le même jour,
+on s'est aperçu que 22 des 26 cours classés « Privé » n'étaient pas des leçons
+particulières : deux groupes hebdomadaires de quatre joueurs, encadrés et
+payés par l'académie. Les exclure retirait 240.– du décompte de novembre de
+deux coachs, en silence. Ils ont leur propre type, **« Groupe Réfugiés »**,
+payé normalement.
+
+**Un type ne peut pas porter deux règles de paie.** Avant de ranger un cours
+sous un type existant parce que le nom ressemble, vérifier qui paie : si la
+réponse diffère, c'est un type à part. Les types et leur règle se voient dans
+**Cours › Types de cours**.
+
 ### Qui voit quoi
 
 Deux cercles, et ils ne se recouvrent pas.
