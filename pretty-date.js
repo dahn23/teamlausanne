@@ -142,12 +142,44 @@ function enhance(input) {
     else renderDays();
   }
   function shift(delta) { viewM += delta; if (viewM < 1) { viewM = 12; viewY--; } if (viewM > 12) { viewM = 1; viewY++; } renderPop(); }
+  // Le calendrier fait 288 px et s'ouvre vers la DROITE depuis le champ. Dans
+  // la colonne de droite d'un formulaire étroit — « Au » du Calendrier, carte
+  // de 420 px — il dépasse le bord de la fenêtre, qui le coupe : samedi,
+  // dimanche et le dernier chiffre de l'année disparaissent, sans que rien
+  // n'indique qu'il manque quelque chose.
+  //
+  // Le bord qui coupe n'est pas toujours l'écran : une carte de modale est en
+  // overflow:auto, donc elle rogne elle-même ce qui sort d'elle. On cherche
+  // donc le premier ancêtre qui rogne, et l'écran à défaut.
+  function bordDroit() {
+    for (let n = wrap.parentElement; n && n !== document.body; n = n.parentElement) {
+      const o = getComputedStyle(n);
+      if (/(auto|scroll|hidden)/.test(o.overflowX + " " + o.overflowY)) {
+        return n.getBoundingClientRect().right;
+      }
+    }
+    return window.innerWidth;
+  }
+  function placer() {
+    // On repart de l'alignement à gauche, sinon un placement précédent colle.
+    pop.style.left = "0px"; pop.style.right = "auto";
+    const r = wrap.getBoundingClientRect(), p = pop.getBoundingClientRect();
+    const marge = 6;
+    if (p.right > bordDroit() - marge) {
+      // Aligné à droite du champ : c'est le cas d'une colonne de droite.
+      // Si même ainsi il dépasse à gauche, on le colle au bord qui rogne.
+      pop.style.left = "auto"; pop.style.right = "0px";
+      const p2 = pop.getBoundingClientRect();
+      if (p2.left < marge) { pop.style.right = "auto"; pop.style.left = (marge - r.left) + "px"; }
+    }
+  }
   function open() {
     if (input.disabled) return;
     const cur = parse(input.value) || { y: new Date().getFullYear(), mo: new Date().getMonth() + 1 };
     viewY = cur.y; viewM = cur.mo; mode = "days";
     renderPop();
     pop.hidden = false; wrap.classList.add("open");
+    placer();
     document.addEventListener("pointerdown", onDoc, true);
   }
   function close() { pop.hidden = true; wrap.classList.remove("open"); document.removeEventListener("pointerdown", onDoc, true); }
