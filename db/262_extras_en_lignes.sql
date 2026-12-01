@@ -60,6 +60,8 @@ comment on table public.payroll_extras is
   'Extras de paie détaillés (jours de tournoi, heures hors contrat, autre). Remplace salary_slips.extra, qui n''est plus lu.';
 comment on column public.salary_slips.extra is
   'OBSOLÈTE depuis db/262 : plus lu par aucune fonction. Les extras vivent dans payroll_extras.';
+comment on column public.salary_slips.extra_note is
+  'OBSOLÈTE depuis db/262 : le motif est le label de la ligne payroll_extras.';
 
 -- Le total du mois pour une personne. Un seul endroit où la somme se fait.
 create or replace function public.payroll_extra_total(p_person uuid, p_ym text)
@@ -73,10 +75,15 @@ $function$;
 
 grant execute on function public.payroll_extra_total(uuid, text) to authenticated;
 
--- Report des trois extras qui existaient, puis la colonne est vidée.
--- Leur motif n'est pas connu : on l'écrit tel quel plutôt que de l'inventer.
+-- Report des extras qui existaient, puis la colonne est vidée.
+-- ⚠⚠ salary_slips a DEUX colonnes : extra ET extra_note, qui portait déjà le
+-- motif en toutes lettres. La première version de cette migration ne reprenait
+-- que le montant et écrivait « motif non enregistré » par-dessus des
+-- explications qui existaient — dont le détail d'une régularisation de tarif.
+-- Toujours chercher la colonne de commentaire avant de déclarer un motif perdu.
 insert into public.payroll_extras (person_id, ym, kind, label, qty, unit_chf)
-select s.person_id, s.ym, 'autre', 'Reporté de l''ancienne colonne Extra (motif non enregistré)',
+select s.person_id, s.ym, 'autre',
+       coalesce(nullif(s.extra_note, ''), 'Reporté de l''ancienne colonne Extra (motif non enregistré)'),
        1, s.extra
   from public.salary_slips s
  where s.extra is not null and s.extra <> 0
