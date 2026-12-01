@@ -23852,14 +23852,27 @@ async function loadEtudesCalendar() {
     const timeOk = nowLocal >= new Date(d.day + "T12:50:00");
     const dayOpen = canEditProfs || (iAmProf && timeOk);
     const notMine = !canEditProfs && !iAmProf; // prof : jour qui ne lui est pas attribué → ligne grisée
-    const myV = iAmProf ? etvals.find((v) => v.day_id === d.id && v.prof_person_id === myPersonId) : null;
-    const mySt = myV?.status || "";
-    const presCls = mySt === "present" ? "st-present" : mySt === "absent" ? "st-absent" : "st-none";
     const mine = canEditProfs || iAmProf; // c'est mon jour (ou admin)
-    // Prof(s) du jour sous la date ; le mien = ma présence, cliquable (blanc→absent→présent), encadré bleu.
-    const dprofs = dp.map((pp) => pp.prof_person_id === myPersonId
-      ? `<button type="button" class="att-chip et-presence ${presCls}" data-day="${d.id}" data-date="${d.day}" data-status="${mySt}">${esc(nmF(pp.prof_person_id))}${mySt === "present" ? ` ${myV.hours ?? 4}h` : ""}</button>`
-      : `<span class="et-dprof">${esc(nmF(pp.prof_person_id))}</span>`).join(" ") || '<span class="et-dprof muted">— prof —</span>';
+    // Prof(s) du jour sous la date, chacun avec sa présence : blanc → présent
+    // → absent → blanc. « Présent » d'abord, parce que c'est le cas courant :
+    // l'ancien cycle commençait par « absent », et un prof qui cliquait une
+    // fois pour confirmer sa journée se marquait absent sans un mot.
+    // La direction (canEditProfs) pointe pour n'importe quel prof de la
+    // journée — sans ça, un prof qui oublie n'a aucun recours, alors que
+    // set_etudes_presence l'accepte depuis db/260 (p_prof).
+    const dprofs = dp.map((pp) => {
+      const v = etvals.find((x) => x.day_id === d.id && x.prof_person_id === pp.prof_person_id);
+      const st = v?.status || "";
+      const nom = esc(nmF(pp.prof_person_id));
+      if (pp.prof_person_id !== myPersonId && !canEditProfs) return `<span class="et-dprof">${nom}</span>`;
+      const cls = st === "present" ? "st-present" : st === "absent" ? "st-absent" : "st-none";
+      const t = st === "present" ? `Présent, ${v.hours ?? 4} h — cliquer pour passer à absent`
+        : st === "absent" ? "Absent — cliquer pour effacer"
+        : "Cliquer pour confirmer cet après-midi";
+      const moi = pp.prof_person_id === myPersonId ? " et-mine" : "";
+      return `<button type="button" class="att-chip et-presence${moi} ${cls}" data-day="${d.id}" data-date="${d.day}"
+        data-prof="${pp.prof_person_id}" data-status="${st}" title="${esc(t)}">${nom}${st === "present" ? ` ${v.hours ?? 4}h` : ""}</button>`;
+    }).join(" ") || '<span class="et-dprof muted">— prof —</span>';
     // admin / superadmin : ✎ ouvre le popup de choix des profs (plusieurs possibles)
     const editBtn = canEditProfs ? `<button type="button" class="et-prof-edit" data-day="${d.id}" data-date="${d.day}" title="Choisir le(s) prof(s) de cette journée">✎</button>` : "";
     // Qui est sur le court ce jour-là, et à quelle heure. Écrit en toutes
@@ -23923,10 +23936,6 @@ async function saveEtProfModal() {
   $("et-prof-modal").classList.add("hidden");
   loadEtudesCalendar();
 }
-// Tous les jeunes d'une journée ont-ils un statut ? (pré-requis pour se déclarer présent)
-function etAllYouthsMarked(dayId) {
-  return [...document.querySelectorAll(`.et-cell[data-day="${dayId}"]`)].every((c) => c.dataset.status);
-}
 // Box « heures faites » (défaut 4). Renvoie un nombre, ou null si annulé.
 function askHours() {
   return new Promise((resolve) => {
@@ -23940,21 +23949,17 @@ function askHours() {
 }
 // Pastille présence prof : blanc → absent (libre) → présent (tous jeunes + heures) → blanc.
 async function etProfPresence(chip) {
-  const day = chip.dataset.day, cur = chip.dataset.status || "";
-  // « Présent » n'est proposé dans le cycle que s'il est possible (dès 12h50 le jour-j + tous les jeunes marqués).
-  // Sinon on ne fait que basculer absent ↔ neutre (on ne reste pas coincé sur absent).
-  const afterTime = new Date() >= new Date(chip.dataset.date + "T12:50:00");
-  const youthsOk = etAllYouthsMarked(day);
-  let next;
-  if (cur === "") next = "absent";
-  else if (cur === "absent") {
-    if (afterTime && youthsOk) next = "present";
-    else { if (afterTime && !youthsOk) alert("Marque d'abord tous les jeunes pour te déclarer présent."); next = "neutral"; }
-  } else next = "neutral"; // présent → neutre
+  const day = chip.dataset.day, prof = chip.dataset.prof, cur = chip.dataset.status || "";
+  // blanc → présent → absent → blanc. « Présent » en premier : l'écran sert à
+  // confirmer un après-midi fait, pas à se déclarer absent.
+  const next = cur === "" ? "present" : cur === "present" ? "absent" : "neutral";
   let hours = null;
   if (next === "present") { hours = await askHours(); if (hours === null) return; }
-  const { error } = await sb.rpc("set_etudes_presence", { p_day: day, p_status: next, p_hours: hours });
-  if (error) { alert(error.message); return; }
+  // Aucune garde ici : seule la base sait quels jeunes étaient dans la filière
+  // ce jour-là, et elle les nomme dans son refus. Une deuxième garde côté
+  // navigateur divergerait, et c'est elle qui faisait disparaître le clic.
+  const { error } = await sb.rpc("set_etudes_presence", { p_day: day, p_status: next, p_hours: hours, p_prof: prof || null });
+  if (error) { uiAlert(error.message); return; }
   loadEtudesCalendar();
 }
 function etProfCellHtml(dayId, dayProfs, profOptions, canEdit) {

@@ -762,8 +762,10 @@ input.pd-native{display:none}
 .et-cell.et-due{box-shadow:inset 0 0 0 2px var(--blue)}
 /* Jeune dû mais jour non éditable par ce prof (pas son jour / avant 12h50) : contour gris foncé */
 .et-cell.et-due-lock{box-shadow:inset 0 0 0 2px #4a5261}
-/* La propre case de présence du prof : encadrée en bleu */
-.et-presence{box-shadow:inset 0 0 0 2px var(--blue)}
+/* L'anneau bleu dit « c'est MA présence », donc il ne vaut que pour sa propre
+   pastille. La direction voit une pastille cliquable pour chaque prof de la
+   journée (db/260) : l'anneau sur toutes les aurait vidé de son sens. */
+.et-presence.et-mine{box-shadow:inset 0 0 0 2px var(--blue)}
 /* Jour qui n'est pas attribué à ce prof : toute la ligne grisée */
 .et-cal tr.et-notmine td,.et-cal tr.et-notmine th{background:#eceef2;color:var(--muted)}
 /* ---- Leçons privées de tennis dans le calendrier des études ----

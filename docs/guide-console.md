@@ -871,8 +871,9 @@ de ce qu'on verse sont deux droits différents.
 Un après-midi d'études vaut **4 h** au prof, et il ne compte que s'il est
 validé. Deux chemins, et un seul :
 
-1. **Le prof pointe sa présence** — sur sa ligne du Calendrier des études, à
-   partir de 12h50 le jour même. C'est le chemin normal.
+1. **Le prof confirme son après-midi** — il clique sur son nom dans le
+   Calendrier des études, à partir de 12h50 le jour même, et indique ses
+   heures (4 par défaut). C'est le chemin normal.
 2. **La journée est complète** — chaque jeune de la filière sport-études a
    une ligne de présence ce jour-là (présent, absent ou « pas prévu », peu
    importe, mais une ligne). Le prof a fait son travail, la journée se valide
@@ -891,6 +892,37 @@ Donc : si un prof affiche *1/4* et que vous savez qu'il a travaillé les
 quatre après-midis, regardez d'abord **les colonnes vides du Calendrier des
 études** — c'est presque toujours un nouvel élève dont personne n'a encore
 pris la présence. Remplir ses cases valide la journée pour le prof.
+
+### Confirmer son après-midi d'études (prof)
+
+Dans **Études › Calendrier**, chaque journée porte le nom de son ou ses
+profs sous la date. **Cliquez sur votre nom** pour confirmer :
+
+- un clic → **présent**, l'écran demande vos heures (4 par défaut) ;
+- un deuxième clic → **absent** ;
+- un troisième → la case redevient blanche.
+
+Votre propre pastille est **encadrée de bleu**. Jusqu'au 01.12.2026 le
+premier clic posait **absent**, et un prof qui cliquait une fois pour
+confirmer sa journée se marquait absent sans un mot — c'est corrigé, le
+premier clic dit « j'étais là ».
+
+⚠ **Avant de vous déclarer présent, marquez tous les jeunes de la journée.**
+Si une case d'élève est encore vide, la console refuse et **vous dit
+lesquels** : *« Il manque la présence de … »*, suivi des prénoms. C'est
+presque toujours un nouvel élève arrivé en cours de saison, dont personne
+n'a encore pris la présence — ses colonnes sont vides depuis le début. S'il
+ne vient pas en étude, « pas prévu » (—) est une réponse valable et suffit.
+
+⚠ **La saisie ouvre à 12h50 le jour même**, et seulement sur les journées
+qui vous sont attribuées. Les autres lignes sont grisées. Rien ne se périme
+ensuite : un après-midi oublié se confirme plus tard.
+
+**Admin, superadmin et head coach** peuvent pointer la présence de
+**n'importe quel prof** de la journée, sans attendre 12h50 et sans que les
+jeunes soient tous marqués — c'est le seul moyen de rattraper un prof qui a
+oublié, et le pendant de la réparation d'appel des coachs. Leurs pastilles
+sont cliquables mais sans l'anneau bleu.
 
 ### Mes heures et mes fiches de salaire
 
