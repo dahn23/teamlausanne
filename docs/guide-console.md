@@ -807,8 +807,16 @@ due elle-même — c'est un délai accordé, pas une pause.
 ### Ce que c'est
 
 Les heures des coachs et des profs, pour la paie. Deux sous-onglets :
-« Décompte » et « Privé-adultes ». Deux sections : « Coachs — cours » et
+« Décompte » et « Privés ». Deux sections : « Coachs — cours » et
 « Profs — études ».
+
+⚠ **Les leçons privées ne sont pas payées par l'académie.** Les cours de type
+**« Privé »** et **« Privé-adultes »** sont suivis dans le sous-onglet
+**« Privés »** et n'entrent **ni dans le décompte, ni dans les salaires, ni
+dans l'export fiduciaire**. C'est une règle de l'académie, la même pour tout
+le monde — pas un arrangement par coach. Jusqu'au 01.12.2026 seul
+« Privé-adultes » l'était : « Privé » était payé à tous sans que personne
+l'ait décidé.
 
 ### Qui voit quoi
 

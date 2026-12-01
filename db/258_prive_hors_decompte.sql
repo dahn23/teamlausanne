@@ -1,0 +1,32 @@
+-- =====================================================================
+-- 258 — Les cours « Privé » sortent du décompte                01.12.2026
+-- =====================================================================
+-- L'académie ne paie pas les leçons privées. « Privé-adultes » était déjà
+-- traité ainsi (seau `prive_adultes` : heures suivies dans leur propre
+-- sous-onglet, jamais dans le décompte, les salaires ou l'export
+-- fiduciaire) — mais le type « Privé », lui, était resté en `standard` et
+-- entrait donc dans la paie de tout le monde.
+--
+-- Repéré sur Felix Orville : 28,50 h au décompte de novembre, dont 3 h de
+-- leçons privées que personne n'avait l'intention de lui verser.
+--
+-- ⚠ Le changement vaut pour TOUS les coachs, pas seulement lui — c'est une
+-- règle de l'académie, pas un arrangement individuel. Novembre 2026 :
+-- Orville 28,50 → 25,50 · Barbey 23,25 → 20,25 · Stojkovic 35 → 34 ·
+-- Rigazio inchangée (ses privés n'étaient pas validés, ils valaient déjà 0).
+--
+-- ⚠ `hours_bucket` est sous CONTRAINTE (standard | prive_adultes |
+-- location) : inventer un seau « prive » aurait fait échouer la mise à jour
+-- sans autre explication. On réutilise `prive_adultes`, qui porte déjà
+-- exactement la bonne sémantique — suivi sans paiement — et le sous-onglet
+-- s'appelle désormais « Privés » puisqu'il contient les deux.
+--
+-- ⚠ Le titre de repli de `prive_adultes_month` annonçait « Privé-adultes »
+-- pour tout cours sans intitulé : une leçon « Privé » s'y serait affichée
+-- sous un nom qui n'est pas le sien. Il prend maintenant le nom du TYPE.
+-- =====================================================================
+
+update course_types set hours_bucket = 'prive_adultes' where name = 'Privé';
+
+-- (la redéfinition de prive_adultes_month est appliquée en base : seul le
+--  titre de repli change, coalesce(c.title, ct.name, 'Privé'))
