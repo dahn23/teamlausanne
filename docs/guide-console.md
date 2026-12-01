@@ -866,6 +866,32 @@ Réservé à **admin, superadmin ou l'étiquette « Paie (salaires) »** : pour
 les autres, la case reste du texte. Voir les heures de l'équipe et décider
 de ce qu'on verse sont deux droits différents.
 
+### Les profs d'études : comment une journée se valide
+
+Un après-midi d'études vaut **4 h** au prof, et il ne compte que s'il est
+validé. Deux chemins, et un seul :
+
+1. **Le prof pointe sa présence** — sur sa ligne du Calendrier des études, à
+   partir de 12h50 le jour même. C'est le chemin normal.
+2. **La journée est complète** — chaque jeune de la filière sport-études a
+   une ligne de présence ce jour-là (présent, absent ou « pas prévu », peu
+   importe, mais une ligne). Le prof a fait son travail, la journée se valide
+   toute seule.
+
+⚠ **Un jeune inscrit en sport-études en cours de saison fait tomber le
+deuxième chemin.** Il arrive sans aucune ligne de présence, et une seule
+colonne vide suffit : la journée n'est plus complète. Jusqu'au 01.12.2026 la
+garde regardait le groupe **tel qu'il est aujourd'hui**, donc l'arrivée d'un
+jeune en novembre remettait à zéro **toute la saison, mois déjà passés
+compris** — trois profs sont restés à *0/4 journées, 0 h* depuis la rentrée
+sans que rien ne le signale. Depuis db/259, un jeune ne compte que pour les
+journées **à partir de son entrée dans la filière**.
+
+Donc : si un prof affiche *1/4* et que vous savez qu'il a travaillé les
+quatre après-midis, regardez d'abord **les colonnes vides du Calendrier des
+études** — c'est presque toujours un nouvel élève dont personne n'a encore
+pris la présence. Remplir ses cases valide la journée pour le prof.
+
 ### Mes heures et mes fiches de salaire
 
 Tout le monde, coach ou prof, a son propre bloc en haut de l'onglet Heures —
