@@ -62,7 +62,12 @@ const WORLDS = {
       // est une période : `fin` trace alors une bande de 1965 à 1980 sur l'axe.
       // Les titres sont des étiquettes tirées de la phrase elle-même — aucune
       // information nouvelle n'a été ajoutée à l'histoire du club.
-      { type: "timeline", anchor: "histoire", title: "Notre histoire", items: [
+      // ⚠ Le sous-titre est assemblé à partir de faits DÉJÀ présents plus bas
+      // (le chemin du Signal, la halle couverte, les Plaines-du-Loup) : il
+      // résume, il n'ajoute rien à l'histoire du club. À reformuler librement.
+      { type: "timeline", anchor: "histoire", title: "Notre histoire",
+        sub: "Du premier court au chemin du Signal à la halle couverte : un siècle aux Plaines-du-Loup.",
+        items: [
         { an: 1911, label: "1911", icone: "raquette", titre: "Fondation",
           texte: "Fondation par des personnalités du Montriond F.C. Premier court au chemin du Signal, puis deux courts aux Plaines-du-Loup." },
         { an: 1939, label: "1939", icone: "court", titre: "Huit terrains",
@@ -241,39 +246,53 @@ function sectionHTML(sec) {
         `<span class="hist-ere" style="left:${pos(i.an).toFixed(3)}%;width:${(pos(i.fin) - pos(i.an)).toFixed(3)}%">
            <b>${esc(i.ere || i.titre)}</b></span>`).join("");
 
+      // Les marqueurs sont des points NUS. Sept icônes de 22 px alignées sur un
+      // rail bleu ne se lisent pas : elles se valent toutes et font du bruit.
+      // L'icône n'apparaît qu'UNE fois, grande, à côté du millésime géant — là
+      // elle a un travail.
       const noeuds = sec.items.map((i, n) =>
         `<button type="button" class="hist-node" role="tab" id="hist-t${n}"
                  aria-controls="hist-p${n}" aria-selected="${n === 0}" tabindex="${n === 0 ? 0 : -1}"
                  style="left:${pos(i.an).toFixed(3)}%">
-           <span class="hist-dot">${ICO_HIST[i.icone] || ""}</span>
+           <span class="hist-dot"></span>
            <span class="hist-y">${esc(i.label)}</span>
          </button>`).join("");
 
+      // ⚠ « 1965–1980 » fait neuf signes là où « 1911 » en fait quatre : au même
+      // corps il déborderait la colonne. La classe `long` le ramène, plutôt que
+      // de régler tout le monde sur le plus long (ce qui raboterait le moment).
       const panneaux = sec.items.map((i, n) =>
         `<div class="hist-panel" role="tabpanel" id="hist-p${n}" aria-labelledby="hist-t${n}"
               ${n === 0 ? "" : "hidden"}>
-           <span class="hist-p-ico">${ICO_HIST[i.icone] || ""}</span>
-           <div><span class="hist-p-an">${esc(i.label)}</span>
+           <span class="hist-an${i.label.length > 6 ? " long" : ""}" aria-hidden="true">${esc(i.label)}</span>
+           <div class="hist-txt">
+             <span class="hist-ico">${ICO_HIST[i.icone] || ""}</span>
              <h3>${esc(i.titre)}</h3>
-             <p>${esc(i.texte)}</p></div>
+             <p>${esc(i.texte)}</p>
+           </div>
          </div>`).join("");
 
       // Pas de data-anchor ici : sectionWrap le pose déjà à partir de sec.anchor,
       // et un second attribut du même nom est ignoré par le navigateur sans un mot.
       return `<section class="wsec hist">
-        <h2>${esc(sec.title)}</h2>
-        <div class="hist-scroll">
-          <div class="hist-rail">
-            <div class="hist-track">
-              <i class="hist-axis"></i>
-              <i class="hist-fill" style="width:0%"></i>
-              ${ticks.join("")}${eres}
-              <div class="hist-nodes" role="tablist" aria-label="${esc(sec.title)}">${noeuds}</div>
+        <div class="hist-in">
+          <div class="hist-head">
+            <h2>${esc(sec.title)}</h2>
+            ${sec.sub ? `<p class="hist-sub">${esc(sec.sub)}</p>` : ""}
+          </div>
+          <div class="hist-panels">${panneaux}</div>
+          <div class="hist-scroll">
+            <div class="hist-rail">
+              <div class="hist-track">
+                <i class="hist-axis"></i>
+                <i class="hist-fill" style="width:0%"></i>
+                ${ticks.join("")}${eres}
+                <div class="hist-nodes" role="tablist" aria-label="${esc(sec.title)}">${noeuds}</div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="hist-panels">${panneaux}</div>
-        ${sec.note ? `<p class="wsec-note">${esc(sec.note)}</p>` : ""}</section>`;
+          ${sec.note ? `<p class="hist-note">${esc(sec.note)}</p>` : ""}
+        </div></section>`;
     }
 
     case "committee":

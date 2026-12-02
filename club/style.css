@@ -7223,125 +7223,181 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
   .reveal:not(.in) .cm,.reveal:not(.in) .feature{opacity:1;transform:none}
   .reveal .ag-item,.reveal .tl-row,.reveal .cm,.reveal .feature{transition:none}
 }
-
 /* ===================================================================
-   FRISE « NOTRE HISTOIRE »  (02.12.2026)
+   FRISE « NOTRE HISTOIRE »  (02.12.2026, recomposée le même jour)
    -------------------------------------------------------------------
-   Remplace .timeline / .tl-row : sept lignes « année · phrase » empilées,
-   que rien ne distinguait d'un tableau. Les règles .tl-* restent dans la
-   zone recopiée depuis la feuille racine, elles ne sont simplement plus
-   émises par index.js.
+   La première version était juste : pastilles à leur vraie place sur
+   l'axe du siècle, un panneau dessous. Elle était aussi SANS INTÉRÊT —
+   un filet de 4 px et sept ronds gris sur blanc, autant de hauteur de
+   page pour un schéma. Le vert de la charte n'y servait qu'à un éclat
+   de quinze ans, qui passait pour un coup de surligneur, et l'étiquette
+   « ÂGE D'OR » flottait sans attache. Rien n'y disait le tennis, 1911,
+   ni Lausanne-Sports.
 
-   ⚠⚠ Ce qui fait que c'est une FRISE et pas une liste couchée : les
-   pastilles sont posées à leur vraie place sur l'axe 1911 → 2004. Les 28
-   ans entre la fondation et 1939 occupent 30 % de la largeur, les 11 ans
-   suivants 12 %. Si on répartissait les sept pastilles à intervalles
-   égaux, on dessinerait une frise qui ment sur le temps — autant garder
-   la liste. Les repères de décennie sont ce qui prévient le lecteur que
-   l'espacement veut dire quelque chose.
+   Ce qui change, et pourquoi :
 
-   ⚠ Préfixe `hist-` : `.tl-*` est pris par l'ancienne frise, `cal-*` par
-   le calendrier de la console et `pcal-` par celui du portail, et les
-   quatre partagent cette feuille.
+   1. BANDE PLEINE LARGEUR, BLEU SATURÉ. Le vert #B2FD13 est illisible
+      en texte sur blanc (1,3:1) : il ne pouvait être qu'un ornement. Sur
+      le bleu de la charte il devient la voix principale. Le gabarit
+      pleine largeur est celui de `.insta`, DÉJÀ sur cette page — on
+      hérite du vocabulaire du site, on n'en invente pas un second.
 
-   Géométrie (une seule, jamais recalculée par palier — la piste porte un
-   min-width et défile sur téléphone, ce qui évite d'entretenir deux jeux
-   de valeurs qui divergent) :
-     70px  haut des pastilles · pastille 44px → centre à 92
-     90px  axe (4px) → centre à 92, donc aligné sur les pastilles
-    121px  millésime sous la pastille
+   2. LE MILLÉSIME EST LE HÉROS. Un grand nombre est d'ordinaire un tic
+      (la vignette « chiffre géant + petite étiquette ») ; ici c'en est
+      le contraire : c'est une DATE, le sujet même de la section, et
+      c'est ce qui change quand on se déplace.
+
+   3. UNE SEULE ICÔNE, GRANDE. Sept icônes de 22 px sur un rail se
+      valaient toutes et faisaient du bruit. Elle ne paraît plus qu'une
+      fois, à côté du millésime, où elle a un travail.
+
+   ⚠⚠ CE QUI N'A PAS CHANGÉ, et ne doit pas : les pastilles restent à
+   leur VRAIE place sur l'axe 1911 → 2004. Les 28 ans qui séparent la
+   fondation de 1939 occupent 30 % de la largeur, les 11 ans suivants
+   12 %. Des intervalles égaux dessineraient une frise qui ment sur le
+   temps. Les repères de décennie disent que cet espacement signifie
+   quelque chose, et l'âge d'or reste une BANDE de quinze ans.
+
+   ⚠ Pas de photo d'archive : il n'y en a aucune dans `club/assets`.
+   Coller un cliché d'aujourd'hui sous « 1911 » serait un faux. La
+   section tient donc sur la couleur, la typographie et le mouvement.
    =================================================================== */
 
+.hist{position:relative;width:100vw;margin-inline:calc(50% - 50vw);
+  padding:var(--sec-md) 0;color:#fff;isolation:isolate;
+  background:linear-gradient(160deg,#073eb5 0%,#0a2f86 48%,#003652 100%)}
+
+/* Lignes de court en filigrane : la seule texture, dessinée en CSS. Une
+   photo ferait une promesse d'archive qu'on ne peut pas tenir. */
+.hist::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;
+  background:
+    linear-gradient(90deg,transparent calc(50% - 1px),#fff 50%,transparent calc(50% + 1px)),
+    linear-gradient(0deg,transparent calc(50% - 1px),#fff 50%,transparent calc(50% + 1px));
+  background-size:100% 100%,100% 100%;
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 25%,transparent 72%);
+  mask-image:radial-gradient(120% 90% at 50% 40%,#000 25%,transparent 72%)}
+
+.hist-in{max-width:var(--container);margin:0 auto;padding:0 22px}
+
+.hist-head h2{margin:0 0 10px;color:#fff;font-size:clamp(1.7rem,4vw,2.6rem)}
+.hist-sub{margin:0;max-width:62ch;color:rgba(255,255,255,.82);
+  font-size:1.02rem;line-height:1.5}
+
+/* --- Le moment lu ------------------------------------------------- */
+
+.hist-panels{position:relative;margin:clamp(30px,5vw,54px) 0 clamp(26px,4vw,40px);
+  min-height:clamp(170px,19vw,210px)}
+.hist-panel{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);
+  gap:clamp(20px,4vw,52px);align-items:center}
+/* ⚠⚠ `display:grid` l'emporte sur le `[hidden]{display:none}` du
+   navigateur : sans cette ligne les sept panneaux s'affichent EN MÊME
+   TEMPS, empilés, et la frise redevient la liste qu'elle remplace — en
+   pire, puisque l'attribut dit « caché » et que le lecteur d'écran
+   l'écoute. (Déjà rencontré au premier rendu, avec `display:flex`.) */
+.hist-panel[hidden]{display:none}
+
+.hist-an{font-family:var(--font-accent);font-weight:800;color:var(--fluo);
+  font-size:clamp(3.6rem,11vw,8rem);line-height:.84;letter-spacing:-.04em;
+  font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+/* « 1965–1980 » : neuf signes contre quatre. Au même corps il déborderait. */
+.hist-an.long{font-size:clamp(1.9rem,5.4vw,3.9rem);letter-spacing:-.02em}
+
+.hist-txt{min-width:0}
+.hist-ico{display:block;width:clamp(30px,4vw,38px);height:clamp(30px,4vw,38px);
+  color:var(--fluo);margin:0 0 14px}
+.hist-ico svg{width:100%;height:100%}
+.hist-panel h3{margin:0 0 .5rem;color:#fff;font-family:var(--font-accent);
+  font-size:clamp(1.35rem,3vw,2rem);line-height:1.1;letter-spacing:-.01em}
+.hist-panel p{margin:0;max-width:56ch;color:rgba(255,255,255,.88);
+  font-size:clamp(1rem,1.5vw,1.08rem);line-height:1.6}
+
+/* Le moment composé : le millésime monte et se dépose, le texte suit de
+   peu. Détente exponentielle, jamais de rebond — on raconte une date. */
+.hist-arrive .hist-an{animation:histAn .52s cubic-bezier(.16,1,.3,1) both}
+.hist-arrive .hist-txt{animation:histTxt .46s cubic-bezier(.16,1,.3,1) .07s both}
+@keyframes histAn{from{opacity:0;transform:translateY(26px);filter:blur(7px)}
+  to{opacity:1;transform:none;filter:none}}
+@keyframes histTxt{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* --- Le rail du siècle -------------------------------------------- */
+
 .hist-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
-  scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.hist-scroll::-webkit-scrollbar{height:6px}
-.hist-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.hist-scroll::-webkit-scrollbar-track{background:transparent}
+  scrollbar-width:none}
+.hist-scroll::-webkit-scrollbar{display:none}
 
-/* La piste ne se comprime jamais : sous 760px elle déborde et défile. */
-.hist-rail{min-width:700px}
-.hist-track{position:relative;height:150px;margin:0 clamp(30px,5vw,58px)}
+.hist-rail{min-width:660px}
+.hist-track{position:relative;height:74px;margin:0 clamp(16px,3vw,34px)}
 
-.hist-axis,.hist-fill{position:absolute;top:90px;height:4px;border-radius:2px}
-.hist-axis{left:0;right:0;background:var(--line)}
-/* Le remplissage est le seul moment composé de la section : le siècle
-   avance jusqu'à la pastille choisie. Détente exponentielle. */
-.hist-fill{left:0;width:0;background:linear-gradient(90deg,var(--blue),var(--ocean));
+.hist-axis,.hist-fill{position:absolute;top:21px;height:2px;border-radius:2px}
+.hist-axis{left:0;right:0;background:rgba(255,255,255,.26)}
+/* Le siècle se remplit jusqu'au moment choisi. */
+.hist-fill{left:0;width:0;background:var(--fluo);
+  box-shadow:0 0 16px rgba(178,253,19,.5);
   transition:width .7s cubic-bezier(.16,1,.3,1)}
 
-.hist-tick{position:absolute;top:83px;width:1px;height:18px;background:var(--line);
-  transform:translateX(-50%)}
+.hist-tick{position:absolute;top:16px;width:1px;height:12px;
+  background:rgba(255,255,255,.2);transform:translateX(-50%)}
 
-/* Période : une bande sur l'axe, pas une pastille. L'âge d'or a duré
-   quinze ans et c'est l'information que la liste perdait. */
-.hist-ere{position:absolute;top:85px;height:14px;border-radius:7px;
-  background:var(--fluo);box-shadow:0 1px 6px rgba(20,26,46,.12)}
-.hist-ere b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);
-  margin-bottom:34px;font:italic 800 .74rem/1 var(--font-body);
-  letter-spacing:.06em;text-transform:uppercase;color:var(--blue-ink);white-space:nowrap}
+/* L'âge d'or a duré quinze ans : c'est une BANDE, pas un millésime.
+   ⚠⚠ Son nom est écrit DEDANS. Posé dessous, il tombait exactement sur la
+   ligne de base des millésimes du rail — « 1965–1980 ÂGE D'OR » se lisait
+   comme une seule chaîne, et au-dessous de 1000 px les deux se
+   chevauchaient franchement. Écrit dans la bande, il ne peut plus se
+   détacher de ce qu'il nomme, et la question du chevauchement disparaît
+   au lieu d'être repoussée. D'où une bande assez haute pour contenir du
+   texte (20 px) et un vert plein : encre foncée sur vert = 14:1. */
+.hist-ere{position:absolute;top:12px;height:20px;border-radius:10px;
+  display:grid;place-items:center;background:var(--fluo);
+  box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.hist-ere b{font:800 .64rem/1 var(--font-body);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--blue-ink);white-space:nowrap;
+  padding:0 6px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 .hist-nodes{position:absolute;inset:0}
-.hist-node{position:absolute;top:70px;transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:center;gap:7px;
+.hist-node{position:absolute;top:10px;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:13px;
   padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
 
-.hist-dot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
-  background:var(--card);border:2px solid var(--line);color:var(--muted);
-  box-shadow:0 2px 10px rgba(20,26,46,.07);
-  transition:transform .22s cubic-bezier(.16,1,.3,1),border-color .22s,
-             color .22s,background-color .22s,box-shadow .22s}
-.hist-dot svg{width:22px;height:22px}
-.hist-y{font:italic 800 .95rem/1 var(--font-body);color:var(--muted);
-  transition:color .22s}
+.hist-dot{width:13px;height:13px;border-radius:50%;
+  background:rgba(255,255,255,.5);box-shadow:0 0 0 0 rgba(178,253,19,.5);
+  transition:background-color .24s,transform .24s cubic-bezier(.16,1,.3,1),
+             box-shadow .24s}
+.hist-y{font:800 .78rem/1 var(--font-body);letter-spacing:.04em;
+  color:rgba(255,255,255,.72);transition:color .24s;white-space:nowrap}
 
-/* La pastille EST cliquable : elle a donc le droit de répondre au geste.
-   (Les lignes d'agenda, le comité et les installations n'y ont pas droit,
-   cf. le bloc « vie du site du club » plus haut — elles ne cliquent pas.) */
-.hist-node:hover .hist-dot{transform:translateY(-3px);border-color:var(--blue);
-  color:var(--blue);box-shadow:0 8px 18px rgba(20,26,46,.14)}
-.hist-node:hover .hist-y{color:var(--blue-ink)}
+/* La pastille EST cliquable : elle a le droit de répondre au geste.
+   (Agenda, comité et installations n'y ont pas droit — ils ne cliquent
+   pas ; cf. le bloc « vie du site du club » plus haut.) */
+.hist-node:hover .hist-dot{background:#fff;transform:scale(1.35)}
+.hist-node:hover .hist-y{color:#fff}
 
-.hist-node[aria-selected="true"] .hist-dot{background:var(--blue);border-color:var(--blue);
-  color:#fff;box-shadow:0 6px 18px rgba(7,62,181,.3),0 0 0 5px rgba(178,253,19,.5)}
-.hist-node[aria-selected="true"] .hist-y{color:var(--blue-ink)}
+.hist-node[aria-selected="true"] .hist-dot{background:var(--fluo);
+  transform:scale(1.5);box-shadow:0 0 0 6px rgba(178,253,19,.22)}
+.hist-node[aria-selected="true"] .hist-y{color:var(--fluo)}
 
 .hist-node:focus-visible{outline:none}
-.hist-node:focus-visible .hist-dot{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--blue)}
+.hist-node:focus-visible .hist-dot{box-shadow:0 0 0 3px #003652,0 0 0 6px var(--fluo)}
 
-/* --- Le panneau lu ------------------------------------------------ */
+.hist-note{margin:clamp(22px,3vw,30px) 0 0;color:rgba(255,255,255,.72);
+  font-size:.92rem;font-style:italic;line-height:1.5}
 
-.hist-panels{margin-top:22px;min-height:116px}
-.hist-panel{display:flex;gap:18px;align-items:flex-start;max-width:68ch}
-/* ⚠⚠ `display:flex` l'emporte sur le `[hidden]{display:none}` du navigateur :
-   sans cette ligne les sept panneaux s'affichent EN MÊME TEMPS, empilés, et
-   la frise redevient la liste qu'elle remplace — en pire, puisque l'attribut
-   dit « caché » et que le lecteur d'écran, lui, l'écoute. */
-.hist-panel[hidden]{display:none}
-.hist-p-ico{display:grid;place-items:center;flex:0 0 auto;width:46px;height:46px;
-  border-radius:50%;background:rgba(7,62,181,.08);color:var(--blue)}
-.hist-p-ico svg{width:24px;height:24px}
-.hist-p-an{display:block;font:italic 800 .95rem/1 var(--font-body);
-  letter-spacing:.02em;color:var(--blue)}
-.hist-panel h3{margin:.3rem 0 .4rem;font-family:var(--font-accent);
-  font-size:1.3rem;line-height:1.15;color:var(--blue-ink)}
-.hist-panel p{margin:0;color:#2c3240;line-height:1.6}
+/* --- Téléphone ----------------------------------------------------- */
 
-.hist-arrive{animation:histArrive .34s cubic-bezier(.16,1,.3,1) both}
-@keyframes histArrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-
-/* Sous 760px la piste déborde : un voile au bord droit dit qu'il y a une
-   suite, plutôt que de laisser croire que la frise s'arrête à 1954. */
 @media (max-width:760px){
-  .hist-scroll{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%)}
-  .hist-panel{gap:14px}
-  .hist-panel h3{font-size:1.18rem}
+  /* Le millésime passe au-dessus du texte : côte à côte, il ne resterait
+     ni au nombre ni à la phrase de quoi respirer. */
+  .hist-panel{grid-template-columns:1fr;gap:14px;align-items:start}
+  .hist-an{line-height:.9}
+  .hist-ico{margin-bottom:10px}
+  /* Le rail déborde : un voile au bord droit dit qu'il y a une suite,
+     plutôt que de laisser croire que le siècle s'arrête à 1954. */
+  .hist-scroll{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 42px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 42px),transparent 100%)}
 }
 
-/* Qui demande moins de mouvement reçoit la frise entière, tout de suite :
-   le remplissage saute à sa place, le panneau ne glisse pas. */
+/* Qui demande moins de mouvement reçoit la frise entière, tout de suite. */
 @media (prefers-reduced-motion:reduce){
   .hist-fill,.hist-dot,.hist-y{transition:none}
   .hist-node:hover .hist-dot{transform:none}
-  .hist-arrive{animation:none}
+  .hist-arrive .hist-an,.hist-arrive .hist-txt{animation:none}
 }

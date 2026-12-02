@@ -157,7 +157,8 @@ via `[hidden]`. Rien n'est fabriqué au clic : sans JavaScript, ou si
 `monterFrise` échoue, le premier panneau reste lisible et les pastilles sont
 des boutons inertes — jamais une section vide.
 
-⚠⚠ **`display:flex` l'emporte sur le `[hidden]{display:none}` du navigateur.**
+⚠⚠ **`display:grid` (hier `display:flex`) l'emporte sur le
+`[hidden]{display:none}` du navigateur.**
 Sans `.hist-panel[hidden]{display:none}`, les sept panneaux s'affichent en
 même temps, empilés : la frise redevient la liste qu'elle remplace, en pire,
 puisque l'attribut annonce « caché » et que le lecteur d'écran l'écoute.
@@ -209,6 +210,50 @@ ajoutée à l'histoire du club, qui reste à vérifier et à prolonger au-delà 
 numéro** (`index.js?v=N`). Il ne l'était pas, et le navigateur gardait
 l'ancien module : le faux « troisième bug » des ancres du menu, cherché
 longtemps le 27.11, n'était que ça. Les deux numéros bougent ensemble.
+### Recomposée le 02.12.2026 (le même jour)
+
+La première version était **juste et sans intérêt** : un filet de 4 px et sept
+ronds gris sur blanc, autant de hauteur de page pour un schéma. Le vert de la
+charte n'y servait qu'à un éclat de quinze ans, qui passait pour un coup de
+surligneur ; l'étiquette « ÂGE D'OR » flottait sans attache ; rien n'y disait
+le tennis, 1911, ni Lausanne-Sports. Trois changements, et ce qu'ils règlent :
+
+1. **Bande pleine largeur, bleu saturé.** Le vert `#B2FD13` est illisible en
+   texte sur blanc (**1,3:1**) : il ne pouvait y être qu'un ornement. Sur le
+   bleu de la charte il devient la voix principale (**7,2:1**). Le gabarit
+   pleine largeur est celui de `.insta`, **déjà sur cette page** — on hérite du
+   vocabulaire du site, on n'en invente pas un second. La section passe de
+   378 px de haut à **709 px** : elle a enfin une présence.
+2. **Le millésime est le héros** (128 px sur ordinateur, 58 px sur téléphone).
+   Un grand nombre est d'ordinaire un tic ; ici c'est une **date**, le sujet
+   même de la section, et c'est ce qui change quand on se déplace.
+3. **Une seule icône, grande**, à côté du millésime. Sept icônes de 22 px sur
+   un rail se valaient toutes et faisaient du bruit ; les marqueurs sont
+   désormais des points nus.
+
+⚠ **Aucune photo d'archive, et c'est délibéré** : il n'y en a aucune dans
+`club/assets` (15 images, toutes actuelles). Coller un cliché d'aujourd'hui
+sous « 1911 » serait un faux. La section tient donc sur la couleur, la
+typographie et le mouvement ; la seule texture est un filigrane de lignes de
+court **dessiné en CSS**.
+
+⚠⚠ **« ÂGE D'OR » est écrit DANS la bande.** Posé dessous, il tombait exactement
+sur la ligne de base des millésimes du rail — « 1965–1980 ÂGE D'OR » se lisait
+comme une seule chaîne, et sous 1000 px les deux se chevauchaient franchement.
+Écrit dedans, il ne peut plus se détacher de ce qu'il nomme : le chevauchement
+**disparaît** au lieu d'être repoussé. D'où une bande de 20 px et un vert plein.
+
+⚠ **`1965–1980` fait neuf signes là où `1911` en fait quatre.** Au même corps il
+déborderait la colonne ; la classe `.long` le ramène à 62 px plutôt que de
+régler tout le monde sur le plus long, ce qui raboterait le moment. Vérifié sur
+les sept entrées, à 1280 px et à 390 px : aucun débordement.
+
+⚠ Contrastes **mesurés sur le haut du dégradé** (`#073EB5`, le point le plus
+clair, donc le pire cas) et non sur le bas : les millésimes inactifs et la note
+étaient à `.62` de blanc, soit **4,35:1** — sous le plancher. Passés à `.72`,
+soit **5,33:1**. Le reste va de 6,5 à 12,7:1. ⚠ Une mesure qui ignore le canal
+alpha d'un `rgba()` est **fausse** : il faut composer la couleur sur son fond
+avant de calculer, sinon tout paraît à 8,9:1.
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire
