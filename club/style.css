@@ -6978,3 +6978,101 @@ button.nf-sans:hover{color:#7f1d1a}
   background-image:repeating-linear-gradient(135deg,
     rgba(255,255,255,.26) 0 4px, rgba(255,255,255,0) 4px 8px)}
 .att-set.st-indispo:not(.on){font-style:italic}
+
+
+/* ===================================================================
+   VIE DU SITE DU CLUB  (02.12.2026)
+   -------------------------------------------------------------------
+   Pourquoi ce bloc. La feuille porte 41 règles de survol qui bougent
+   vraiment (translation, ombre, filtre) — mais **six seulement** visent
+   quelque chose qui existe sur cette page, contre 54 sur teamlausanne.ch.
+   Les composants propres au club (agenda, frise, comité, galerie,
+   installations, et la pastille des cartes) n'ont jamais reçu le
+   vocabulaire de la maison : on promenait la souris sur neuf sections et
+   rien ne répondait. C'est ça, « la page est morte ».
+
+   ⚠⚠ On ne réveille QUE ce qui est cliquable. Sur les 36 éléments
+   répétés de la page, 11 le sont (.ig-cell × 6, .ccard-pill × 5) ;
+   les 25 autres — lignes d'agenda, frise, comité, installations — sont
+   du contenu. Les faire se soulever au survol promettrait un clic qui
+   n'existe pas, et on passerait de « mort » à « menteur ». Eux reçoivent
+   une ARRIVÉE, pas un survol.
+
+   Valeurs reprises telles quelles du site public, pas inventées :
+   soulèvement -2 à -4 px, ombres de la famille rgba(20,26,46,.14–.18),
+   flèche qui se décale de translate(2px,-2px), détente .22,.61,.36,1.
+   =================================================================== */
+
+/* --- 1. Ce qui est cliquable répond ------------------------------- */
+
+/* La galerie « Vie du club » : six liens vers Instagram qui ne faisaient
+   qu'un opacity:.9 — le geste le plus pauvre de la feuille. Même
+   traitement que .gphoto du site public. */
+.ig-cell{transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease,opacity .22s ease}
+.ig-cell:hover,.ig-cell:focus-visible{opacity:1;transform:translateY(-4px) scale(1.012);
+  box-shadow:0 16px 34px rgba(20,26,46,.18)}
+
+/* La pastille des cartes et sa flèche. Le site public fait bouger la
+   flèche en diagonale quand on survole la CARTE entière, pas seulement
+   la pastille : la cible est grande, le retour est immédiat. */
+.ccard-pill{transition:transform .2s cubic-bezier(.22,.61,.36,1),box-shadow .2s ease}
+.ccard-arrow{transition:transform .2s cubic-bezier(.22,.61,.36,1)}
+.ccard:hover .ccard-pill:not(.ccard-pill-static),
+.ccard-pill:focus-visible{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,26,46,.14)}
+.ccard:hover .ccard-pill:not(.ccard-pill-static) .ccard-arrow,
+.ccard-pill:focus-visible .ccard-arrow{transform:translate(2px,-2px)}
+
+/* --- 2. Ce qui n'est pas cliquable ARRIVE -------------------------- */
+
+/* Les quatre listes de la page comptent 25 lignes qui apparaissaient
+   d'un bloc avec leur section. Elles entrent maintenant l'une après
+   l'autre — c'est le seul moment composé de la page, et il tombe là où
+   il y a du nombre. Le décalage reste court (40 ms) : au-delà, la
+   dernière ligne se fait attendre et on croit la page lente.
+   ⚠ L'état caché est conditionné à .reveal:not(.in) : une section qui
+   n'a jamais reçu la classe (JS en panne) affiche ses lignes normalement,
+   plutôt que de les garder invisibles pour toujours. */
+.reveal:not(.in) .ag-item,
+.reveal:not(.in) .tl-row,
+.reveal:not(.in) .cm,
+.reveal:not(.in) .feature{opacity:0;transform:translateY(10px)}
+.reveal .ag-item,.reveal .tl-row,.reveal .cm,.reveal .feature{
+  transition:opacity .45s ease,transform .45s cubic-bezier(.22,.61,.36,1)}
+.reveal.in .ag-item:nth-child(1),.reveal.in .tl-row:nth-child(1),
+.reveal.in .cm:nth-child(1),.reveal.in .feature:nth-child(1){transition-delay:0ms}
+.reveal.in .ag-item:nth-child(2),.reveal.in .tl-row:nth-child(2),
+.reveal.in .cm:nth-child(2),.reveal.in .feature:nth-child(2){transition-delay:40ms}
+.reveal.in .ag-item:nth-child(3),.reveal.in .tl-row:nth-child(3),
+.reveal.in .cm:nth-child(3),.reveal.in .feature:nth-child(3){transition-delay:80ms}
+.reveal.in .ag-item:nth-child(4),.reveal.in .tl-row:nth-child(4),
+.reveal.in .cm:nth-child(4),.reveal.in .feature:nth-child(4){transition-delay:120ms}
+.reveal.in .ag-item:nth-child(5),.reveal.in .tl-row:nth-child(5),
+.reveal.in .cm:nth-child(5){transition-delay:160ms}
+.reveal.in .ag-item:nth-child(6),.reveal.in .tl-row:nth-child(6),
+.reveal.in .cm:nth-child(6){transition-delay:200ms}
+.reveal.in .ag-item:nth-child(n+7),.reveal.in .tl-row:nth-child(n+7),
+.reveal.in .cm:nth-child(n+7){transition-delay:240ms}
+
+/* --- 3. Les surfaces du navigateur ------------------------------- */
+
+/* La sélection de texte, le curseur de saisie : livrés en bleu système,
+   ils n'appartiennent à aucune charte. Deux lignes, et la page cesse
+   d'avoir l'air assemblée. */
+body[data-world="club"] ::selection{background:rgba(7,62,181,.18);color:var(--blue-ink)}
+body[data-world="club"]{caret-color:var(--blue)}
+
+/* --- 4. Mouvement réduit ------------------------------------------ */
+
+/* Tout ce qui précède est du confort : qui demande moins de mouvement
+   reçoit la page complète, immédiatement. */
+@media (prefers-reduced-motion:reduce){
+  .ig-cell,.ccard-pill,.ccard-arrow{transition:none}
+  .ig-cell:hover,.ig-cell:focus-visible{transform:none}
+  .ccard:hover .ccard-pill:not(.ccard-pill-static),
+  .ccard-pill:focus-visible{transform:none}
+  .ccard:hover .ccard-pill:not(.ccard-pill-static) .ccard-arrow,
+  .ccard-pill:focus-visible .ccard-arrow{transform:none}
+  .reveal:not(.in) .ag-item,.reveal:not(.in) .tl-row,
+  .reveal:not(.in) .cm,.reveal:not(.in) .feature{opacity:1;transform:none}
+  .reveal .ag-item,.reveal .tl-row,.reveal .cm,.reveal .feature{transition:none}
+}

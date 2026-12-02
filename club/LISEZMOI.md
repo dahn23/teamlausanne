@@ -41,6 +41,50 @@ Raphael — l'adresse répond pourtant. Ne pas en conclure qu'il a disparu.
 4. Retirer le mot de passe du site dans Netlify.
 5. Brancher le domaine.
 
+## Pourquoi la page paraissait morte (02.12.2026)
+
+Mesuré, pas deviné. La feuille porte **41 règles de survol** qui bougent
+vraiment — translation, ombre, filtre — mais **six seulement** visaient
+quelque chose qui existe sur cette page, contre **54** sur teamlausanne.ch.
+Les composants propres au club (agenda, frise, comité, galerie,
+installations, et la pastille des cartes) n'avaient jamais reçu le
+vocabulaire de la maison. On promenait la souris sur neuf sections et rien
+ne répondait.
+
+Ce n'était donc **pas** un manque d'animation : la révélation au défilement,
+les pastilles à flèche et le hero étaient déjà ceux du site public. C'était
+un manque de **réponse au geste**.
+
+### Ce qui a été fait
+- **Seul ce qui est cliquable répond.** Sur les 36 éléments répétés de la
+  page, 11 le sont : les 6 vignettes de la galerie et les 5 pastilles de
+  carte. Elles reçoivent le geste du site public — soulèvement, ombre de la
+  famille `rgba(20,26,46,.14–.18)`, et la flèche qui se décale en diagonale
+  de `translate(2px,-2px)` quand on survole la carte entière.
+- **Les 25 autres n'ont PAS reçu de survol**, et c'est délibéré : lignes
+  d'agenda, frise, comité, installations sont du contenu, pas des liens.
+  Les faire se soulever promettrait un clic qui n'existe pas — on serait
+  passé de « mort » à « menteur ». Elles reçoivent une **arrivée en
+  cascade** (40 ms d'écart, 240 ms au plus), seul moment composé de la page,
+  posé là où il y a du nombre.
+- `::selection` et le curseur de saisie sont enfin aux couleurs du club.
+  Les deux sites les laissaient au bleu du système.
+
+⚠ L'état caché des listes est conditionné à `.reveal:not(.in)` : une section
+qui n'a jamais reçu la classe (JS en panne) affiche ses lignes normalement,
+plutôt que de les garder invisibles pour toujours.
+
+### Ce qui sépare encore les deux sites
+- **Le bandeau défilant** sous l'en-tête (annonces) : teamlausanne.ch en a un,
+  le club non. Il lui faudrait quelque chose à annoncer.
+- **La vidéo** avec son bouton de lecture : rien de tel côté club, faute de
+  film.
+- **Les accordéons** (26 `details` sur le site public, 0 ici) : utile le jour
+  où il y aura une FAQ « devenir membre ».
+- **La barre latérale colorée** (`border-left:4px`) est employée **26 fois**
+  ici contre 7 sur le site public. C'est le tic visuel le plus voyant de
+  cette page ; à arbitrer si on veut vraiment la même allure.
+
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire
