@@ -3,7 +3,11 @@ import { sb } from "./sb.js";
 // ⚠ Ce dossier est publié sur un site Netlify SÉPARÉ (base directory = club) :
 // il ne doit JAMAIS importer common.js / config.js de la racine, que cet
 // autre site ne sert pas. Même règle que open/ (cf. CLAUDE.md).
-const APP = "https://app.teamlausanne.ch";              // réservation et comptes
+// La réservation des courts du club passe par SON outil, pas par
+// l'application de l'académie : ce sont deux publics et deux bases de
+// membres. (L'intention est de la reprendre un jour dans l'application ;
+// ce jour-là, cette seule ligne change.)
+const RESERVATION = "https://reservation.lstennis.ch/dashboardV2";
 const frDate = (iso) => { const [a, m, j] = String(iso).slice(0, 10).split("-"); return `${j}.${m}.${a}`; };
 import "./pretty-select.js";
 import "./pretty-date.js";
@@ -497,11 +501,14 @@ function route() {
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 
-// ---- Réserver un court : c'est l'application qui gère les comptes ----
+// ---- Réserver un court : vers l'outil de réservation du club ----
 // Le site du club n'a PAS de connexion à lui : un deuxième écran de login
-// sur un deuxième domaine, c'est un mot de passe perdu de plus. Le bouton
-// « Réserver » envoie vers l'application, qui sait déjà qui est membre.
-function memberAction() { location.href = APP + "/"; }
+// sur un deuxième domaine, c'est un mot de passe perdu de plus. Les quatre
+// boutons « Réserver un court » du site — bouton en haut à droite, entrée du
+// menu, appel du hero, lien de la carte « Devenez membre » — mènent donc tous
+// au même endroit, et c'est RESERVATION. S'ils divergeaient, cliquer le menu
+// et cliquer le bouton n'enverraient pas au même service.
+function memberAction() { location.href = RESERVATION; }
 
 // ---- Contact : page à part (contact.html?src=…) ----
 function openContact() {
