@@ -151,3 +151,12 @@ grant  execute on function portal_week_etudes(date, date) to authenticated;
 --   agenda_public, news_public, gz_public_seasons,
 --   lo_tab_enabled, courts, court_bookings         → 200
 -- Et côté console, connecté : dashboard_data() rend toujours ses 20 ko.
+
+-- ---- 02.12.2026, plus tard : la table de sauvegarde est supprimée ----
+-- db/264 l'avait rendue invisible ; elle n'avait plus de raison d'être.
+-- Contrôlé juste avant : les 105 réservations existent toujours et portent
+-- toutes la couleur voulue (une seule couleur distincte), donc le retour en
+-- arrière qu'elle gardait n'a plus d'objet. Son nom portait par ailleurs un
+-- patronyme, qui disparaît avec elle.
+drop table public._couleurs_schumacher_avant;
+-- Après quoi : aucune table du schéma public n'est sans RLS.
