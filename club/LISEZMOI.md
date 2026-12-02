@@ -396,6 +396,44 @@ le même résultat est revenu deux fois. Vérifier la somme de contrôle.
 
 ⚠ `bertrand-gygax` est passé de `.webp` à `.jpg` : la sortie du canvas est un
 JPEG. La référence dans `index.js` a suivi.
+### Le comité défile (02.12.2026)
+
+La grille est devenue une **piste** qu'on fait glisser de gauche à droite, sur
+le modèle du carrousel des coachs de l'accueil de teamlausanne.ch. Règles et
+mécanique **relevées dans sa source** (`style.css?v=149` et `index.js` :
+`carrPas`, `carrGlisser`, `carrMaj`), pas reconstituées d'après l'allure.
+
+⚠⚠ **Le retrait intérieur de la piste n'est pas décoratif.** Au survol la
+carte se soulève de 4 px et son ombre déborde : sans `padding:10px 2px 16px`,
+la piste voit ce débordement et affiche une barre de défilement **verticale**
+parasite. C'est la raison donnée par le site d'origine, et elle vaut ici
+puisque le survol est le même. Vérifié à 390 px : aucune barre.
+
+⚠ **Ce qui n'est PAS porté : le défilement automatique** (`carrAutomatique`,
+ses minuteurs, ses observateurs). Le carrousel des coachs l'éteint déjà par
+`data-auto="0"`, seul réglage dont on se sert ici — porter la machinerie pour
+la tenir éteinte n'aurait laissé que du code mort. Le drapeau `data-anime`
+disparaît avec : il n'existait que pour empêcher ce défilement de prendre nos
+propres pas pour un geste de la personne.
+
+⚠ **Le pas vient de la feuille de style, pas d'une constante.** L'original
+écrit `largeur + 18`, valeur dictée par l'autre piste qui partage la fonction ;
+la piste du comité a un écart de 20. `carrPas` lit donc `columnGap`. Mesuré :
+les pas tombent sur 350 px (330 + 20) et l'arrêt final sur
+`scrollWidth - clientWidth` exactement.
+
+⚠ `flex:0 0 clamp(260px,30%,330px)` montre **trois cartes entières et un
+morceau de la quatrième** : on voit tout de suite qu'il y a une suite. Ne pas
+« arrondir » à 25 % — une carte qui tombe pile au bord fait croire que la
+liste s'arrête là.
+
+⚠ Les barres de défilement sont masquées : ce sont les flèches et le doigt qui
+mènent. La piste garde donc `tabindex="0"` et un `:focus-visible` visible,
+sans quoi on y entrerait au clavier sans savoir où l'on est. Sous 760 px les
+flèches disparaîssent (on glisse au doigt) et les cartes s'élargissent.
+
+⚠ La règle `.cch-grid` a été **retirée**, pas laissée dormante : deux systèmes
+de mise en page sur les mêmes cartes finissent par se contredire.
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire

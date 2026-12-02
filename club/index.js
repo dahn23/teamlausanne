@@ -339,9 +339,19 @@ function sectionHTML(sec) {
       // mensonge. C'est la pastille de fonction qui porte la réaction au
       // survol, exactement comme sur l'original où les deux s'allument.
       // Corollaire : pas de `cursor:pointer` non plus — la carte ne clique pas.
+      // ⚠ `data-auto="0"` : le carrousel ne part JAMAIS tout seul. C'est le
+      // réglage de celui des coachs sur teamlausanne.ch, et la raison y vaut
+      // ici aussi — un mouvement qu'on n'a pas demandé, sur une page qu'on
+      // parcourt, gêne la lecture. Les flèches et le doigt suffisent.
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
         ${sec.sub ? `<p class="wsec-sub">${esc(sec.sub)}</p>` : ""}
-        <div class="cch-grid">${sec.members.map((m) => {
+        <div class="cch-carrousel" data-carrousel data-auto="0">
+          <button type="button" class="carr-nav carr-prec" data-carr="-1"
+                  aria-label="Membres précédents" hidden></button>
+          <button type="button" class="carr-nav carr-suiv" data-carr="1"
+                  aria-label="Membres suivants" hidden></button>
+          <div class="cch-piste" data-piste tabindex="0" role="group"
+               aria-label="${esc(sec.title)}, liste défilante">${sec.members.map((m) => {
           // ⚠ `pos` cadre un portrait qui n'est pas un carré serré comme les
           // autres. Celui d'Arsalan fait 1066×1600 : dans un cadre de 386/340
           // le recouvrement n'en montre que le haut, soit un cinquième de blanc
@@ -359,6 +369,7 @@ function sectionHTML(sec) {
             <div class="cch-photo">${visuel}</div>
           </article>`;
         }).join("")}</div>
+        </div>
         ${sec.honor ? `<p class="wsec-note">Membres d'honneur : ${sec.honor.map(esc).join(" · ")}</p>` : ""}</section>`;
     }
 
@@ -700,6 +711,7 @@ function animate() {
   // de zéro, donc la piste et ses écouteurs disparaissent avec.
   setTimeout(monterBandeauSocial, 0);
   setTimeout(monterFrise, 0);
+  setTimeout(monterCarrousels, 0);
   for (const el of [$("hero-content"), $("world-main")]) {
     el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in");
   }
@@ -913,6 +925,79 @@ route();
 // en clair plutôt qu'importée d'un config.js de la racine, que l'autre site
 // ne sert pas (même règle que sb.js).
 let instaRecaler = null;          // le dernier ecouteur de resize, pour le retirer
+// ===================================================================
+//  Carrousel — porté de teamlausanne.ch (index.js, carrPas/carrGlisser/carrMaj)
+// ===================================================================
+// Relevé dans la source du site de l'académie, pas réécrit d'après l'allure :
+// même pas, même durée, même adoucissement, mêmes tolérances de 4 px.
+//
+// ⚠ Ce qui n'est PAS porté : le défilement automatique (`carrAutomatique`,
+// ses minuteurs et ses observateurs). Le carrousel des coachs le désactive
+// déjà par `data-auto="0"`, et c'est le seul réglage dont on se sert ici —
+// porter la machinerie pour la tenir éteinte n'aurait laissé que du code mort.
+// Du même coup le drapeau `data-anime` disparaît : il n'existait que pour que
+// le défilement automatique ne prenne pas nos propres pas pour un geste.
+
+function carrPas(piste) {
+  const carte = piste.firstElementChild;
+  // ⚠ L'écart vient de la feuille de style, il n'est pas écrit en dur. Sur le
+  // site d'origine la valeur 18 était dictée par l'autre piste qui partage la
+  // fonction ; ici la piste a 20, et une constante fausse décale le pas d'une
+  // carte sur quatre.
+  const ecart = parseFloat(getComputedStyle(piste).columnGap) || 20;
+  return carte ? carte.getBoundingClientRect().width + ecart : piste.clientWidth * 0.8;
+}
+
+function carrGlisser(piste, delta, duree = 380) {
+  const max = piste.scrollWidth - piste.clientWidth;
+  const depart = piste.scrollLeft;
+  const cible = Math.max(0, Math.min(max, depart + delta));
+  if (Math.abs(cible - depart) < 1) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { piste.scrollLeft = cible; return; }
+  const t0 = performance.now();
+  const pas = (t) => {
+    const k = Math.min(1, (t - t0) / duree);
+    // Adoucissement aux deux bouts : ni départ ni arrêt secs.
+    piste.scrollLeft = depart + (cible - depart) * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+    if (k < 1) requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+
+// Les flèches disparaissent quand tout tient à l'écran, et se désactivent aux
+// deux bouts. ⚠ Tolérance de 4 px et non 1 : au repos `scrollLeft` vaut 2 et
+// non 0 — le retrait intérieur de la piste — et la flèche de gauche restait
+// active alors qu'on était déjà au début.
+function carrMaj(shell) {
+  const piste = shell.querySelector("[data-piste]");
+  if (!piste) return;
+  const reste = piste.scrollWidth - piste.clientWidth;
+  const rien = reste <= 4;
+  const prec = shell.querySelector(".carr-prec"), suiv = shell.querySelector(".carr-suiv");
+  if (prec) { prec.hidden = rien; prec.disabled = piste.scrollLeft <= 4; }
+  if (suiv) { suiv.hidden = rien; suiv.disabled = piste.scrollLeft >= reste - 4; }
+}
+
+// Se remonte à chaque rendu, comme le reste : #world-main est refait de zéro.
+function monterCarrousels() {
+  document.querySelectorAll("#world-main [data-carrousel]").forEach((shell) => {
+    if (shell.dataset.pret) return;
+    shell.dataset.pret = "1";
+    const piste = shell.querySelector("[data-piste]");
+    if (!piste) return;
+    piste.addEventListener("scroll", () => carrMaj(shell), { passive: true });
+    shell.querySelectorAll("[data-carr]").forEach((b) => b.addEventListener("click", () => {
+      carrGlisser(piste, Number(b.dataset.carr) * carrPas(piste));
+    }));
+    carrMaj(shell);
+  });
+}
+// ⚠ Les flèches dépendent de la largeur : sans ce rappel, elles restent
+// masquées après un agrandissement de fenêtre qui fait déborder la piste.
+window.addEventListener("resize", () => {
+  document.querySelectorAll("#world-main [data-carrousel]").forEach(carrMaj);
+});
+
 // ===================================================================
 //  Frise « Notre histoire »
 // ===================================================================
