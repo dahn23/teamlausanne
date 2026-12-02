@@ -7267,15 +7267,11 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
   padding:var(--sec-md) 0;color:#fff;isolation:isolate;
   background:linear-gradient(160deg,#073eb5 0%,#0a2f86 48%,#003652 100%)}
 
-/* Lignes de court en filigrane : la seule texture, dessinée en CSS. Une
-   photo ferait une promesse d'archive qu'on ne peut pas tenir. */
-.hist::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;
-  background:
-    linear-gradient(90deg,transparent calc(50% - 1px),#fff 50%,transparent calc(50% + 1px)),
-    linear-gradient(0deg,transparent calc(50% - 1px),#fff 50%,transparent calc(50% + 1px));
-  background-size:100% 100%,100% 100%;
-  -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 25%,transparent 72%);
-  mask-image:radial-gradient(120% 90% at 50% 40%,#000 25%,transparent 72%)}
+/* ⚠ PAS de filigrane ici. Une version a essayé deux dégradés croisés pour
+   évoquer des lignes de court : ça ne dessinait pas un court, ça dessinait
+   UNE CROIX en plein milieu de la bande, d'un bord à l'autre. Le bleu seul
+   suffit. Si une texture revient un jour, la regarder à 1280 px avant de
+   la croire discrète. */
 
 .hist-in{max-width:var(--container);margin:0 auto;padding:0 22px}
 
@@ -7303,7 +7299,7 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
 .hist-an.long{font-size:clamp(1.9rem,5.4vw,3.9rem);letter-spacing:-.02em}
 
 .hist-txt{min-width:0}
-.hist-ico{display:block;width:clamp(30px,4vw,38px);height:clamp(30px,4vw,38px);
+.hist-ico{display:block;width:clamp(34px,4.4vw,44px);height:clamp(34px,4.4vw,44px);
   color:var(--fluo);margin:0 0 14px}
 .hist-ico svg{width:100%;height:100%}
 .hist-panel h3{margin:0 0 .5rem;color:#fff;font-family:var(--font-accent);
@@ -7325,17 +7321,30 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
   scrollbar-width:none}
 .hist-scroll::-webkit-scrollbar{display:none}
 
-.hist-rail{min-width:660px}
-.hist-track{position:relative;height:74px;margin:0 clamp(16px,3vw,34px)}
+.hist-rail{min-width:740px}
+/* ⚠⚠ UN SEUL CENTRE POUR TOUT : l'axe, les pastilles, les repères et la
+   bande de l'âge d'or sont calés sur 31 px. Les valeurs ci-dessous se
+   lisent ensemble ; en changer une seule remet les pastilles à côté de la
+   ligne, ce qui est exactement le défaut d'avant (axe à 22, pastilles à
+   16,5 : 5,5 px d'écart, assez pour qu'on vise la ligne et qu'on rate le
+   bouton).
+     31 px  centre commun
+     24 px  haut du bouton · pastille de 14 px → centre 31
+     30 px  axe (2 px) → centre 31
+   La piste fait 86 px pour que la pastille active (×1,5, plus un anneau de
+   6 px, soit 33 px de haut) tienne ENTIÈRE : .hist-scroll porte
+   overflow-y:hidden — obligatoire avec overflow-x:auto — et rognait le haut
+   du cercle. */
+.hist-track{position:relative;height:86px;margin:0 clamp(16px,3vw,34px)}
 
-.hist-axis,.hist-fill{position:absolute;top:21px;height:2px;border-radius:2px}
+.hist-axis,.hist-fill{position:absolute;top:30px;height:2px;border-radius:2px}
 .hist-axis{left:0;right:0;background:rgba(255,255,255,.26)}
 /* Le siècle se remplit jusqu'au moment choisi. */
 .hist-fill{left:0;width:0;background:var(--fluo);
   box-shadow:0 0 16px rgba(178,253,19,.5);
   transition:width .7s cubic-bezier(.16,1,.3,1)}
 
-.hist-tick{position:absolute;top:16px;width:1px;height:12px;
+.hist-tick{position:absolute;top:25px;width:1px;height:12px;
   background:rgba(255,255,255,.2);transform:translateX(-50%)}
 
 /* L'âge d'or a duré quinze ans : c'est une BANDE, pas un millésime.
@@ -7346,7 +7355,7 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
    détacher de ce qu'il nomme, et la question du chevauchement disparaît
    au lieu d'être repoussée. D'où une bande assez haute pour contenir du
    texte (20 px) et un vert plein : encre foncée sur vert = 14:1. */
-.hist-ere{position:absolute;top:12px;height:20px;border-radius:10px;
+.hist-ere{position:absolute;top:21px;height:20px;border-radius:10px;
   display:grid;place-items:center;background:var(--fluo);
   box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .hist-ere b{font:800 .64rem/1 var(--font-body);letter-spacing:.1em;
@@ -7354,15 +7363,18 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
   padding:0 6px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 .hist-nodes{position:absolute;inset:0}
-.hist-node{position:absolute;top:10px;transform:translateX(-50%);
+.hist-node{position:absolute;top:24px;transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:13px;
   padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
 
-.hist-dot{width:13px;height:13px;border-radius:50%;
+.hist-node::before{content:"";position:absolute;inset:-15px -7px}
+.hist-dot{width:14px;height:14px;border-radius:50%;
   background:rgba(255,255,255,.5);box-shadow:0 0 0 0 rgba(178,253,19,.5);
   transition:background-color .24s,transform .24s cubic-bezier(.16,1,.3,1),
              box-shadow .24s}
-.hist-y{font:800 .78rem/1 var(--font-body);letter-spacing:.04em;
+/* Police des titres (Circe) et non celle du corps, et un cran plus gros :
+   ce sont des dates, pas des étiquettes de formulaire. */
+.hist-y{font:800 .98rem/1 var(--font-accent);letter-spacing:.01em;
   color:rgba(255,255,255,.72);transition:color .24s;white-space:nowrap}
 
 /* La pastille EST cliquable : elle a le droit de répondre au geste.

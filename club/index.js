@@ -162,9 +162,14 @@ const ICO_HIST = (() => {
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   return {
-    // Raquette : tamis ovale, cordage suggéré, manche.
-    raquette: svg(`<ellipse cx="10.5" cy="8.5" rx="5.5" ry="6.5"/><path d="M5.6 6.6h9.8M5.6 10.4h9.8"/>
-      <path d="M10.5 6.2v9.3"/><path d="M12.9 14.2 18 21"/>`),
+    // Raquette : tamis, cordage en croix DANS le tamis, manche dans l'axe.
+    // ⚠ La première version ne se lisait pas à 38 px : deux cordes
+    // horizontales décalées, pas de croix centrée, et un manche qui partait
+    // de côté — on y voyait une sucette griffonnée. Les cordes vont
+    // maintenant d'un bord à l'autre du tamis et le manche prolonge l'axe.
+    raquette: svg(`<ellipse cx="9.7" cy="8.8" rx="6.3" ry="7.3"/>
+      <path d="M9.7 1.5v14.6M3.4 8.8h12.6"/>
+      <path d="m13.6 14.6 5.2 5.9"/><path d="m16.1 17.4-1.7 1.5"/>`),
     // Court vu du ciel : lignes de fond, couloirs, filet au milieu.
     court: svg(`<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/>
       <path d="M6.5 5v14M17.5 5v14"/><path d="M6.5 12h11"/>`),

@@ -212,6 +212,36 @@ l'ancien module : le faux « troisième bug » des ancres du menu, cherché
 longtemps le 27.11, n'était que ça. Les deux numéros bougent ensemble.
 ### Recomposée le 02.12.2026 (le même jour)
 
+⚠⚠ **UN SEUL CENTRE POUR TOUT LE RAIL : 31 px.** L'axe, les pastilles, les
+repères et la bande de l'âge d'or y sont calés. La première version avait l'axe
+centré sur 22 px et les pastilles sur 16,5 : **toutes flottaient 5,5 px
+au-dessus de la ligne**, et comme on vise la ligne, on ratait le bouton — d'où
+« il faut cliquer plusieurs fois ». Ce n'était pas un problème d'écouteur. En
+changer une seule de ces valeurs reproduit le défaut.
+
+⚠ **La piste fait 86 px pour que la pastille active tienne ENTIÈRE.** À 74 px,
+le cercle actif — grossi d'une fois et demie, plus un anneau de 6 px, soit
+33 px de haut — dépassait par le haut et `.hist-scroll` le **rognait** :
+`overflow-y:hidden` y est obligatoire puisqu'il porte `overflow-x:auto`. Le
+cercle paraissait coupé sans raison visible.
+
+⚠ **Zone sensible de 71 px de haut** (`.hist-node::before`, `inset:-15px -7px`)
+contre 38 px avant. L'élargissement horizontal reste **mesuré** : à l'endroit le
+plus serré du rail les voisins ne sont qu'à 84 px, et deux zones qui se
+recouvrent se voleraient les clics — l'inverse du problème qu'on corrige.
+Vérifié au banc : aucun chevauchement, aucun clic détourné.
+
+⚠ **Aucun filigrane dans la bande.** Une version a essayé deux dégradés croisés
+pour évoquer des lignes de court : en grand, ça ne dessinait pas un court, ça
+dessinait **une croix** en plein milieu, d'un bord à l'autre. Retirée, pas
+retouchée. Toute texture qui reviendrait doit être regardée à 1280 px avant
+d'être crue discrète.
+
+⚠ Les millésimes du rail sont en **Circe** (la police des titres) à 0,98 rem :
+ce sont des dates, pas des étiquettes de formulaire. La piste est passée de 660
+à 740 px pour qu'ils ne se touchent pas à l'endroit le plus serré.
+
+
 La première version était **juste et sans intérêt** : un filet de 4 px et sept
 ronds gris sur blanc, autant de hauteur de page pour un schéma. Le vert de la
 charte n'y servait qu'à un éclat de quinze ans, qui passait pour un coup de
