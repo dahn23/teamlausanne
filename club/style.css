@@ -7413,3 +7413,55 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
   .hist-node:hover .hist-dot{transform:none}
   .hist-arrive .hist-an,.hist-arrive .hist-txt{animation:none}
 }
+
+/* ===================================================================
+   AGENDA DU CLUB — des cartes, plus des lignes  (02.12.2026)
+   -------------------------------------------------------------------
+   Sept bandeaux pleine largeur portant chacun une barre bleue à gauche :
+   beaucoup de hauteur de page pour peu de contenu, et sept fois le même
+   tic visuel. Ils prennent la forme des cartes du site de l'académie —
+   date en haut à la place du numéro, intitulé, précision.
+
+   ⚠⚠ La classe reste `.ag-item`. Elle est cible de **onze** sélecteurs de
+   révélation au défilement (`.reveal .ag-item`, puis un `:nth-child` par
+   rang pour la cascade d'arrivée). La renommer aurait coupé la cascade
+   **sans rien signaler** : les cartes seraient restées invisibles ou
+   seraient apparues d'un bloc. On change l'apparence, pas le nom.
+
+   ⚠ Ces règles vivent dans le bloc du club, donc APRÈS celles de la zone
+   recopiée depuis la feuille racine (ligne ~1860) : à spécificité égale,
+   la dernière gagne. `border` remet les quatre côtés et efface donc le
+   `border-left:4px` d'origine — ne pas le réintroduire, c'est la barre
+   latérale que le site de l'académie n'a pas.
+   =================================================================== */
+
+.agenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));
+  gap:14px}
+
+.ag-item{display:block;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 22px 24px;
+  transition:border-color .22s,background-color .22s,box-shadow .22s}
+
+/* La date occupe la place du numéro des cartes de référence.
+   ⚠ Pas en vert : `--fluo` (#B2FD13) mesure 1,3:1 sur blanc, il y est
+   illisible. Le bleu de la charte y tient 8,6:1 et c'est la couleur du
+   club. Le vert ne sert que sur fond sombre (cf. la frise). */
+.ag-date{display:block;flex:none;margin:0 0 12px;
+  font-weight:800;font-style:italic;text-transform:uppercase;
+  font-size:.84rem;letter-spacing:.06em;color:var(--blue)}
+
+.ag-body{display:block}
+.ag-body b{display:block;margin:0 0 5px;color:var(--blue-ink);
+  font-size:1.06rem;line-height:1.25}
+.ag-body span{display:block;color:var(--muted);font-size:.93rem;line-height:1.5}
+
+/* Survol : on SOULIGNE, on ne soulève pas. Une carte d'agenda n'est pas
+   cliquable ; un déplacement promettrait un clic qui n'existe pas. Le
+   cadre bleu et le fond teinté disent « c'est celle-ci que vous lisez »
+   sans rien promettre d'autre. */
+.ag-item:hover{border-color:var(--blue);background:#f5f8ff;
+  box-shadow:0 6px 18px rgba(20,26,46,.09)}
+.ag-item:hover .ag-date{color:var(--blue-d)}
+
+@media (prefers-reduced-motion:reduce){ .ag-item{transition:none} }

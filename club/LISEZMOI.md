@@ -284,6 +284,38 @@ clair, donc le pire cas) et non sur le bas : les millésimes inactifs et la note
 soit **5,33:1**. Le reste va de 6,5 à 12,7:1. ⚠ Une mesure qui ignore le canal
 alpha d'un `rgba()` est **fausse** : il faut composer la couleur sur son fond
 avant de calculer, sinon tout paraît à 8,9:1.
+## L'agenda en cartes (02.12.2026)
+
+Sept bandeaux pleine largeur portant chacun une barre bleue à gauche sont
+devenus une grille de cartes, sur le modèle des cartes numérotées du site de
+l'académie : la **date prend la place du numéro**, puis l'intitulé, puis la
+précision. Quatre colonnes à 1280 px, une seule sur téléphone
+(`auto-fill`/`minmax`, aucun palier à entretenir).
+
+⚠⚠ **La classe reste `.ag-item`, et ce n'est pas un oubli.** Elle est cible de
+**onze** sélecteurs de révélation au défilement — `.reveal .ag-item` puis un
+`:nth-child` par rang pour la cascade d'arrivée. La renommer aurait coupé la
+cascade **sans rien signaler** : les cartes seraient restées invisibles, ou
+seraient apparues d'un bloc. On a changé l'apparence, pas le nom, et le rendu
+n'a pas été touché du tout (`index.js` est inchangé : le balisage empilait
+déjà date, intitulé et précision).
+
+⚠ Les règles vivent dans le bloc du club, donc **après** la zone recopiée de la
+feuille racine (ligne ~1860) : à spécificité égale, la dernière gagne. Le
+raccourci `border` remet les quatre côtés et efface donc le `border-left:4px`
+d'origine — **ne pas le réintroduire** : c'est la barre latérale que les cartes
+de référence n'ont pas, et le tic le plus voyant de cette page.
+
+⚠ **La date n'est pas en vert.** `--fluo` (#B2FD13) mesure **1,3:1 sur blanc** :
+il y est illisible. Le bleu de la charte y tient 8,9:1 ; le vert ne sert que
+sur fond sombre, comme dans la frise. Contrastes de la carte : date 8,9:1,
+intitulé 15,3:1, précision 5,4:1 — et sur le fond teinté du survol, 8,4 / 14,4
+/ **5,0:1**, donc encore au-dessus du plancher.
+
+⚠ **Au survol on souligne, on ne soulève pas.** Cadre bleu et fond légèrement
+teinté, sans translation : une carte d'agenda n'est pas cliquable, et un
+déplacement promettrait un clic qui n'existe pas (cf. le bloc « vie du site du
+club », même règle).
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire
