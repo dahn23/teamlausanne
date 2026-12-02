@@ -57,14 +57,26 @@ const WORLDS = {
         { date: "Fin septembre", title: "Assemblée générale", detail: "" },
         { date: "À venir", title: "Repas de soutien", detail: "" },
       ] },
-      { type: "timeline", title: "Notre histoire", items: [
-        ["1911", "Fondation par des personnalités du Montriond F.C. Premier court au chemin du Signal, puis deux courts aux Plaines-du-Loup."],
-        ["1939", "Le club compte déjà 8 terrains."],
-        ["1954", "12 terrains et installation sur le site du Stade de la Pontaise."],
-        ["1965–1980", "Âge d'or : champion de Suisse en 1965, 1967, 1968, 1974 et 1980 — 12 titres, 3ᵉ du palmarès de Ligue nationale A."],
-        ["1980", "Inauguration du club-house actuel."],
-        ["1991", "Première bulle hivernale."],
-        ["2004", "Halle couverte avec deux courts en synthétique."],
+      // ⚠ `an` est l'année qui POSITIONNE la pastille sur l'axe du siècle ;
+      // `label` est ce qui s'affiche. Les deux diffèrent pour l'âge d'or, qui
+      // est une période : `fin` trace alors une bande de 1965 à 1980 sur l'axe.
+      // Les titres sont des étiquettes tirées de la phrase elle-même — aucune
+      // information nouvelle n'a été ajoutée à l'histoire du club.
+      { type: "timeline", anchor: "histoire", title: "Notre histoire", items: [
+        { an: 1911, label: "1911", icone: "raquette", titre: "Fondation",
+          texte: "Fondation par des personnalités du Montriond F.C. Premier court au chemin du Signal, puis deux courts aux Plaines-du-Loup." },
+        { an: 1939, label: "1939", icone: "court", titre: "Huit terrains",
+          texte: "Le club compte déjà 8 terrains." },
+        { an: 1954, label: "1954", icone: "balise", titre: "Cap sur la Pontaise",
+          texte: "12 terrains et installation sur le site du Stade de la Pontaise." },
+        { an: 1965, fin: 1980, label: "1965–1980", icone: "trophee", titre: "L'âge d'or", ere: "Âge d'or",
+          texte: "Âge d'or : champion de Suisse en 1965, 1967, 1968, 1974 et 1980 — 12 titres, 3ᵉ du palmarès de Ligue nationale A." },
+        { an: 1980, label: "1980", icone: "maison", titre: "Le club-house",
+          texte: "Inauguration du club-house actuel." },
+        { an: 1991, label: "1991", icone: "bulle", titre: "La première bulle",
+          texte: "Première bulle hivernale." },
+        { an: 2004, label: "2004", icone: "halle", titre: "La halle couverte",
+          texte: "Halle couverte avec deux courts en synthétique." },
       ], note: "Le club a vu passer de grands noms : Thierry Grin (finaliste de Coupe Davis 1992), Marie-Gaïané Mikaelian et Timea Bacsinszky." },
       { type: "features", anchor: "installations", title: "Nos installations", items: [
         ["12 courts", "8 en terre battue, 2 en dur (halle), 2 en synthétique."],
@@ -134,6 +146,41 @@ function linkHTML(link) {
   return `<a class="wsec-link" href="${esc(link.href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(link.label)}</a>`;
 }
 
+// Icônes de la frise « Notre histoire ».
+// Dessinées à la main, toutes au même trait (1.6, bouts et angles ronds, sur
+// une grille de 24) pour qu'elles forment une famille : une icône empruntée
+// ailleurs se verrait tout de suite. Elles héritent de currentColor, donc la
+// pastille active les recolore sans règle supplémentaire.
+// ⚠ Jamais d'emoji ici : le rendu change d'un système à l'autre et la ligne
+// perdrait son unité au premier Windows venu.
+const ICO_HIST = (() => {
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return {
+    // Raquette : tamis ovale, cordage suggéré, manche.
+    raquette: svg(`<ellipse cx="10.5" cy="8.5" rx="5.5" ry="6.5"/><path d="M5.6 6.6h9.8M5.6 10.4h9.8"/>
+      <path d="M10.5 6.2v9.3"/><path d="M12.9 14.2 18 21"/>`),
+    // Court vu du ciel : lignes de fond, couloirs, filet au milieu.
+    court: svg(`<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/>
+      <path d="M6.5 5v14M17.5 5v14"/><path d="M6.5 12h11"/>`),
+    // Balise : le déménagement à la Pontaise.
+    balise: svg(`<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>`),
+    // Trophée : coupe, anses, pied.
+    trophee: svg(`<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.5A2.5 2.5 0 0 0 8 10"/>
+      <path d="M16 5.5h2.5A2.5 2.5 0 0 1 16 10"/><path d="M12 13v3.5"/><path d="M9 20h6"/>
+      <path d="M10 16.5h4L15 20H9z"/>`),
+    // Club-house : toit, façade, porte.
+    maison: svg(`<path d="M4 10.5 12 4l8 6.5"/><path d="M5.8 9.8V20h12.4V9.8"/>
+      <path d="M10 20v-5.2h4V20"/>`),
+    // Bulle d'hiver : la coque gonflée posée sur le court.
+    bulle: svg(`<path d="M3 17a9 9 0 0 1 18 0"/><path d="M2 17h20"/>
+      <path d="M9 17a3.2 6 0 0 1 6 0"/><path d="M12 20.5v-1.6"/>`),
+    // Halle couverte : toiture franche, deux courts dessous.
+    halle: svg(`<path d="M3 10 12 4.5 21 10"/><path d="M4.5 9.4V19.5h15V9.4"/>
+      <path d="M12 12.5v7"/><path d="M8 12.5v7M16 12.5v7"/>`),
+  };
+})();
+
 function sectionWrap(sec) {
   let html = sectionHTML(sec);
   if (sec.anchor) html = html.replace("<section ", `<section data-anchor="${sec.anchor}" `);
@@ -175,11 +222,59 @@ function sectionHTML(sec) {
             <p>${esc(o.detail)}</p></div>`).join("")}</div>
         ${sec.note ? `<p class="wsec-note">${esc(sec.note)}</p>` : ""}</section>`;
 
-    case "timeline":
-      return `<section class="wsec"><h2>${esc(sec.title)}</h2>
-        <div class="timeline">${sec.items.map(([y, t]) =>
-          `<div class="tl-row"><div class="tl-year">${esc(y)}</div><div class="tl-text">${esc(t)}</div></div>`).join("")}</div>
+    case "timeline": {
+      // Frise du siècle : les pastilles sont posées à leur VRAIE place sur
+      // l'axe 1911 → 2004. L'écart de 28 ans entre la fondation et 1939 se
+      // voit donc, là où une liste le gommait. C'est tout l'intérêt d'une
+      // frise : sans positions proportionnelles, ce n'est qu'une liste
+      // couchée. Les repères de décennie (.hist-tick) sont ce qui dit au
+      // lecteur que l'espacement veut dire quelque chose.
+      const ans = sec.items.map((i) => i.an);
+      const A = Math.min(...ans), B = Math.max(...sec.items.map((i) => i.fin || i.an));
+      const pos = (an) => ((an - A) / (B - A)) * 100;
+
+      const ticks = [];
+      for (let d = Math.ceil(A / 10) * 10; d <= B; d += 10)
+        ticks.push(`<i class="hist-tick" style="left:${pos(d).toFixed(3)}%"></i>`);
+
+      const eres = sec.items.filter((i) => i.fin).map((i) =>
+        `<span class="hist-ere" style="left:${pos(i.an).toFixed(3)}%;width:${(pos(i.fin) - pos(i.an)).toFixed(3)}%">
+           <b>${esc(i.ere || i.titre)}</b></span>`).join("");
+
+      const noeuds = sec.items.map((i, n) =>
+        `<button type="button" class="hist-node" role="tab" id="hist-t${n}"
+                 aria-controls="hist-p${n}" aria-selected="${n === 0}" tabindex="${n === 0 ? 0 : -1}"
+                 style="left:${pos(i.an).toFixed(3)}%">
+           <span class="hist-dot">${ICO_HIST[i.icone] || ""}</span>
+           <span class="hist-y">${esc(i.label)}</span>
+         </button>`).join("");
+
+      const panneaux = sec.items.map((i, n) =>
+        `<div class="hist-panel" role="tabpanel" id="hist-p${n}" aria-labelledby="hist-t${n}"
+              ${n === 0 ? "" : "hidden"}>
+           <span class="hist-p-ico">${ICO_HIST[i.icone] || ""}</span>
+           <div><span class="hist-p-an">${esc(i.label)}</span>
+             <h3>${esc(i.titre)}</h3>
+             <p>${esc(i.texte)}</p></div>
+         </div>`).join("");
+
+      // Pas de data-anchor ici : sectionWrap le pose déjà à partir de sec.anchor,
+      // et un second attribut du même nom est ignoré par le navigateur sans un mot.
+      return `<section class="wsec hist">
+        <h2>${esc(sec.title)}</h2>
+        <div class="hist-scroll">
+          <div class="hist-rail">
+            <div class="hist-track">
+              <i class="hist-axis"></i>
+              <i class="hist-fill" style="width:0%"></i>
+              ${ticks.join("")}${eres}
+              <div class="hist-nodes" role="tablist" aria-label="${esc(sec.title)}">${noeuds}</div>
+            </div>
+          </div>
+        </div>
+        <div class="hist-panels">${panneaux}</div>
         ${sec.note ? `<p class="wsec-note">${esc(sec.note)}</p>` : ""}</section>`;
+    }
 
     case "committee":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
@@ -524,6 +619,7 @@ function animate() {
   // Le carrousel se remonte à chaque rendu : renderWorld refait #world-main
   // de zéro, donc la piste et ses écouteurs disparaissent avec.
   setTimeout(monterBandeauSocial, 0);
+  setTimeout(monterFrise, 0);
   for (const el of [$("hero-content"), $("world-main")]) {
     el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in");
   }
@@ -737,6 +833,79 @@ route();
 // en clair plutôt qu'importée d'un config.js de la racine, que l'autre site
 // ne sert pas (même règle que sb.js).
 let instaRecaler = null;          // le dernier ecouteur de resize, pour le retirer
+// ===================================================================
+//  Frise « Notre histoire »
+// ===================================================================
+// Se remonte à chaque rendu, comme le bandeau : #world-main est refait de
+// zéro et les écouteurs partent avec.
+//
+// ⚠ Le texte des sept entrées est TOUJOURS dans le document, un seul panneau
+// visible à la fois via [hidden]. Rien n'est fabriqué au clic : sans
+// JavaScript, ou si cette fonction échoue, le premier panneau reste lisible
+// et les pastilles restent des boutons inertes — jamais une page vide.
+function monterFrise() {
+  const sec = document.querySelector("#world-main .hist");
+  if (!sec || sec.dataset.monte) return;
+  sec.dataset.monte = "1";
+
+  const scroll = sec.querySelector(".hist-scroll");
+  const fill = sec.querySelector(".hist-fill");
+  const noeuds = [...sec.querySelectorAll(".hist-node")];
+  const panneaux = [...sec.querySelectorAll(".hist-panel")];
+  if (!noeuds.length) return;
+
+  const doux = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let actif = -1;
+
+  // Amener la pastille dans la fenêtre quand la frise déborde (téléphone).
+  // ⚠ Un seul défilement, et seulement s'il manque vraiment de la place :
+  // relancer un défilement doux pendant qu'un autre est en vol le fait
+  // repartir — mesuré le 02.12.2026 sur les ancres du menu.
+  const amener = (b) => {
+    if (scroll.scrollWidth <= scroll.clientWidth + 1) return;
+    const r = b.getBoundingClientRect(), s = scroll.getBoundingClientRect();
+    const marge = 28;
+    let d = 0;
+    if (r.left < s.left + marge) d = r.left - s.left - marge;
+    else if (r.right > s.right - marge) d = r.right - s.right + marge;
+    if (d) scroll.scrollBy({ left: d, behavior: doux ? "smooth" : "auto" });
+  };
+
+  const choisir = (n, bouger) => {
+    if (n === actif) return;
+    actif = n;
+    noeuds.forEach((b, i) => {
+      b.setAttribute("aria-selected", i === n);
+      b.tabIndex = i === n ? 0 : -1;
+    });
+    panneaux.forEach((p, i) => {
+      p.hidden = i !== n;
+      if (i === n && doux) { p.classList.remove("hist-arrive"); void p.offsetWidth; p.classList.add("hist-arrive"); }
+    });
+    // L'axe se remplit jusqu'à la pastille choisie : le siècle avance avec
+    // la lecture. C'est le seul moment composé de la section.
+    fill.style.width = noeuds[n].style.left || "0%";
+    if (bouger) amener(noeuds[n]);
+  };
+
+  noeuds.forEach((b, i) => {
+    b.addEventListener("click", () => { choisir(i, true); b.focus(); });
+    b.addEventListener("keydown", (e) => {
+      const pas = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      let c = null;
+      if (pas) c = (i + pas + noeuds.length) % noeuds.length;
+      else if (e.key === "Home") c = 0;
+      else if (e.key === "End") c = noeuds.length - 1;
+      if (c === null) return;
+      e.preventDefault();
+      choisir(c, true);
+      noeuds[c].focus();
+    });
+  });
+
+  choisir(0, false);
+}
+
 function monterBandeauSocial() {
   const piste = document.querySelector(".insta-track");
   const scene = document.querySelector(".insta-stage");

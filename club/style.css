@@ -7223,3 +7223,125 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
   .reveal:not(.in) .cm,.reveal:not(.in) .feature{opacity:1;transform:none}
   .reveal .ag-item,.reveal .tl-row,.reveal .cm,.reveal .feature{transition:none}
 }
+
+/* ===================================================================
+   FRISE « NOTRE HISTOIRE »  (02.12.2026)
+   -------------------------------------------------------------------
+   Remplace .timeline / .tl-row : sept lignes « année · phrase » empilées,
+   que rien ne distinguait d'un tableau. Les règles .tl-* restent dans la
+   zone recopiée depuis la feuille racine, elles ne sont simplement plus
+   émises par index.js.
+
+   ⚠⚠ Ce qui fait que c'est une FRISE et pas une liste couchée : les
+   pastilles sont posées à leur vraie place sur l'axe 1911 → 2004. Les 28
+   ans entre la fondation et 1939 occupent 30 % de la largeur, les 11 ans
+   suivants 12 %. Si on répartissait les sept pastilles à intervalles
+   égaux, on dessinerait une frise qui ment sur le temps — autant garder
+   la liste. Les repères de décennie sont ce qui prévient le lecteur que
+   l'espacement veut dire quelque chose.
+
+   ⚠ Préfixe `hist-` : `.tl-*` est pris par l'ancienne frise, `cal-*` par
+   le calendrier de la console et `pcal-` par celui du portail, et les
+   quatre partagent cette feuille.
+
+   Géométrie (une seule, jamais recalculée par palier — la piste porte un
+   min-width et défile sur téléphone, ce qui évite d'entretenir deux jeux
+   de valeurs qui divergent) :
+     70px  haut des pastilles · pastille 44px → centre à 92
+     90px  axe (4px) → centre à 92, donc aligné sur les pastilles
+    121px  millésime sous la pastille
+   =================================================================== */
+
+.hist-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.hist-scroll::-webkit-scrollbar{height:6px}
+.hist-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.hist-scroll::-webkit-scrollbar-track{background:transparent}
+
+/* La piste ne se comprime jamais : sous 760px elle déborde et défile. */
+.hist-rail{min-width:700px}
+.hist-track{position:relative;height:150px;margin:0 clamp(30px,5vw,58px)}
+
+.hist-axis,.hist-fill{position:absolute;top:90px;height:4px;border-radius:2px}
+.hist-axis{left:0;right:0;background:var(--line)}
+/* Le remplissage est le seul moment composé de la section : le siècle
+   avance jusqu'à la pastille choisie. Détente exponentielle. */
+.hist-fill{left:0;width:0;background:linear-gradient(90deg,var(--blue),var(--ocean));
+  transition:width .7s cubic-bezier(.16,1,.3,1)}
+
+.hist-tick{position:absolute;top:83px;width:1px;height:18px;background:var(--line);
+  transform:translateX(-50%)}
+
+/* Période : une bande sur l'axe, pas une pastille. L'âge d'or a duré
+   quinze ans et c'est l'information que la liste perdait. */
+.hist-ere{position:absolute;top:85px;height:14px;border-radius:7px;
+  background:var(--fluo);box-shadow:0 1px 6px rgba(20,26,46,.12)}
+.hist-ere b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);
+  margin-bottom:34px;font:italic 800 .74rem/1 var(--font-body);
+  letter-spacing:.06em;text-transform:uppercase;color:var(--blue-ink);white-space:nowrap}
+
+.hist-nodes{position:absolute;inset:0}
+.hist-node{position:absolute;top:70px;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+
+.hist-dot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  background:var(--card);border:2px solid var(--line);color:var(--muted);
+  box-shadow:0 2px 10px rgba(20,26,46,.07);
+  transition:transform .22s cubic-bezier(.16,1,.3,1),border-color .22s,
+             color .22s,background-color .22s,box-shadow .22s}
+.hist-dot svg{width:22px;height:22px}
+.hist-y{font:italic 800 .95rem/1 var(--font-body);color:var(--muted);
+  transition:color .22s}
+
+/* La pastille EST cliquable : elle a donc le droit de répondre au geste.
+   (Les lignes d'agenda, le comité et les installations n'y ont pas droit,
+   cf. le bloc « vie du site du club » plus haut — elles ne cliquent pas.) */
+.hist-node:hover .hist-dot{transform:translateY(-3px);border-color:var(--blue);
+  color:var(--blue);box-shadow:0 8px 18px rgba(20,26,46,.14)}
+.hist-node:hover .hist-y{color:var(--blue-ink)}
+
+.hist-node[aria-selected="true"] .hist-dot{background:var(--blue);border-color:var(--blue);
+  color:#fff;box-shadow:0 6px 18px rgba(7,62,181,.3),0 0 0 5px rgba(178,253,19,.5)}
+.hist-node[aria-selected="true"] .hist-y{color:var(--blue-ink)}
+
+.hist-node:focus-visible{outline:none}
+.hist-node:focus-visible .hist-dot{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--blue)}
+
+/* --- Le panneau lu ------------------------------------------------ */
+
+.hist-panels{margin-top:22px;min-height:116px}
+.hist-panel{display:flex;gap:18px;align-items:flex-start;max-width:68ch}
+/* ⚠⚠ `display:flex` l'emporte sur le `[hidden]{display:none}` du navigateur :
+   sans cette ligne les sept panneaux s'affichent EN MÊME TEMPS, empilés, et
+   la frise redevient la liste qu'elle remplace — en pire, puisque l'attribut
+   dit « caché » et que le lecteur d'écran, lui, l'écoute. */
+.hist-panel[hidden]{display:none}
+.hist-p-ico{display:grid;place-items:center;flex:0 0 auto;width:46px;height:46px;
+  border-radius:50%;background:rgba(7,62,181,.08);color:var(--blue)}
+.hist-p-ico svg{width:24px;height:24px}
+.hist-p-an{display:block;font:italic 800 .95rem/1 var(--font-body);
+  letter-spacing:.02em;color:var(--blue)}
+.hist-panel h3{margin:.3rem 0 .4rem;font-family:var(--font-accent);
+  font-size:1.3rem;line-height:1.15;color:var(--blue-ink)}
+.hist-panel p{margin:0;color:#2c3240;line-height:1.6}
+
+.hist-arrive{animation:histArrive .34s cubic-bezier(.16,1,.3,1) both}
+@keyframes histArrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* Sous 760px la piste déborde : un voile au bord droit dit qu'il y a une
+   suite, plutôt que de laisser croire que la frise s'arrête à 1954. */
+@media (max-width:760px){
+  .hist-scroll{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%)}
+  .hist-panel{gap:14px}
+  .hist-panel h3{font-size:1.18rem}
+}
+
+/* Qui demande moins de mouvement reçoit la frise entière, tout de suite :
+   le remplissage saute à sa place, le panneau ne glisse pas. */
+@media (prefers-reduced-motion:reduce){
+  .hist-fill,.hist-dot,.hist-y{transition:none}
+  .hist-node:hover .hist-dot{transform:none}
+  .hist-arrive{animation:none}
+}

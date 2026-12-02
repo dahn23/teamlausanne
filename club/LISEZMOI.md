@@ -135,6 +135,67 @@ donc le bon, et **un seul jeton allumera les deux bandes** — même cache, mêm
 flux, servi à teamlausanne.ch et au site du club. Pas de seconde app Meta, ni
 de seconde table, ni de code à dupliquer.
 
+## La frise « Notre histoire » (02.12.2026)
+
+Sept lignes « année · phrase » empilées sont devenues une frise horizontale :
+un axe du siècle, sept pastilles à icône, un panneau qui se lit sous l'axe.
+
+⚠⚠ **Ce qui en fait une frise et pas une liste couchée : les pastilles sont
+à leur vraie place sur l'axe 1911 → 2004.** Les 28 ans entre la fondation et
+1939 occupent 30 % de la largeur, les 11 ans suivants 12 %. Répartir les sept
+pastilles à intervalles égaux aurait dessiné une frise qui ment sur le temps
+— autant garder la liste. Les **repères de décennie** sont ce qui prévient le
+lecteur que l'espacement veut dire quelque chose ; sans eux l'écart se lit
+comme une fantaisie de mise en page.
+
+⚠ **L'âge d'or est une BANDE, pas une pastille.** Il a duré quinze ans, et
+c'est l'information que la liste perdait en l'écrivant « 1965–1980 » dans une
+colonne de millésimes. Toute entrée portant `fin` se trace ainsi.
+
+⚠ **Les sept textes sont TOUJOURS dans le document**, un seul panneau visible
+via `[hidden]`. Rien n'est fabriqué au clic : sans JavaScript, ou si
+`monterFrise` échoue, le premier panneau reste lisible et les pastilles sont
+des boutons inertes — jamais une section vide.
+
+⚠⚠ **`display:flex` l'emporte sur le `[hidden]{display:none}` du navigateur.**
+Sans `.hist-panel[hidden]{display:none}`, les sept panneaux s'affichent en
+même temps, empilés : la frise redevient la liste qu'elle remplace, en pire,
+puisque l'attribut annonce « caché » et que le lecteur d'écran l'écoute.
+Constaté au premier rendu.
+
+⚠ **Les icônes sont dessinées** (`ICO_HIST`), toutes au même trait — 1.6, bouts
+et angles ronds, grille de 24 — et héritent de `currentColor`. Jamais d'emoji :
+le rendu change d'un système à l'autre et la ligne perdrait son unité au
+premier Windows venu.
+
+⚠ **Une seule géométrie, jamais recalculée par palier** : la piste porte
+`min-width:700px` et **défile** sous 760px, avec un voile au bord droit pour
+dire qu'il y a une suite. Deux jeux de valeurs auraient fini par diverger.
+Vérifié à 390px : la piste défile (700 > 346) et **la page, elle, ne déborde
+pas** horizontalement.
+
+⚠ Le préfixe est **`hist-`** : `.tl-*` appartient à l'ancienne frise, `cal-*`
+au calendrier de la console et `pcal-` à celui du portail — les quatre
+partagent `style.css`. Les règles `.tl-*` restent dans la zone recopiée depuis
+la feuille racine, elles ne sont simplement plus émises.
+
+Le seul moment composé de la section est le **remplissage de l'axe** jusqu'à la
+pastille choisie : le siècle avance avec la lecture. Le reste — survol des
+pastilles, arrivée du panneau — est du confort, et tout s'efface sous
+`prefers-reduced-motion`.
+
+Clavier : flèches, Home et End déplacent la sélection (`tabindex` roulant,
+`role=tablist`), et contrastes mesurés — le plus faible est **5,35:1**.
+
+⚠ Les **titres** des sept entrées (« Fondation », « Huit terrains »…) sont des
+étiquettes tirées de la phrase elle-même : aucune information nouvelle n'a été
+ajoutée à l'histoire du club, qui reste à vérifier et à prolonger au-delà de
+2004.
+
+⚠ `index.js` est désormais **versionné comme la feuille de style, sur le même
+numéro** (`index.js?v=N`). Il ne l'était pas, et le navigateur gardait
+l'ancien module : le faux « troisième bug » des ancres du menu, cherché
+longtemps le 27.11, n'était que ça. Les deux numéros bougent ensemble.
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire
