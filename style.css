@@ -2382,6 +2382,22 @@ body[data-world="academie"] .ccard-arrow{background:var(--fluo-d);color:var(--fl
   overflow-y:auto;overscroll-behavior:contain}
 .modal .card{position:relative;max-width:420px;width:100%;margin:auto;
   max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto}
+/* ⚠⚠ SANS CETTE LIGNE, UN TABLEAU DANS UNE MODALE S'ÉCRASE À RIEN SUR UN
+   ÉCRAN COURT. `.modal .card` est une colonne flex dont la hauteur est
+   plafonnée par la fenêtre (ci-dessus). Un `.table-wrap` y est un élément
+   flex en `flex:0 1 auto` — donc compressible — et comme il porte
+   `overflow:auto`, sa taille minimale automatique vaut **zéro** et non la
+   hauteur de son contenu. Quand la carte manque de place, c'est donc lui,
+   seul enfant compressible, qui absorbe tout le déficit : il tombe à 2 px
+   et on ne voit plus que son filet.
+   Mesuré le 02.12.2026 sur « Nouvelle facture » : 141 px dans une fenêtre
+   de 1373 px de haut, **2 px** dans une de 860 — le tableau des articles,
+   ses en-têtes, ses boutons « + Ajouter un article » et le total
+   disparaissaient, et la facture devenait impossible à remplir. Ça passait
+   pour un problème de droits ; ce n'en était pas un.
+   La carte, elle, porte déjà `overflow-y:auto` : elle défile, ce qui est
+   le bon comportement. */
+.modal .card > .table-wrap{flex-shrink:0}
 .modal .card > .form-foot{position:sticky;bottom:0;background:#fff;
   margin-top:10px;padding:10px 0 2px;border-top:1px solid var(--line);z-index:3}
 .modal .card.wide{max-width:640px}
