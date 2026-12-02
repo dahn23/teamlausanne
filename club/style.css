@@ -7502,8 +7502,12 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
 
 .cch-carte{display:flex;flex-direction:column;background:#ededed;
   border-radius:32px;overflow:hidden;
-  transition:transform .22s ease,box-shadow .22s ease}
-.cch-carte:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(20,26,46,.14)}
+  transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease}
+/* Au survol, TOUT le haut de la carte bascule dans le bleu de la charte et le
+   nom passe au blanc. Le cadre photo garde son fond blanc (.cch-photo) : le
+   portrait détouré s’y détache alors franchement sur le bleu. */
+.cch-carte:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(20,26,46,.14);
+  background:var(--blue)}
 
 .cch-txt{display:flex;flex-direction:column;gap:28px;padding:28px 32px;flex:1 0 auto}
 
@@ -7515,8 +7519,14 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
 .cch-carte:hover .cch-role{background:var(--fluo);color:var(--fluo-ink)}
 
 .cch-nom{font-family:var(--font-body);font-weight:700;text-transform:uppercase;
-  letter-spacing:-.04em;margin:0;font-size:1.5rem;line-height:1.1;color:var(--ink)}
-.cch-attente{margin:8px 0 0;font-size:.875rem;font-style:italic;color:var(--muted)}
+  letter-spacing:-.04em;margin:0;font-size:1.5rem;line-height:1.1;color:var(--ink);
+  transition:color .22s ease}
+.cch-carte:hover .cch-nom{color:#fff}
+/* ⚠ Le gris de .cch-attente tomberait à 1,9:1 sur le bleu : il s’éclaircit
+   avec le reste, sinon la mention disparaîtrait au survol. */
+.cch-attente{margin:8px 0 0;font-size:.875rem;font-style:italic;color:var(--muted);
+  transition:color .22s ease}
+.cch-carte:hover .cch-attente{color:rgba(255,255,255,.82)}
 
 /* Fond blanc : les portraits détourés se posent dessus sans couture, et
    ceux qui gardent leur fond clair s'y fondent aussi. */

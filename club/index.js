@@ -105,7 +105,7 @@ const WORLDS = {
           { nom: "Bertrand Gygax", role: "Membre du comité", photo: "assets/comite/bertrand-gygax.webp" },
           { nom: "Loïc Colotti", role: "Membre du comité", photo: "assets/comite/loic-colotti.jpg" },
           { nom: "Philémon Isakov", role: "Membre du comité", photo: "assets/comite/philemon-isakov.jpg" },
-          { nom: "Arsalan Huber", role: "Membre du comité", photo: "assets/comite/arsalan-huber.jpg" },
+          { nom: "Arsalan Huber", role: "Membre du comité", photo: "assets/comite/arsalan-huber.jpg", pos: "50% 13%" },
           { nom: "Serge Devaud", role: "Membre du comité" },
           { nom: "Dan Hafner", role: "Membre du comité" },
           { nom: "Laurent Aubert", role: "Membre du comité" },
@@ -342,8 +342,13 @@ function sectionHTML(sec) {
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
         ${sec.sub ? `<p class="wsec-sub">${esc(sec.sub)}</p>` : ""}
         <div class="cch-grid">${sec.members.map((m) => {
+          // ⚠ `pos` cadre un portrait qui n'est pas un carré serré comme les
+          // autres. Celui d'Arsalan fait 1066×1600 : dans un cadre de 386/340
+          // le recouvrement n'en montre que le haut, soit un cinquième de blanc
+          // vide au-dessus de la tête là où les autres sont cadrés court. Même
+          // idée que `portraitPos` dans site/contenu.js.
           const visuel = m.photo
-            ? `<img src="${m.photo}" alt="${esc(m.nom)}" loading="lazy" />`
+            ? `<img src="${m.photo}" alt="${esc(m.nom)}" loading="lazy"${m.pos ? ` style="object-position:${m.pos}"` : ""} />`
             : `<span class="cch-vide" aria-hidden="true">${esc(initiales(m.nom))}</span>`;
           return `<article class="cch-carte">
             <div class="cch-txt">
