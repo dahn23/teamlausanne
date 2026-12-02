@@ -319,11 +319,41 @@ function sectionHTML(sec) {
             ${sec.phone ? `<p><b>Tél. direct :</b> <a href="tel:${esc(sec.phone.replace(/\s/g, ""))}">${esc(sec.phone)}</a></p>` : ""}
             ${sec.hours ? `<p class="muted">${esc(sec.hours)}</p>` : ""}</div></div></section>`;
 
-    case "instagram":
-      return `<section class="wsec"><h2>${esc(sec.title)}</h2>
-        <p class="wsec-sub">La vie du club en images — suivez <a href="https://instagram.com/${esc(sec.handle)}" target="_blank" rel="noopener">@${esc(sec.handle)}</a>.</p>
-        <div class="ig-grid">${(sec.photos || []).map((src) =>
-          `<a class="ig-cell" href="https://instagram.com/${esc(sec.handle)}" target="_blank" rel="noopener" style="background-image:url('${src}')"></a>`).join("")}</div></section>`;
+    case "instagram": {
+      // Le bandeau du site public, porté ici. Les photos du dossier sont le
+      // REPLI : si la fonction edge rend de vraies publications, le chargeur
+      // plus bas remplace la piste. Sans jeton, sans réseau, ou si une
+      // adresse du CDN Meta a expiré, ces photos restent — une bande
+      // d'images ne doit jamais faire un trou dans la page.
+      const photos = sec.photos || [];
+      const vignette = (src) => `<img src="${src}" alt="" loading="lazy" />`;
+      // Trois séries : copie, série réelle, copie. Les copies remplissent la
+      // gauche et la droite du cadre dès le premier affichage, et rendent la
+      // boucle continue.
+      const copie = `<li class="insta-clone" aria-hidden="true">${photos.map(vignette).join("")}</li>`;
+      const serie = photos.map((src) => `<li>${vignette(src)}</li>`).join("");
+      const lien = `https://www.instagram.com/${esc(sec.handle)}/`;
+      return `<section class="wsec insta" data-anchor="${esc(sec.anchor || "vie")}">
+        <div class="insta-head">
+          <h2>${esc(sec.title)}</h2>
+          <p class="insta-sub">${esc(sec.sub || "Entraînements, tournois, vie du club — tout se passe sur Instagram.")}</p>
+        </div>
+        <div class="insta-stage">
+          <div class="insta-strip"><ul class="insta-track">${copie}${serie}${copie}</ul></div>
+          <button type="button" class="insta-arrow insta-prev" aria-label="Photos précédentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button type="button" class="insta-arrow insta-next" aria-label="Photos suivantes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="insta-frame" aria-hidden="true">
+            <div class="if-head">
+              <img class="if-ava" src="assets/logo-club.webp" alt="" />
+              <span class="if-id"><b>${esc(sec.handle)}</b><small>Lausanne, Suisse</small></span>
+            </div>
+            <div class="if-window"></div>
+            <div class="if-actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1l8.8 8.8 8.8-8.8a5 5 0 0 0 0-7.1z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 20.5l1.6-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><svg class="if-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/></svg></div>
+          </div>
+        </div>
+        <div class="insta-cta"><a class="btn-cta" href="${lien}" target="_blank" rel="noopener">Suivez-nous</a></div>
+      </section>`;
+    }
 
     case "pyramid":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
@@ -491,6 +521,9 @@ function renderDetail(id) {
 
 let revealCheck = null;
 function animate() {
+  // Le carrousel se remonte à chaque rendu : renderWorld refait #world-main
+  // de zéro, donc la piste et ses écouteurs disparaissent avec.
+  setTimeout(monterBandeauSocial, 0);
   for (const el of [$("hero-content"), $("world-main")]) {
     el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in");
   }
@@ -695,3 +728,134 @@ route();
   allerAAncre(at);
   history.replaceState(null, "", location.pathname + location.hash);
 })();
+
+
+// ===================================================================
+//  Bandeau Instagram — porté tel quel du site public
+// ===================================================================
+// ⚠ Ce dossier est publié seul : l'adresse de la fonction edge est écrite
+// en clair plutôt qu'importée d'un config.js de la racine, que l'autre site
+// ne sert pas (même règle que sb.js).
+let instaRecaler = null;          // le dernier ecouteur de resize, pour le retirer
+function monterBandeauSocial() {
+  const piste = document.querySelector(".insta-track");
+  const scene = document.querySelector(".insta-stage");
+  if (!piste || !scene) return;
+  const vues = [...piste.querySelectorAll("li:not(.insta-clone) img")];
+  const n = vues.length;
+  if (!n) return;
+  if (instaRecaler) removeEventListener("resize", instaRecaler);
+
+  // La piste contient trois series : copie, serie reelle, copie. On demarre
+  // sur la serie reelle (position n) pour que le cadre soit entoure de photos
+  // des les deux cotes — sinon la gauche reste vide au chargement.
+  let i = n;
+
+  // Pas = largeur d'une vignette + espacement, lus au moment du calcul :
+  // les deux dependent du viewport (clamp et gap en CSS).
+  const pas = () => {
+    const l = vues[0].getBoundingClientRect().width;
+    const g = parseFloat(getComputedStyle(piste).gap) || 0;
+    return l + g;
+  };
+  const placer = (anime) => {
+    const l = vues[0].getBoundingClientRect().width;
+    const x = scene.clientWidth / 2 - (i * pas() + l / 2);
+    piste.style.transition = anime ? "transform .45s cubic-bezier(.4,0,.2,1)" : "none";
+    if (anime) void piste.offsetWidth;   // force le recalcul, sinon la transition ne demarre pas
+    piste.style.transform = `translateX(${x}px)`;
+  };
+
+  const aller = (d) => {
+    // Repli AVANT de bouger, et non a la fin de l'animation precedente : rien ne
+    // depend donc d'une minuterie ni d'un evenement de fin, qui se ratent ou se
+    // font attendre (onglet en arriere-plan) et figeaient les fleches.
+    // La vignette k et la vignette k+n portent la meme photo : se recaler d'une
+    // serie, sans transition, ne se voit pas.
+    if (i >= 2 * n) { i -= n; placer(false); }
+    else if (i < n) { i += n; placer(false); }
+    i += d;
+    placer(true);
+  };
+
+  // .onclick et non addEventListener : remonter le bandeau ne doit pas
+  // empiler un second ecouteur, qui ferait avancer de deux vignettes.
+  const prec = document.querySelector(".insta-prev");
+  const suiv = document.querySelector(".insta-next");
+  if (prec) prec.onclick = () => aller(-1);
+  if (suiv) suiv.onclick = () => aller(1);
+
+  // Les images se chargent en differe : on replace des que les dimensions sont
+  // connues, sinon le premier calage tombe a cote.
+  const recaler = () => placer(false);
+  vues.forEach((v) => v.complete || v.addEventListener("load", recaler, { once: true }));
+  instaRecaler = recaler;
+  addEventListener("resize", recaler);
+  requestAnimationFrame(recaler);
+}
+monterBandeauSocial();
+
+// ---- Bandeau social : les VRAIES publications ----
+// La fonction edge « instagram » sert un cache des publications de
+// @team_lausanne_academy. Le site ne parle jamais a Meta : le jeton reste
+// cote serveur et Meta ne voit pas nos visiteurs.
+//
+// Le bandeau du HTML (photos du site) reste le repli, et il n'est remplace
+
+(async () => {
+  const piste = document.querySelector(".insta-track");
+  if (!piste) return;
+  const secours = piste.innerHTML;
+
+  let posts = [];
+  try {
+    const r = await fetch("https://lnrmtwamuaqcubohontn.supabase.co/functions/v1/instagram");
+    if (!r.ok) return;
+    posts = ((await r.json()).posts || []).filter((p) => p && p.media_url && p.permalink);
+  } catch (_e) { return; }          // hors ligne, panne : les photos restent
+
+  // Moins de quatre publications ne remplissent pas la bande : on garde les
+  // photos du site plutot que de montrer un bandeau clairsemé.
+  if (posts.length < 4) return;
+
+  // On ESSAIE une image avant de toucher au bandeau. Les adresses du CDN Meta
+  // expirent toutes ensemble — elles viennent du meme appel — donc une seule
+  // suffit a savoir. Sans cet essai, le repli ne se declenchait qu'au moment
+  // ou la vignette entrait dans l'ecran (loading="lazy") : le bandeau se
+  // remplacait sous les yeux du visiteur, en plein defilement.
+  const charge = (url) => new Promise((ok) => {
+    const t = new Image();
+    const fin = (v) => { t.onload = t.onerror = null; ok(v); };
+    t.onload = () => fin(true);
+    t.onerror = () => fin(false);
+    setTimeout(() => fin(false), 6000);      // CDN qui ne repond pas : on n'attend pas la page
+    t.referrerPolicy = "no-referrer";
+    t.src = url;
+  });
+  if (!(await charge(posts[0].media_url))) return;
+
+  const img = (p) => `<img src="${p.media_url}" alt="" loading="lazy" referrerpolicy="no-referrer" />`;
+  const clone = `<li class="insta-clone" aria-hidden="true">${posts.map(img).join("")}</li>`;
+  const serie = posts.map((p) =>
+    `<li><a href="${p.permalink}" target="_blank" rel="noopener">${img(p)}</a></li>`).join("");
+  piste.innerHTML = clone + serie + clone;
+
+  // Une vignette isolee qui ne charge pas (publication supprimee entre deux
+  // rafraichissements) : on retire CETTE vignette, on ne refait pas tout le
+  // bandeau. Et s'il n'en reste pas assez, on revient aux photos du site.
+  piste.querySelectorAll("img").forEach((im) => im.addEventListener("error", () => {
+    const li = im.closest("li");
+    if (li && !li.classList.contains("insta-clone")) li.remove(); else im.remove();
+    if (piste.querySelectorAll("li:not(.insta-clone)").length < 4) piste.innerHTML = secours;
+    monterBandeauSocial();
+  }, { once: true }));
+
+  monterBandeauSocial();
+})();
+
+// ---- Formulaire « Nous ecrire » ----
+// Il ne partait qu'a Netlify, dont les envois n'atterrissent que dans le tableau
+// de bord de l'hebergeur — personne dans l'equipe ne les y lisait. Il ecrit
+// desormais dans contact_messages, d'ou un declencheur les recopie dans la boite
+// de la console (voir db/59_contact_vers_messagerie.sql).
+// L'envoi a Netlify est conserve, mais au mieux : c'est l'ecriture en base qui

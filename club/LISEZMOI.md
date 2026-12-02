@@ -85,6 +85,53 @@ plutôt que de les garder invisibles pour toujours.
   ici contre 7 sur le site public. C'est le tic visuel le plus voyant de
   cette page ; à arbitrer si on veut vraiment la même allure.
 
+## Le bandeau Instagram (02.12.2026)
+
+La grille de six vignettes immobiles est remplacée par **la bande du site
+public**, portée telle quelle : bande pleine largeur sur photo sombre, faux
+cadre Instagram au centre (profil, cœur / bulle / envoi / marque-page), les
+vignettes qui défilent derrière la fenêtre transparente, flèches ‹ ›, et
+bouton « Suivez-nous ». Le site public n'utilise d'ailleurs **plus** la
+grille `.ig-cell` : il a changé pour cette bande-ci.
+
+### ⚠⚠ Les vraies publications ne s'affichent PAS encore — il manque un jeton
+
+Tout le circuit existe et fonctionne :
+- la fonction edge **`instagram`** sert un cache des publications de
+  `@team_lausanne_academy` ; le site ne parle jamais à Meta, le jeton reste
+  côté serveur et Meta ne voit pas nos visiteurs ;
+- elle rafraîchit au-delà de 6 h et renouvelle le jeton à moins de 10 jours ;
+- le chargeur du bandeau est en place ici et remplace la piste **si** la
+  réponse tient debout (au moins 4 publications, première image qui charge).
+
+Mais elle répond aujourd'hui :
+
+```json
+{ "posts": [], "source": "cache", "raison": "jeton absent" }
+```
+
+**Aucun jeton n'a jamais été enregistré** dans `insta_secret`. Et
+**teamlausanne.ch est dans le même état** — ses vignettes sont elles aussi
+les photos locales (`/assets/photos/*.jpg`), pas le CDN de Meta. Le club
+n'est donc pas en retard sur la référence : les deux s'allumeront le jour où
+le jeton existera, sans retoucher une ligne de code.
+
+Ce qu'il faut, et que **seul un humain peut faire** (compte Meta, pas Claude) :
+1. compte Instagram **professionnel** (pro ou créateur) sur
+   `@team_lausanne_academy` ;
+2. une app Meta avec **« Instagram API with Instagram Login »**
+   (`graph.instagram.com`) — le chemin court, sans page Facebook ;
+3. générer le jeton longue durée (60 jours) ;
+4. l'écrire dans la table `insta_secret` (ligne `id = 1`, colonnes `token`,
+   `expires_at`, `user_id`). La table n'a **aucune policy** : elle n'est
+   lisible qu'avec la clé de service. Ensuite il se renouvelle tout seul.
+
+⚠ En attendant, la bande montre les photos du dossier `club/assets/`, et
+c'est voulu : une bande d'images ne doit jamais faire un trou dans la page.
+
+⚠ Le compte cité est celui de l'**académie**. Si le club en ouvre un à lui,
+changer `handle` dans la section `instagram` de `index.js` ne suffira pas —
+la fonction edge est écrite pour un seul compte.
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire

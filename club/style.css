@@ -7061,6 +7061,96 @@ button.nf-sans:hover{color:#7f1d1a}
 body[data-world="club"] ::selection{background:rgba(7,62,181,.18);color:var(--blue-ink)}
 body[data-world="club"]{caret-color:var(--blue)}
 
+/* --- 2 bis. LE BANDEAU INSTAGRAM --------------------------------- */
+
+/* Porté **tel quel** depuis site/style.css (lignes 1925-1997), où il sert
+   la section « Le club, au jour le jour ». Seuls deux chemins d'images
+   changent : la photo de fond et l'avatar, qui deviennent ceux du club.
+   Le reste n'est pas réécrit — c'est la même bande, pas une imitation.
+
+   Ce qu'il remplace côté club : une grille de six vignettes carrées
+   (.ig-grid / .ig-cell) qui ne bougeait pas. Le site public a changé pour
+   cette bande-ci et n'utilise plus .ig-cell du tout.
+
+   ⚠ Le cadre (.insta-frame) est un faux téléphone posé par-dessus la
+   piste, avec une fenêtre transparente au milieu : ce sont les vignettes
+   qui défilent derrière. Il est aria-hidden — le vrai lien est le bouton
+   « Suivez-nous » en dessous, ce cadre ne doit pas faire un doublon pour
+   un lecteur d'écran. */
+/* --vig pilote a la fois la largeur des vignettes, celle du cadre et la
+   hauteur de sa fenetre : c'est ce qui fait que la photo se cale au pixel
+   dans le cadre, et que les deux se lisent comme une seule piece. */
+.insta{--vig:clamp(190px,25vw,300px);
+  position:relative;width:100vw;margin-inline:calc(50% - 50vw);
+  padding:var(--sec-md) 0;color:#fff;isolation:isolate;
+  background:url("assets/club/club-racket.jpg") center/cover no-repeat}
+/* Voile : sans lui, ni le titre ni le cadre blanc ne tiennent sur la photo. */
+.insta::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(0,54,82,.88),rgba(0,54,82,.78))}
+.insta-head{max-width:820px;margin:0 auto 36px;text-align:center;padding:0 22px}
+.insta-head h2{font-size:clamp(1.7rem,4vw,2.6rem);margin:0 0 12px;color:#fff}
+.insta-sub{color:rgba(255,255,255,.86);font-size:1.02rem;margin:0 auto;max-width:620px;line-height:1.5}
+
+/* Le cadre depasse la bande d'environ 50 px en haut et en bas : sans ce
+   rembourrage, sa barre de profil chevaucherait le sous-titre. */
+.insta-stage{position:relative;padding-block:clamp(42px,6vw,64px)}
+.insta-strip{overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+/* Position pilotee en JS : chaque clic cale une vignette dans la fenetre
+   du cadre. Plus de defilement automatique. */
+.insta-track{list-style:none;margin:0;padding:0;display:flex;gap:18px;width:max-content;
+  will-change:transform}
+.insta-clone{display:contents}
+.insta-track li,.insta-clone img{flex:0 0 auto}
+.insta-track img{display:block;width:var(--vig);aspect-ratio:1;
+  object-fit:cover;border-radius:var(--radius-md);
+  filter:saturate(.95);transition:transform .3s,filter .3s}
+.insta-track img:hover{transform:scale(1.03);filter:saturate(1.1)}
+
+/* Fleches de navigation, posees sur les bords de la scene. */
+.insta-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+  width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#fff;color:var(--blue-ink);padding:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);transition:background-color .18s,transform .18s}
+.insta-arrow svg{width:22px;height:22px}
+.insta-arrow:hover{background:var(--fluo);color:var(--fluo-ink);transform:translateY(-50%) scale(1.06)}
+.insta-arrow:focus-visible{outline:3px solid var(--fluo);outline-offset:3px}
+.insta-prev{left:clamp(10px,3vw,34px)}
+.insta-next{right:clamp(10px,3vw,34px)}
+/* Cadre Instagram : purement decoratif, il ne capte pas la souris pour ne pas
+   empecher la pause au survol des vignettes qui passent dessous. */
+.insta-frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:2;pointer-events:none;width:var(--vig);
+  filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+.if-head{display:flex;align-items:center;gap:10px;background:#fff;color:#111;
+  padding:10px 12px;border-radius:14px 14px 0 0}
+/* Le logo est en portrait (1297x2000) : cover le rognait de haut en bas.
+   contain le montre entier, sur un rond blanc avec un peu de marge. */
+.if-ava{width:40px;height:40px;border-radius:50%;object-fit:contain;
+  background:#fff;padding:3px;flex-shrink:0;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
+.if-id{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.if-id b{font-size:.9rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.if-id small{font-size:.76rem;color:#666}
+/* La fenetre : transparente, c'est par elle qu'on voit passer les photos. */
+.if-window{height:var(--vig)}
+.if-actions{display:flex;align-items:center;gap:16px;background:#fff;color:#111;
+  padding:11px 14px;border-radius:0 0 14px 14px}
+.if-actions svg{width:22px;height:22px;flex-shrink:0}
+.if-actions .if-save{margin-left:auto}
+
+.insta-cta{text-align:center;margin-top:38px;padding:0 22px}
+/* Le soulignement venait du style de lien par defaut. */
+.insta-cta .btn-cta{text-decoration:none;text-transform:uppercase;letter-spacing:.02em}
+@media(max-width:640px){
+  .insta{--vig:min(76vw,300px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .insta-track,.insta-track img,.insta-arrow{transition:none}
+}
+
 /* --- 3. LES POLICES DU SITE DU CLUB ------------------------------- */
 
 /* Cette feuille est une copie de celle de la console, qui porte le bloc
