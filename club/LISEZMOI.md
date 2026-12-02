@@ -129,9 +129,12 @@ Ce qu'il faut, et que **seul un humain peut faire** (compte Meta, pas Claude) :
 ⚠ En attendant, la bande montre les photos du dossier `club/assets/`, et
 c'est voulu : une bande d'images ne doit jamais faire un trou dans la page.
 
-⚠ Le compte cité est celui de l'**académie**. Si le club en ouvre un à lui,
-changer `handle` dans la section `instagram` de `index.js` ne suffira pas —
-la fonction edge est écrite pour un seul compte.
+✅ **Un seul compte pour les deux sites** (confirmé le 02.12.2026) : le club
+et l'académie partagent `@team_lausanne_academy`. Le `handle` déclaré ici est
+donc le bon, et **un seul jeton allumera les deux bandes** — même cache, même
+flux, servi à teamlausanne.ch et au site du club. Pas de seconde app Meta, ni
+de seconde table, ni de code à dupliquer.
+
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire
