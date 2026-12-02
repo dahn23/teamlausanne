@@ -802,6 +802,23 @@ due elle-même — c'est un délai accordé, pas une pause.
 
 ---
 
+## 6 bis. Réservation des courts — l'état réel
+
+La page **Réservation** (publique, hors console) sait déjà faire réserver un
+court à un membre, avec tarif membre ou externe et choix d'un partenaire.
+**Ce parcours n'a jamais servi** : les 2 627 réservations enregistrées sont
+toutes des cours ou des abonnés d'hiver, créés depuis la console.
+
+⚠ **Il n'y a aujourd'hui aucun membre cotisant enregistré.** Le tarif membre
+et la liste « — Choisir un membre — » reposent tous deux sur la même
+question : cette personne a-t-elle le rôle **membre**, marqué **payé**, sur
+la saison de **cotisation** en cours ? Tant que personne ne porte cela, la
+liste est vide et tout le monde est au tarif externe.
+
+**Pour ouvrir la réservation aux membres**, il faut donc d'abord les saisir :
+fiche de la personne › onglet **Saisons** › saison de cotisation en cours ›
+rôle **membre** › cocher **payé**. C'est la même donnée qui sert au tarif et
+à la liste des partenaires — elles ne peuvent plus se contredire (db/266).
 ## 7. Heures
 
 ### Ce que c'est
