@@ -179,6 +179,19 @@ au calendrier de la console et `pcal-` à celui du portail — les quatre
 partagent `style.css`. Les règles `.tl-*` restent dans la zone recopiée depuis
 la feuille racine, elles ne sont simplement plus émises.
 
+⚠⚠ **`amener` (amener la pastille dans la fenêtre) mesure à la frame
+SUIVANTE.** Un clic qui arrive pendant que la mise en page se pose encore
+lisait des dimensions périmées et ne déclenchait **aucun** défilement : la
+pastille choisie restait hors écran, et seul le panneau en dessous changeait.
+Constaté une fois au banc, à 390px sur le site en ligne, sur un changement de
+largeur de fenêtre tombé dans la même frame que le chargement ; sept essais
+ultérieurs passaient, donc le cas est rare — mais une frame d'attente coûte
+16 ms et le supprime. Ne pas « simplifier » en retirant le `requestAnimationFrame`.
+
+⚠ Une pastille hors de l'écran est **centrée**, pas poussée contre le bord :
+collée au bord, la suivante reste invisible et plus rien ne dit qu'il y a une
+suite. Une pastille **déjà visible ne fait rien bouger** — on ne déplace pas
+la vue de quelqu'un sans nécessité.
 Le seul moment composé de la section est le **remplissage de l'axe** jusqu'à la
 pastille choisie : le siècle avance avec la lecture. Le reste — survol des
 pastilles, arrivée du panneau — est du confort, et tout s'efface sous
