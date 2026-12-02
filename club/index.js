@@ -517,14 +517,41 @@ function openContact() {
 //     lien lui-même, donc on « descendait » vers le haut de la page ;
 //  2. la page GRANDIT après le rendu (images, sections révélées) : viser une
 //     seule fois à la frame suivante marchait pour une section proche et
-//     ratait toutes les autres. On vise donc, puis on corrige deux fois.
+//     ratait toutes les autres.
+// ⚠⚠ La première parade — trois défilements DOUX en rafale (frame, 250 ms,
+//    700 ms) — arrivait bien à destination, mais relancer un défilement doux
+//    pendant qu'un autre est en vol le fait repartir : mesuré au banc, le
+//    mouvement durait 1,3 s par à-coups et s'arrêtait 27 px à côté. On vise
+//    donc UNE fois en douceur, puis on recale d'un coup sec, seulement si
+//    c'est nécessaire — et jamais si la personne a repris la main entre-temps,
+//    sinon on la ramènerait de force où elle ne veut plus aller.
 function allerAAncre(a) {
   if (!a) return;
-  const viser = () => document.querySelector(`#world-main [data-anchor="${a}"]`)
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  requestAnimationFrame(viser);
-  setTimeout(viser, 250);
-  setTimeout(viser, 700);
+  const cible = () => document.querySelector(`#world-main [data-anchor="${a}"]`);
+  requestAnimationFrame(() => cible()?.scrollIntoView({ behavior: "smooth", block: "start" }));
+
+  let repris = false;                       // la personne a fait défiler elle-même
+  const mainMise = () => { repris = true; };
+  addEventListener("wheel", mainMise, { passive: true, once: true });
+  addEventListener("touchstart", mainMise, { passive: true, once: true });
+  addEventListener("keydown", mainMise, { once: true });
+
+  const recaler = () => {
+    removeEventListener("wheel", mainMise);
+    removeEventListener("touchstart", mainMise);
+    removeEventListener("keydown", mainMise);
+    if (repris) return;
+    const el = cible();
+    if (el && Math.abs(Math.round(el.getBoundingClientRect().top)) > 8) {
+      el.scrollIntoView({ behavior: "auto", block: "start" });
+    }
+  };
+  // `scrollend` dit exactement quand le défilement s'arrête, mais il manque
+  // aux Safari d'avant la 18.2 — il y a des MacBook dans l'équipe. D'où le
+  // délai de secours, qui ne coûte rien quand l'événement existe (recaler
+  // appelé deux fois ne fait rien la seconde : on est déjà en place).
+  if ("onscrollend" in window) addEventListener("scrollend", recaler, { once: true });
+  setTimeout(recaler, 1100);
 }
 
 // ===================================================================
