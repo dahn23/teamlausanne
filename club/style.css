@@ -7061,6 +7061,35 @@ button.nf-sans:hover{color:#7f1d1a}
 body[data-world="club"] ::selection{background:rgba(7,62,181,.18);color:var(--blue-ink)}
 body[data-world="club"]{caret-color:var(--blue)}
 
+/* --- 3. LES POLICES DU SITE DU CLUB ------------------------------- */
+
+/* Cette feuille est une copie de celle de la console, qui porte le bloc
+   « REVAMP 2026 — II. Poppins » : il remplace Acumin et Circe par Poppins
+   pour toute l'interface. Son propre commentaire dit pourtant la règle —
+   « la charte reste servie sur le site public, où Circe garde sa place ».
+   Le site du club a hérité de l'override par simple recopie.
+
+   ⚠⚠ Et Poppins n'est **jamais chargée ici** : la page n'appelle que
+   Typekit (acumin-pro + circe) et Noto Sans, exactement comme le site
+   public. La pile `"Poppins", "Noto Sans", …` retombait donc sur Noto
+   Sans, et les titres du club s'affichaient dans une police de REPLI
+   pendant que ceux de teamlausanne.ch étaient en Circe. D'où l'écart
+   visible à l'œil sans qu'aucune règle ne soit « fausse ».
+
+   On rétablit donc les deux variables de la charte, telles qu'elles sont
+   déclarées en tête de cette même feuille (lignes 25-26) et dans celle du
+   site public. Le bloc Poppins est laissé intact : si la feuille est un
+   jour resynchronisée avec la console, il doit y rester. */
+:root{
+  --font-body:acumin-pro,"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-accent:circe,"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+
+/* Le titre du hero était plafonné à 3,6 rem contre 5 rem sur le site
+   public : à contenu égal il pesait un tiers de moins, et c'est une bonne
+   part de ce qui faisait « plat ». Mêmes bornes que la référence. */
+.hero-slogan{font-size:clamp(2.6rem,7vw,5rem);line-height:1;max-width:55rem}
+
 /* --- 3 bis. Le slogan du hero, mot à mot ------------------------- */
 
 /* Repris tel quel du site public (.hs-w) : chaque mot porte un trait qui
