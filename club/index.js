@@ -858,17 +858,28 @@ function monterFrise() {
   let actif = -1;
 
   // Amener la pastille dans la fenêtre quand la frise déborde (téléphone).
-  // ⚠ Un seul défilement, et seulement s'il manque vraiment de la place :
-  // relancer un défilement doux pendant qu'un autre est en vol le fait
-  // repartir — mesuré le 02.12.2026 sur les ancres du menu.
+  // ⚠ Un seul défilement, et seulement si la pastille manque vraiment de
+  // place : relancer un défilement doux pendant qu'un autre est en vol le
+  // fait repartir — mesuré le 02.12.2026 sur les ancres du menu.
+  //
+  // ⚠⚠ Mesuré à la frame SUIVANTE. Un clic qui arrive pendant que la mise en
+  // page se pose encore — chargement, changement de largeur de fenêtre — lit
+  // sinon des dimensions périmées et ne bouge pas du tout : constaté une fois
+  // au banc, sur un redimensionnement arrivé dans la même frame que le
+  // chargement. Une frame d'attente coûte 16 ms et supprime le cas.
   const amener = (b) => {
-    if (scroll.scrollWidth <= scroll.clientWidth + 1) return;
-    const r = b.getBoundingClientRect(), s = scroll.getBoundingClientRect();
-    const marge = 28;
-    let d = 0;
-    if (r.left < s.left + marge) d = r.left - s.left - marge;
-    else if (r.right > s.right - marge) d = r.right - s.right + marge;
-    if (d) scroll.scrollBy({ left: d, behavior: doux ? "smooth" : "auto" });
+    requestAnimationFrame(() => {
+      const max = scroll.scrollWidth - scroll.clientWidth;
+      if (max <= 1) return;                       // tout tient : rien à faire
+      const r = b.getBoundingClientRect(), s = scroll.getBoundingClientRect();
+      const marge = 28;
+      if (r.left >= s.left + marge && r.right <= s.right - marge) return;
+      // Hors de la fenêtre : on la CENTRE au lieu de la pousser contre le
+      // bord. Collée au bord, la pastille suivante reste invisible et plus
+      // rien ne dit qu'il y a une suite.
+      const cible = scroll.scrollLeft + (r.left + r.width / 2) - (s.left + s.width / 2);
+      scroll.scrollTo({ left: Math.max(0, Math.min(max, cible)), behavior: doux ? "smooth" : "auto" });
+    });
   };
 
   const choisir = (n, bouger) => {
