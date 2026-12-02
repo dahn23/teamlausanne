@@ -7061,6 +7061,17 @@ button.nf-sans:hover{color:#7f1d1a}
 body[data-world="club"] ::selection{background:rgba(7,62,181,.18);color:var(--blue-ink)}
 body[data-world="club"]{caret-color:var(--blue)}
 
+/* --- 4. Contraste dans le pied ------------------------------------ */
+
+/* Le pied est bleu nuit (#04205e) et son texte est déjà teinté (#dfe4ff) ;
+   seule la baseline portait encore .muted, un gris réglé pour les fonds
+   clairs — 2,9:1 là-dessus, sous le plancher de 4,5:1. On la teinte dans
+   le bleu du pied plutôt que de l'éclaircir en gris : 6,4:1, et elle reste
+   nettement secondaire sous le texte principal.
+   ⚠ La portée s'arrête au pied du site du club : .muted sert partout
+   ailleurs sur fond clair, où le gris est juste. */
+body[data-world="club"] footer .muted{color:#9aa8c8}
+
 /* --- 4. Mouvement réduit ------------------------------------------ */
 
 /* Tout ce qui précède est du confort : qui demande moins de mouvement
