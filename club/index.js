@@ -327,17 +327,32 @@ function sectionHTML(sec) {
         const m = n.trim().split(/\s+/);
         return ((m[0]?.[0] || "") + (m.length > 1 ? m[m.length - 1][0] : "")).toUpperCase();
       };
+      // ⚠ La carte est celle de `/nos-coachs` sur teamlausanne.ch, portée telle
+      // quelle : `.cch-carte` (rayon 32, corps gris), pastille de fonction
+      // blanche en haut, nom en Acumin capitales, portrait en bas sur toute la
+      // largeur. Au survol la carte se soulève de 4 px, le portrait grossit de
+      // 4 % et la pastille passe au vert — « les deux bouts de la carte
+      // réagissent ensemble ».
+      //
+      // ⚠ Ce qu'on NE porte PAS : le bouton « En savoir plus » et sa fiche. Le
+      // comité n'a pas de biographies ; un bouton qui n'ouvre rien serait un
+      // mensonge. C'est la pastille de fonction qui porte la réaction au
+      // survol, exactement comme sur l'original où les deux s'allument.
+      // Corollaire : pas de `cursor:pointer` non plus — la carte ne clique pas.
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
         ${sec.sub ? `<p class="wsec-sub">${esc(sec.sub)}</p>` : ""}
-        <div class="coach-grid cmte">${sec.members.map((m) => {
-          const vedette = /président/i.test(m.role) ? " cmte-lead" : "";
+        <div class="cch-grid">${sec.members.map((m) => {
           const visuel = m.photo
-            ? `<div class="coach-photo" style="background-image:url('${m.photo}')"></div>`
-            : `<div class="coach-photo cmte-vide" aria-hidden="true"><span>${esc(initiales(m.nom))}</span></div>`;
-          return `<figure class="coach${vedette}">${visuel}
-            <figcaption><b>${esc(m.nom)}</b><span>${esc(m.role)}</span>
-              ${m.photo ? "" : `<span class="cmte-sans">Portrait à venir</span>`}
-            </figcaption></figure>`;
+            ? `<img src="${m.photo}" alt="${esc(m.nom)}" loading="lazy" />`
+            : `<span class="cch-vide" aria-hidden="true">${esc(initiales(m.nom))}</span>`;
+          return `<article class="cch-carte">
+            <div class="cch-txt">
+              <span class="cch-role">${esc(m.role)}</span>
+              <div><h3 class="cch-nom">${esc(m.nom)}</h3>
+                ${m.photo ? "" : `<p class="cch-attente">Portrait à venir</p>`}</div>
+            </div>
+            <div class="cch-photo">${visuel}</div>
+          </article>`;
         }).join("")}</div>
         ${sec.honor ? `<p class="wsec-note">Membres d'honneur : ${sec.honor.map(esc).join(" · ")}</p>` : ""}</section>`;
     }

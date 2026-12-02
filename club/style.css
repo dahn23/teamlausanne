@@ -7467,43 +7467,73 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
 @media (prefers-reduced-motion:reduce){ .ag-item{transition:none} }
 
 /* ===================================================================
-   LE COMITÉ EN PORTRAITS  (02.12.2026)
+   LE COMITÉ — la carte de « /nos-coachs », portée telle quelle
+   (02.12.2026, remplace la grille de portraits du matin)
    -------------------------------------------------------------------
-   Sept pavés de texte portant chacun une barre bleue à gauche sont
-   devenus des portraits, sur le modèle des cartes de coachs de
-   l'académie. On réemploie `.coach-grid` / `.coach` / `.coach-photo`,
-   **déjà présentes dans cette feuille** : un comité et une équipe de
-   coachs, ce sont les mêmes objets (un visage, un nom, une fonction), et
-   deux vocabulaires pour la même chose finissent toujours par diverger.
-   `.cmte` ne pose que ce qui diffère.
+   Relevée directement dans `teamlausanne.ch/style.css?v=149` plutôt que
+   réinventée d'après une capture : corps gris, rayon 32, pastille de
+   fonction blanche en haut, nom en Acumin capitales, portrait en bas sur
+   toute la largeur de la carte, proportions 386/340.
 
-   ⚠ Cadre CARRÉ et non 3/4 comme chez les coachs : quatre des cinq
-   portraits fournis sont des carrés de 400×400 (format portrait de
-   réseau professionnel). Dans un cadre 3/4 ils seraient rognés de 16 %
-   à gauche et à droite pour rien. Le cinquième est un paysage
-   1024×683 : en carré il perd 25 % de chaque côté, le sujet étant
-   centré. Si un jour les portraits sont refaits en 3/4, retirer cette
-   règle suffit.
+   Le geste, c'est que **les deux bouts de la carte réagissent ensemble** :
+   au survol elle se soulève de 4 px avec son ombre, le portrait grossit
+   de 4 %, et la pastille de fonction passe du blanc au vert de la
+   charte. C'est ce qui manquait à la version du matin, qui ne bougeait
+   pas du tout.
 
-   ⚠ Le comité n'est PAS cliquable : aucune carte ne se soulève au
-   survol, contrairement aux vignettes de la galerie. Même règle que
-   partout sur cette page (cf. le bloc « vie du site du club »).
+   ⚠⚠ Préfixe `cch-` et non `coach-` : `.coach`, `.coach-grid` et
+   `.coach-photo` existent déjà plus haut dans cette feuille (ancienne
+   grille de trombinoscope) et les deux se repeindraient l'une l'autre.
+   C'est la raison donnée par le site d'origine, elle vaut ici aussi.
+
+   ⚠ CE QU'ON NE PORTE PAS : le bouton « En savoir plus » et la fiche
+   qu'il ouvre. Le comité n'a pas de biographies ; un bouton qui n'ouvre
+   rien serait un mensonge. La réaction au survol est donc portée par la
+   seule pastille de fonction — ce que l'original fait déjà, les deux
+   s'allumant de concert. Corollaire : pas de `cursor:pointer`, la carte
+   ne clique pas.
+
+   ⚠ `.cch-nom` est écrit sans le `.public` de l'original : cette page ne
+   porte pas cette classe, et le sélecteur n'aurait jamais mordu.
    =================================================================== */
 
-.cmte{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.cmte .coach-photo{aspect-ratio:1/1}
+.cch-grid{display:grid;gap:20px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
 
-/* Le président : seul distingué. La fonction passe en bleu et prend du
-   poids, et le portrait reçoit un liseré — pas de carte plus grande, qui
-   casserait la grille pour une information qui tient en un mot. */
-.cmte-lead .coach-photo{box-shadow:0 0 0 3px var(--blue),var(--shadow)}
-.cmte-lead figcaption span{color:var(--blue);font-weight:800}
+.cch-carte{display:flex;flex-direction:column;background:#ededed;
+  border-radius:32px;overflow:hidden;
+  transition:transform .22s ease,box-shadow .22s ease}
+.cch-carte:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(20,26,46,.14)}
 
-/* Case sans portrait : les initiales, pas un trou. Un cadre en
-   pointillés dirait « cassé » ; un aplat teinté dit « à venir ». */
-.cmte-vide{display:grid;place-items:center;background:#eaf0fe;
-  border:1px solid var(--line);box-shadow:none}
-.cmte-vide span{font-family:var(--font-accent);font-weight:800;
-  font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:.02em;
-  color:var(--blue);opacity:.55}
-.cmte-sans{font-size:.78rem!important;color:var(--muted);font-style:italic}
+.cch-txt{display:flex;flex-direction:column;gap:28px;padding:28px 32px;flex:1 0 auto}
+
+/* La pastille s'allume en même temps que le portrait grossit. */
+.cch-role{align-self:flex-start;padding:10px 16px;border-radius:999px;
+  background:#fff;font-size:.875rem;font-weight:700;letter-spacing:-.02em;
+  white-space:nowrap;color:var(--ink);
+  transition:background-color .2s ease,color .2s ease}
+.cch-carte:hover .cch-role{background:var(--fluo);color:var(--fluo-ink)}
+
+.cch-nom{font-family:var(--font-body);font-weight:700;text-transform:uppercase;
+  letter-spacing:-.04em;margin:0;font-size:1.5rem;line-height:1.1;color:var(--ink)}
+.cch-attente{margin:8px 0 0;font-size:.875rem;font-style:italic;color:var(--muted)}
+
+/* Fond blanc : les portraits détourés se posent dessus sans couture, et
+   ceux qui gardent leur fond clair s'y fondent aussi. */
+.cch-photo{position:relative;margin-top:auto;aspect-ratio:386/340;
+  overflow:hidden;background:#fff}
+.cch-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;
+  display:block;transition:transform .4s ease}
+.cch-carte:hover .cch-photo img{transform:scale(1.04)}
+
+/* Sans portrait : les initiales sur le même fond blanc, pas un trou. */
+.cch-vide{position:absolute;inset:0;display:grid;place-items:center;
+  font-family:var(--font-accent);font-weight:800;
+  font-size:clamp(2.2rem,5vw,3.2rem);letter-spacing:.02em;
+  color:var(--blue);opacity:.42}
+
+@media (prefers-reduced-motion:reduce){
+  .cch-carte,.cch-photo img,.cch-role{transition:none}
+  .cch-carte:hover{transform:none}
+  .cch-carte:hover .cch-photo img{transform:none}
+}
