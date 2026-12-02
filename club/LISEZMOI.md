@@ -316,6 +316,47 @@ intitulé 15,3:1, précision 5,4:1 — et sur le fond teinté du survol, 8,4 / 1
 teinté, sans translation : une carte d'agenda n'est pas cliquable, et un
 déplacement promettrait un clic qui n'existe pas (cf. le bloc « vie du site du
 club », même règle).
+## Le comité en portraits (02.12.2026)
+
+Sept pavés de texte à barre bleue sont devenus des portraits, sur le modèle des
+cartes de coachs de l'académie. On **réemploie `.coach-grid` / `.coach` /
+`.coach-photo`**, déjà dans cette feuille : un comité et une équipe de coachs
+sont les mêmes objets (un visage, un nom, une fonction), et deux vocabulaires
+pour la même chose finissent par diverger. `.cmte` ne pose que ce qui diffère.
+
+⚠⚠ **La correspondance photo → nom vient d'une phrase ambiguë et reste à
+confirmer.** Les cinq portraits ont été fournis avec « en ordre Kazem, Loïc,
+Philémon, Arsalan, et le tout premier en fait c'est Bertrand ». Quatre noms pour
+cinq images : la seule lecture qui les épuise toutes est **Bertrand en 1ᵉ, puis
+Kazem, Loïc, Philémon, Arsalan**. C'est celle retenue. Mettre le visage de
+quelqu'un sous le nom d'un autre sur le site du club n'est pas une broutille :
+à revérifier avec Dan ou Raphael avant la mise en ligne.
+
+⚠ **Les fonctions détaillées ont été retirées** : seul le président est
+distingué, tous les autres portent « Membre du comité ». Demandé. Les anciennes
+fonctions (vice-président, trésorier, infrastructures, compétition,
+communication) restent dans l'historique git si elles doivent revenir.
+
+⚠ **Dan Hafner a été AJOUTÉ** : il ne figurait pas dans la liste du comité, mais
+il est cité parmi ceux dont le portrait manque. Huit membres au lieu de sept.
+
+⚠ Orthographes relevées dans le répertoire, qui fait foi : **Huber** (pas
+Hubert), **Gygax** (pas Gigax), **Devaud** (pas Deveau), **Hafner** (pas Aftner).
+
+⚠ **Cadre carré et non 3/4** comme chez les coachs : quatre des cinq portraits
+sont des carrés de 400×400 (format de réseau professionnel), qu'un cadre 3/4
+rognerait de 16 % à gauche et à droite pour rien. Le cinquième est un paysage
+1024×683, sujet centré, qui perd 25 % de chaque côté. Le jour où les portraits
+seront refaits en 3/4, retirer `.cmte .coach-photo{aspect-ratio:1/1}` suffit.
+
+⚠ Une case **sans portrait** montre les initiales sur un aplat teinté, pas un
+trou ni un cadre en pointillés — le pointillé dirait « cassé », l'aplat dit
+« à venir », et la mention le dit en toutes lettres. Les initiales prennent la
+première lettre du **premier et du dernier** mot : un nom composé « De Palma »
+donnerait sinon deux lettres du prénom.
+
+⚠ Le comité n'est pas cliquable : **aucune carte ne se soulève au survol**,
+contrairement aux vignettes de la galerie. Même règle que partout ici.
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire

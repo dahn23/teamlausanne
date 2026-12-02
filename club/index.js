@@ -89,11 +89,27 @@ const WORLDS = {
         ["Restaurant", "Restauration et club-house ouverts aux membres et visiteurs."],
         ["Réservation en ligne", "Réservez votre terrain d'un clic, depuis votre mobile."],
       ]},
+      // ⚠ Les fonctions détaillées (vice-président, trésorier, infrastructures,
+      // compétition, communication) ont été ramenées à « Membre du comité » :
+      // seul le président est distingué. C'est demandé, pas une perte — les
+      // fonctions restaient par ailleurs invérifiables de l'extérieur.
+      // ⚠ Orthographes : « Huber » et non Hubert, « Gygax » et non Gigax,
+      // « Devaud » et non Deveau, « Hafner » et non Aftner — relevées dans le
+      // répertoire, qui fait foi.
+      // ⚠ Un membre SANS `photo` sort en case vide avec ses initiales : c'est
+      // voulu, le comité doit être complet même quand le portrait manque.
       { type: "committee", anchor: "comite", title: "Le comité",
-        members: [["Kazem Huber", "Président"], ["Bertrand Gygax", "Vice-président"],
-          ["Arsalan Huber", "Trésorier"], ["Laurent Aubert", "Infrastructures"],
-          ["Philémon Isakov", "Compétition"], ["Loïc Colotti", "Communication"],
-          ["Serge Devaud", "Membre consultant"]],
+        sub: "Huit bénévoles élus par l'assemblée générale.",
+        members: [
+          { nom: "Kazem Huber", role: "Président", photo: "assets/comite/kazem-huber.jpg" },
+          { nom: "Bertrand Gygax", role: "Membre du comité", photo: "assets/comite/bertrand-gygax.webp" },
+          { nom: "Loïc Colotti", role: "Membre du comité", photo: "assets/comite/loic-colotti.jpg" },
+          { nom: "Philémon Isakov", role: "Membre du comité", photo: "assets/comite/philemon-isakov.jpg" },
+          { nom: "Arsalan Huber", role: "Membre du comité", photo: "assets/comite/arsalan-huber.jpg" },
+          { nom: "Serge Devaud", role: "Membre du comité" },
+          { nom: "Dan Hafner", role: "Membre du comité" },
+          { nom: "Laurent Aubert", role: "Membre du comité" },
+        ],
         honor: ["Serge Devaud", "Françoise Tribolet", "Remo Zeraschi"] },
       { type: "restaurant", anchor: "resto", title: "Restaurant du Tennis Lausanne-Sports",
         body: [
@@ -300,11 +316,31 @@ function sectionHTML(sec) {
         </div></section>`;
     }
 
-    case "committee":
+    // Portraits du comité, sur le modèle des cartes de coachs de l'académie :
+    // on réemploie `.coach-grid` / `.coach` / `.coach-photo`, déjà dans cette
+    // feuille, plutôt que de fabriquer un second vocabulaire pour la même chose.
+    case "committee": {
+      // Initiales pour une case sans portrait. Le nom de famille peut être
+      // composé (« De Palma ») : on prend la première lettre du premier et du
+      // dernier mot, jamais les deux premières lettres du prénom.
+      const initiales = (n) => {
+        const m = n.trim().split(/\s+/);
+        return ((m[0]?.[0] || "") + (m.length > 1 ? m[m.length - 1][0] : "")).toUpperCase();
+      };
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
-        <div class="committee">${sec.members.map(([n, r]) =>
-          `<div class="cm"><b>${esc(n)}</b><span>${esc(r)}</span></div>`).join("")}</div>
+        ${sec.sub ? `<p class="wsec-sub">${esc(sec.sub)}</p>` : ""}
+        <div class="coach-grid cmte">${sec.members.map((m) => {
+          const vedette = /président/i.test(m.role) ? " cmte-lead" : "";
+          const visuel = m.photo
+            ? `<div class="coach-photo" style="background-image:url('${m.photo}')"></div>`
+            : `<div class="coach-photo cmte-vide" aria-hidden="true"><span>${esc(initiales(m.nom))}</span></div>`;
+          return `<figure class="coach${vedette}">${visuel}
+            <figcaption><b>${esc(m.nom)}</b><span>${esc(m.role)}</span>
+              ${m.photo ? "" : `<span class="cmte-sans">Portrait à venir</span>`}
+            </figcaption></figure>`;
+        }).join("")}</div>
         ${sec.honor ? `<p class="wsec-note">Membres d'honneur : ${sec.honor.map(esc).join(" · ")}</p>` : ""}</section>`;
+    }
 
     case "contact":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
