@@ -357,6 +357,45 @@ donnerait sinon deux lettres du prénom.
 
 ⚠ Le comité n'est pas cliquable : **aucune carte ne se soulève au survol**,
 contrairement aux vignettes de la galerie. Même règle que partout ici.
+### Détourer un portrait sans perdre la résolution (02.12.2026)
+
+Les cinq portraits du comité sont détourés et posés sur **blanc**. La méthode
+vaut d'être connue, parce que la naïve ne marche pas.
+
+⚠⚠ **Canva détoure très bien mais ne rend la découpe qu'en 200 px.** L'avoir
+à la taille d'origine est impossible : l'URL de la miniature est signée AVEC
+ses dimensions, en demander 400 répond `Signature invalid`. Or la carte
+affiche le portrait en **372×328** : y coller une découpe de 200 px donne un
+visage flou — on échangerait un fond propre contre un mauvais portrait.
+
+**La parade : n'agrandir que le MASQUE.** Un masque alpha est fait de grandes
+plages lisses et supporte l'interpolation ; une photo, non. On agrandit donc
+le masque à la taille de l'original, on l'applique à l'original (canvas,
+`destination-in`), et on aplatit sur blanc. Visage et vêtements restent nets
+à pleine résolution ; seul le bord de la découpe est un peu doux.
+
+⚠⚠ **Le bord demande une courbe, et son sens compte.** Premier essai :
+*raidir* l'alpha (opaque au-dessus de 0,70). Résultat inverse de celui
+cherché — des pixels de fond partiellement masqués devenaient **opaques**, et
+des taches bleues pleines apparaissaient dans les cheveux. Il faut **ÉRODER** :
+opaque seulement au-dessus de ~0,90. On perd quelques mèches, on ne garde
+aucun fond.
+
+⚠ **La courbe dépend du facteur d'agrandissement du masque.** À 2× (portraits
+de 400 px) le bord du masque ne fait que deux pixels : éroder fort mangerait
+des cheveux pour rien, seuil 0,45. À 5× ou 8× (Bertrand 1024 px, Arsalan
+1066 px) il en fait huit et le fond transparaît : seuil 0,62. Une seule
+courbe pour les deux cas abîme l'un ou l'autre.
+
+⚠ Le tout passe par un **serveur jetable** du bac à sable (le navigateur sait
+décoder JPEG et WebP, node non — aucune bibliothèque d'image n'est
+installée). Il sert la page, reçoit le résultat en POST. Rien n'en reste dans
+le dépôt. ⚠ Sur Windows `pkill` ne l'arrête pas : un « redémarrage » a échoué
+en `EADDRINUSE` pendant que l'ancien continuait de servir l'ancienne page, et
+le même résultat est revenu deux fois. Vérifier la somme de contrôle.
+
+⚠ `bertrand-gygax` est passé de `.webp` à `.jpg` : la sortie du canvas est un
+JPEG. La référence dans `index.js` a suivi.
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire

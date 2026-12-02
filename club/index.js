@@ -102,7 +102,7 @@ const WORLDS = {
         sub: "Huit bénévoles élus par l'assemblée générale.",
         members: [
           { nom: "Kazem Huber", role: "Président", photo: "assets/comite/kazem-huber.jpg" },
-          { nom: "Bertrand Gygax", role: "Membre du comité", photo: "assets/comite/bertrand-gygax.webp" },
+          { nom: "Bertrand Gygax", role: "Membre du comité", photo: "assets/comite/bertrand-gygax.jpg" },
           { nom: "Loïc Colotti", role: "Membre du comité", photo: "assets/comite/loic-colotti.jpg" },
           { nom: "Philémon Isakov", role: "Membre du comité", photo: "assets/comite/philemon-isakov.jpg" },
           { nom: "Arsalan Huber", role: "Membre du comité", photo: "assets/comite/arsalan-huber.jpg", pos: "50% 13%" },
