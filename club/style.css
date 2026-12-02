@@ -7061,6 +7061,23 @@ button.nf-sans:hover{color:#7f1d1a}
 body[data-world="club"] ::selection{background:rgba(7,62,181,.18);color:var(--blue-ink)}
 body[data-world="club"]{caret-color:var(--blue)}
 
+/* --- 3 bis. Le slogan du hero, mot à mot ------------------------- */
+
+/* Repris tel quel du site public (.hs-w) : chaque mot porte un trait qui
+   se déplie de la gauche au survol. C'est la seule chose « interactive »
+   du hero, et elle invite à lire la baseline au lieu de la subir.
+   ⚠ La couleur est --fluo, le même vert que les pastilles à flèche du
+   site : sur la photo sombre du hero, le bleu du club disparaîtrait.
+   ⚠ transform-origin:left — le trait part du début du mot, comme un
+   soulignement qu'on trace, pas comme une barre qui grandit du centre. */
+.hs-w{position:relative;display:inline-block}
+.hs-w::after{content:"";position:absolute;left:0;right:0;bottom:.02em;
+  height:.075em;border-radius:.04em;background:var(--fluo);
+  transform:scaleX(0);transform-origin:left center;
+  transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.hs-w:hover::after{transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){.hs-w::after{transition:none}}
+
 /* --- 4. Contraste dans le pied ------------------------------------ */
 
 /* Le pied est bleu nuit (#04205e) et son texte est déjà teinté (#dfe4ff) ;

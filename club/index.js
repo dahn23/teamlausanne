@@ -26,7 +26,7 @@ const GAMEZONE_URL = "https://www.mytennis.ch/fr/tournois?keyword=gamezone";
 const WORLDS = {
   club: {
     tag: "Le Club", logo: "assets/logo-club.webp",
-    slogan: "Votre club, toute l'année.",
+    slogan: "Jouer. Grandir. Vibrer. Ensemble.",
     desc: "Le club de tennis historique de Lausanne, aux Plaines-du-Loup depuis 1911. Devenez membre, jouez toute l'année et vivez la compétition en interclubs.",
     hero: "assets/club/hero-balls.jpg",
     cta: [{ label: "Réserver un court", type: "login" }],
@@ -444,7 +444,21 @@ function paintHero({ logo, hero, tag, slogan, desc, ctaHTML }) {
   $("hero-bg").style.backgroundImage = `url("${hero}")`;
   $("hero-logo").src = logo;
   $("hero-tag").textContent = tag;
-  $("hero-slogan").textContent = slogan;
+  // Chaque mot du slogan est son propre <span class="hs-w"> : c'est lui qui
+  // porte le trait qui se déplie au survol. Même découpage que le site
+  // public, où « Jouer. Progresser. Ensemble. » s'anime mot à mot.
+  // ⚠ On passe par textContent sur chaque span plutôt que par une chaîne
+  // HTML : le slogan vient des données, et une apostrophe ou un & y
+  // casserait le balisage.
+  const slogEl = $("hero-slogan");
+  slogEl.textContent = "";
+  String(slogan || "").split(/\s+/).filter(Boolean).forEach((mot, i) => {
+    if (i) slogEl.appendChild(document.createTextNode(" "));
+    const s = document.createElement("span");
+    s.className = "hs-w";
+    s.textContent = mot;
+    slogEl.appendChild(s);
+  });
   $("hero-desc").textContent = desc;
   $("hero-cta").innerHTML = ctaHTML;
 }
