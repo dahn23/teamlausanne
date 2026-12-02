@@ -1030,6 +1030,40 @@ le document doit d'abord être demandé au serveur, et le bouton semblait alors
 ne rien faire (constaté le 18.11.2026). Sur ordinateur, le PDF s'ouvre dans
 un nouvel onglet comme avant.
 
+### Déposer les fiches de salaire du mois
+
+La fiduciaire renvoie **un seul PDF** qui contient toutes les fiches du mois,
+une page par personne. Il n'y a rien à découper à la main : le bouton
+**« Importer un PDF de salaires »** du bloc Salaires (onglet Heures) le fait.
+
+1. Choisir le fichier. La console lit chaque page et ouvre la fenêtre
+   **« Fiches de salaire — lecture du PDF »** : une ligne par page, avec le
+   nom lu, le n° AVS, le mois, le brut et le net.
+2. Chaque page est rapprochée d'une fiche du répertoire — **par le n° AVS
+   d'abord**, par le nom ensuite. C'est l'AVS qui fait le travail : le PDF de
+   novembre 2026 portait « Gamela Carvahlo » et « Mueli Enéa » là où le
+   répertoire dit « Gamela Carvalho » et « Meuli Enéa », et les deux pages ont
+   trouvé leur fiche quand même. Une ligne sans correspondance se règle à la
+   main dans le menu de la colonne.
+3. « Importer » découpe le PDF, dépose chaque page dans le casier de la
+   personne et renseigne son net et son brut.
+
+Chacun voit alors sa fiche, et lui seul, dans **Mes fiches de salaire**.
+
+⚠️ Un AVS retenu la première fois est **enregistré sur la fiche** : les
+imports suivants sont exacts d'emblée, même si la fiduciaire change
+l'orthographe d'un nom.
+
+⚠️ **Une personne dont le rôle ne figure pas dans la liste de l'import sort
+« non trouvé » même avec le bon n° AVS** — elle n'est jamais chargée, donc le
+rapprochement ne peut pas la voir. L'étiquette **senior coach** manquait ;
+ajoutée le 02.12.2026. Tout rôle qui touche un salaire doit y être.
+
+⚠️ Le PDF de la fiduciaire ne contient que les personnes qu'**elle** paie. Une
+ligne de salaire saisie dans la console sans page correspondante dans le PDF
+reste sans fiche, et c'est normal pour qui est payé sur facture — mais cela
+vaut la peine de regarder laquelle.
+
 ### Sortir un décompte
 
 1. Choisir la période.

@@ -15004,7 +15004,12 @@ async function salParsePdf(bytes) {
 }
 async function salLoadPeople() {
   if (salPeople) return salPeople;
-  const roles = [...COACH_ROLES, "prof", "coach-mental", "concierge", "admin", "superadmin", "secretaire", "finance"];
+  // ⚠ Une personne absente de cette liste sort « non trouvé » dans la fenêtre
+  // d'import, même si son n° AVS est le bon : elle n'est jamais chargée, donc
+  // salMatch ne peut pas la voir. « senior-coach » (db/229) manquait, et
+  // COACH_ROLES ne le contient pas — Mark Gattiker ne passait que parce qu'il
+  // porte aussi « coach ». Tout rôle qui touche un salaire doit figurer ici.
+  const roles = [...COACH_ROLES, "senior-coach", "prof", "coach-mental", "concierge", "admin", "superadmin", "secretaire", "finance"];
   const { data: pr } = await sb.from("person_roles").select("person_id").in("role", roles);
   const ids = [...new Set((pr || []).map((r) => r.person_id))];
   const { data } = ids.length ? await sb.from("people").select("id,first_name,last_name,avs,iban").in("id", ids).order("last_name") : { data: [] };
