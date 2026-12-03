@@ -31,6 +31,20 @@ const WORLDS = {
     hero: "assets/club/hero-balls.jpg",
     cta: [{ label: "Réserver un court", type: "login" }],
     sections: [
+      // ⚠⚠ EN TÊTE, et c'est tout l'intérêt. La page s'ouvrait sur 998 px de
+      // prose : le club ne disait nulle part ce qu'il EST. Quatre faits, tous
+      // vérifiables dans « Nos installations » plus bas — ne jamais mettre ici
+      // un chiffre qui n'est pas repris ailleurs sur la page, un bandeau de
+      // chiffres est ce qu'un visiteur retient et répète.
+      // ⚠ Deux tuiles sur quatre MÈNENT quelque part, les deux autres non, et
+      // seules les premières réagissent au survol (voir .sbc-lien). Faire lever
+      // les quatre ferait promettre un clic à une tuile qui n'en a pas.
+      { type: "stats", items: [
+        { v: "1911", l: "Fondé aux Plaines-du-Loup", ico: "balise", ancre: "histoire", compte: false },
+        { v: "12", l: "Courts, du printemps à l'automne", ico: "court", ancre: "installations" },
+        { v: "3", l: "Surfaces : terre battue, dur, synthétique", ico: "raquette" },
+        { v: "4", l: "Courts chauffés sous bulle l'hiver", ico: "bulle" },
+      ] },
       { type: "split", anchor: "cotisation", title: "Votre club, toute l'année", photo: "assets/club/club-racket.jpg", body: [
         "Devenez membre du Lausanne-Sports Tennis : jouez librement sur tous les courts extérieurs durant tout l'été, et profitez de conditions avantageuses sur les courts couverts en hiver.",
         "L'adhésion est payante (cotisation annuelle). Elle vous ouvre la réservation en ligne, le club-house et le restaurant, au cœur des Plaines-du-Loup.",
@@ -48,7 +62,7 @@ const WORLDS = {
         photos: ["assets/webflow/tennis-day.webp", "assets/webflow/prog-club.webp",
           "assets/webflow/coaching-technique.jpg", "assets/webflow/physical-training.jpg",
           "assets/webflow/stage-development.webp", "assets/webflow/cta-young.jpg"] },
-      { type: "agenda", anchor: "agenda", title: "Agenda du club", items: [
+      { type: "agenda", anchor: "agenda", band: "pale", title: "Agenda du club", items: [
         { date: "2 mai", title: "Apéro d'ouverture", detail: "& 1ʳᵉ rencontre de LNB" },
         { date: "5 juin", title: "Buffet canadien", detail: "Joue avec la LNB !" },
         { date: "28 juil. – 2 août", title: "Short Set Open", detail: "" },
@@ -98,7 +112,7 @@ const WORLDS = {
       // répertoire, qui fait foi.
       // ⚠ Un membre SANS `photo` sort en case vide avec ses initiales : c'est
       // voulu, le comité doit être complet même quand le portrait manque.
-      { type: "committee", anchor: "comite", title: "Le comité",
+      { type: "committee", anchor: "comite", band: "pale", title: "Le comité",
         sub: "Huit bénévoles élus par l'assemblée générale.",
         members: [
           { nom: "Kazem Huber", role: "Président", photo: "assets/comite/kazem-huber.jpg" },
@@ -146,7 +160,7 @@ const WORLDS = {
           { jours: [2, 3, 4, 5], de: "07:30", a: "00:00" },
           { jours: [6, 0], de: "09:00", a: "19:00" },
         ] },
-      { type: "contact", anchor: "contact", title: "Contact & accès",
+      { type: "contact", anchor: "contact", band: "pale", title: "Contact & accès",
         lines: ["Lausanne-Sports Tennis", "Stade de la Pontaise", "Route des Plaines-du-Loup 7", "1018 Lausanne"],
         phone: "+41 21 646 13 50", contact: "Club — Contact", hours: "Secrétariat : lun–ven, 9h00–12h00 & 13h00–17h00" },
     ],
@@ -218,6 +232,12 @@ function linkHTML(link) {
 // pastille active les recolore sans règle supplémentaire.
 // ⚠ Jamais d'emoji ici : le rendu change d'un système à l'autre et la ligne
 // perdrait son unité au premier Windows venu.
+// Repère de carte, au trait, même grille 24 et même épaisseur que ICO_HIST.
+const ICO_PIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M12 21.5s7-6.2 7-11.3A7 7 0 0 0 5 10.2c0 5.1 7 11.3 7 11.3Z"/>
+  <circle cx="12" cy="10" r="2.6"/></svg>`;
+
 const ICO_HIST = (() => {
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -284,9 +304,17 @@ function restoOuvert(horaires, maintenant) {
   return { ouvert: false, texte: "Fermé" };
 }
 
+// ⚠ `band` ne change RIEN au contenu : il pose une classe, et la section
+// passe en pleine largeur sur un fond teinté. C'est du rythme, pas de la
+// décoration — la page alignait neuf sections blanches sur fond blanc, toutes
+// de la même forme (un titre, une grille de cartes), et c'est précisément ce
+// qui la faisait paraître interminable. Alterner donne au regard un repère
+// tous les deux écrans. ⚠ Ne pas en mettre partout : une bande sur deux cesse
+// d'être un repère et redevient une rayure.
 function sectionWrap(sec) {
   let html = sectionHTML(sec);
   if (sec.anchor) html = html.replace("<section ", `<section data-anchor="${sec.anchor}" `);
+  if (sec.band) html = html.replace(/<section\b([^>]*)\bclass="/, `<section$1class="band-${sec.band} `);
   return html;
 }
 
@@ -300,6 +328,31 @@ function sectionHTML(sec) {
         <div class="split-body"><h2>${esc(sec.title)}</h2>
           ${sec.body.map((p) => `<p>${esc(p)}</p>`).join("")}${linkHTML(sec.link)}</div>
       </section>`;
+
+    // ⚠ « compte: false » éteint le compteur. 1911 est une DATE, pas une
+    // quantité : la laisser compter la faisait défiler de 0 à 1911 et afficher
+    // au passage des années fausses (« 1372 », « 1806 ») pendant une seconde.
+    // On ne compte que ce qui se compte.
+    case "stats": {
+      const tuile = (it) => {
+        const m = it.compte === false ? null : /^(\d+)(.*)$/.exec(String(it.v));
+        const chiffre = m
+          ? `<span class="stat-val" data-vers="${m[1]}">${esc(m[1])}</span>${esc(m[2])}`
+          : esc(String(it.v));
+        const corps = `<span class="stat-ico">${ICO_HIST[it.ico] || ""}</span>
+          <b>${chiffre}</b><span>${esc(it.l)}</span>`;
+        // Une tuile qui mène quelque part est un vrai bouton : elle se tabule,
+        // s'annonce au lecteur d'écran et porte la flèche. Les autres sont des
+        // <div> inertes — un curseur en main sur un bloc mort, c'est un mensonge.
+        return it.ancre
+          ? `<button type="button" class="sbc sbc-lien" data-ancre="${esc(it.ancre)}">${corps}
+              <span class="stat-fleche" aria-hidden="true">↓</span></button>`
+          : `<div class="sbc">${corps}</div>`;
+      };
+      return `<section class="wsec stat-board">
+        <div class="stat-board-in"><div class="sb-row">${sec.items.map(tuile).join("")}</div></div>
+      </section>`;
+    }
 
     case "features":
       return `<section class="wsec">${sec.title ? `<h2>${esc(sec.title)}</h2>` : ""}
@@ -450,21 +503,41 @@ function sectionHTML(sec) {
         ${sec.honor ? `<p class="wsec-note">Membres d'honneur : ${sec.honor.map(esc).join(" · ")}</p>` : ""}</section>`;
     }
 
-    case "contact":
+    // ⚠⚠ LA CARTE NE SE CHARGE QU'AU CLIC. Un <iframe> OpenStreetMap posé
+    // d'emblée contacte un tiers dès l'ouverture de la page, pour tout le
+    // monde, y compris ceux qui ne descendront jamais jusqu'ici. On montre
+    // d'abord un aperçu dessiné à la main ; la carte arrive quand on la
+    // demande. C'est aussi ce qui la rend interactive : le premier clic fait
+    // quelque chose de visible.
+    // ⚠ Coordonnées relevées sur Nominatim pour « Route des Plaines-du-Loup 7,
+    // 1018 Lausanne » — ne pas les deviner, une carte fausse de 300 m envoie
+    // les gens au mauvais bout du stade.
+    case "contact": {
+      const LAT = "46.5336098", LON = "6.6258560";
+      const bbox = "6.61986,46.5311,6.63186,46.5361";
+      const osm = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${LAT},${LON}`;
+      const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${LAT},${LON}`;
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
-        <div class="contact-card"><p>${sec.lines.map(esc).join("<br>")}</p>
-          <p><a href="tel:${esc(sec.phone.replace(/\s/g, ""))}">${esc(sec.phone)}</a></p>
-          ${sec.hours ? `<p class="muted">${esc(sec.hours)}</p>` : ""}
-          <button class="contact-cta" data-contact="${esc(sec.contact || sec.title)}">Nous écrire</button></div></section>`;
+        <div class="contact-grid">
+          <div class="contact-card"><p>${sec.lines.map(esc).join("<br>")}</p>
+            <p><a href="tel:${esc(sec.phone.replace(/\s/g, ""))}">${esc(sec.phone)}</a></p>
+            ${sec.hours ? `<p class="muted">${esc(sec.hours)}</p>` : ""}
+            <button class="contact-cta" data-contact="${esc(sec.contact || sec.title)}">Nous écrire</button></div>
+          <div class="acces">
+            <button type="button" class="acces-apercu" data-carte="${esc(osm)}">
+              <span class="acces-pin" aria-hidden="true">${ICO_PIN}</span>
+              <b>Afficher le plan</b>
+              <span class="acces-note">Carte chargée depuis OpenStreetMap, seulement si vous la demandez</span>
+            </button>
+            <a class="btn-cta acces-itineraire" href="${esc(itineraire)}" target="_blank" rel="noopener">Itinéraire ↗</a>
+          </div>
+        </div></section>`;
+    }
 
     case "rich":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
         <div class="rich">${sec.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
         ${sec.note ? `<p class="wsec-note">${esc(sec.note)}</p>` : ""}${linkHTML(sec.link)}</section>`;
-
-    case "stats":
-      return `<section class="wsec"><div class="stat-row">${sec.items.map(([b, s]) =>
-        `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div></section>`;
 
     case "podium":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
@@ -861,6 +934,7 @@ function animate() {
   setTimeout(monterFrise, 0);
   setTimeout(monterCarrousels, 0);
   setTimeout(monterResto, 0);
+  setTimeout(animerChiffres, 0);
   for (const el of [$("hero-content"), $("world-main")]) {
     el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in");
   }
@@ -978,6 +1052,25 @@ document.addEventListener("click", (e) => {
   if (plan) { $("plan-img").src = plan.dataset.plan; $("plan-modal").classList.remove("hidden"); return; }
   const scroll = e.target.closest("[data-scroll]");
   if (scroll) { document.querySelector("." + scroll.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  // ⚠ Distinct de [data-goto], qui CHANGE de monde et redessine toute la page.
+  // Ici on est déjà au bon endroit : on descend, c'est tout. Passer par
+  // data-goto ferait un renderWorld complet pour un simple défilement, et la
+  // section visée serait reconstruite sous les pieds de la personne.
+  // La carte remplace son propre aperçu : rien d'autre ne bouge sur la page,
+  // et un second clic est impossible puisque le bouton n'existe plus.
+  const carte = e.target.closest("[data-carte]");
+  if (carte) {
+    const cadre = document.createElement("iframe");
+    cadre.className = "acces-cadre";
+    cadre.src = carte.dataset.carte;
+    cadre.loading = "lazy";
+    cadre.title = "Plan d'accès au Lausanne-Sports Tennis";
+    cadre.setAttribute("referrerpolicy", "no-referrer");
+    carte.replaceWith(cadre);
+    return;
+  }
+  const ancre = e.target.closest("[data-ancre]");
+  if (ancre) { allerAAncre(ancre.dataset.ancre); return; }
   const goto = e.target.closest("[data-goto]");
   if (goto) {
     const w = goto.dataset.goto, a = goto.dataset.anchor;
@@ -1099,6 +1192,39 @@ let instaRecaler = null;          // le dernier ecouteur de resize, pour le reti
 // marquée au chargement : `data-pret` si la photo est arrivée (elle devient
 // cliquable), `data-vide` sinon (on retire l'image, sans quoi le navigateur
 // peint son icône de fichier cassé, et le sujet attendu reste lisible).
+// ---- Chiffres clés : comptage à l'entrée dans l'écran ----
+// Le chiffre grimpe jusqu'à sa valeur quand la tuile apparaît, UNE seule fois :
+// le compteur se retire de l'observation dès qu'il a joué. C'est le seul
+// mouvement « d'auteur » de la page — il dit « voilà ce qu'est ce club » au
+// moment où on arrive, et il ne se répète jamais.
+// ⚠ Freinage exponentiel en fin de course (1 - (1-p)³) : à vitesse constante
+// le chiffre s'arrête net et on dirait un bug d'affichage.
+// ⚠ prefers-reduced-motion : on pose la valeur finale, sans animation. Un
+// compteur est précisément le genre de mouvement qui gêne.
+function animerChiffres() {
+  const cibles = [...document.querySelectorAll("#world-main .stat-val")];
+  if (!cibles.length) return;
+  const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const obs = new IntersectionObserver((entrees) => {
+    for (const e of entrees) {
+      if (!e.isIntersecting) continue;
+      const el = e.target;
+      obs.unobserve(el);
+      const fin = Number(el.dataset.vers);
+      if (doux || !Number.isFinite(fin) || fin <= 0) { el.textContent = String(fin || 0); continue; }
+      const DUREE = 900, t0 = performance.now();
+      el.textContent = "0";
+      const pas = (t) => {
+        const p = Math.min((t - t0) / DUREE, 1);
+        el.textContent = String(Math.round(fin * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(pas);
+      };
+      requestAnimationFrame(pas);
+    }
+  }, { threshold: 0.4 });
+  cibles.forEach((c) => obs.observe(c));
+}
+
 function monterResto() {
   const mos = document.querySelector("#world-main .rp-mosaique");
   if (!mos || mos.dataset.monte) return;
