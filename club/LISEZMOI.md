@@ -532,6 +532,79 @@ et ne s'applique donc pas à lui-même.
 ⚠ Leçon générale : avant de chercher un bug de mise en page ici, **comparer
 avec `site/style.css`**. Ce fichier en descend, et ce qui manque est souvent
 déjà corrigé là-bas, commentaire compris.
+## Le bandeau de chiffres, le rythme, la carte (03.12.2026)
+
+Trois changements, une même cause : la page **alignait neuf sections blanches
+sur fond blanc**, toutes de la même forme — un titre, une grille de cartes —
+sur 9 853 px. Rien n'était laid pris isolément ; c'est la répétition qui la
+faisait paraître interminable. Et **2 036 px (un cinquième)** ne contenaient
+ni image ni élément cliquable : Agenda, Nos installations, Contact.
+
+### Le bandeau de chiffres (`type: "stats"`)
+
+Quatre faits en tête de page — 1911, 12 courts, 3 surfaces, 4 sous bulle —
+là où la page s'ouvrait sur 998 px de prose. Le club ne disait nulle part ce
+qu'il EST.
+
+⚠ **Ne jamais y mettre un chiffre qui n'est pas repris ailleurs sur la
+page** : les quatre viennent de « Nos installations », plus bas. Un bandeau
+de chiffres est ce qu'un visiteur retient et répète.
+
+⚠⚠ **Deux tuiles sur quatre mènent quelque part, et seules celles-là
+réagissent au survol** (`.sbc-lien`, un vrai `<button>` ; les autres sont des
+`<div>` inertes). Faire lever les quatre promettrait un clic là où il n'y en
+a pas. C'est la règle de toute cette page, et c'est elle qui rend le survol
+crédible partout ailleurs.
+
+⚠ **`compte: false` sur 1911.** C'est une DATE, pas une quantité : laissée au
+compteur, elle défilait de 0 à 1911 en affichant au passage des années
+fausses — « 1372 », « 1806 » — pendant une seconde.
+
+⚠ **Deux classes** (`.wsec.stat-board`) et non `.stat-board` seul :
+`.wsec{margin:0 0 …}` vit plus haut dans le fichier et, à spécificité égale,
+sa notation raccourcie remettrait `margin-inline` à zéro. Le bandeau resterait
+large de 100vw mais calé à gauche, et pousserait la page de côté. Le même
+piège s'était produit pour de bon sur le site de l'académie.
+
+### Le rythme (`band: "pale"`)
+
+`band` ne change rien au contenu : il pose une classe, et la section passe en
+pleine largeur sur un fond teinté. ⚠ Posé sur **trois** sections seulement
+(agenda, comité, contact) — une bande sur deux cesse d'être un repère et
+redevient une rayure. ⚠ Le fond déborde, le **contenu reste dans le
+conteneur** (`.band-pale > *`) : sans cette règle le texte irait d'un bord à
+l'autre de l'écran et ne s'alignerait plus avec les sections voisines.
+
+### La carte d'accès
+
+⚠⚠ **L'`<iframe>` OpenStreetMap ne se charge QU'AU CLIC.** Posée d'emblée,
+elle contacterait un tiers à l'ouverture de la page pour tout le monde, y
+compris ceux qui ne descendront jamais jusque-là. On montre d'abord un aperçu
+dessiné par nous. Vérifié : **zéro `<iframe>` dans la page avant le clic.**
+⚠ Les coordonnées (46.5336098, 6.6258560) viennent de Nominatim pour « Route
+des Plaines-du-Loup 7 » — ne pas les deviner, une carte fausse de 300 m envoie
+les gens au mauvais bout du stade. ⚠ `.acces-cadre` reprend le `min-height` de
+l'aperçu : sinon la page se replie d'un coup au moment où la carte apparaît.
+
+### ⚠⚠ Le piège qui a coûté le plus de temps : les échappements de regex
+
+Ces fichiers sont souvent modifiés par un petit script Node qui contient le
+nouveau code dans un *template literal*, lui-même écrit dans un *heredoc*
+shell. **Un `\b` ou un `\d` ne survit pas à ces deux couches** : dans un
+template literal, `\b` est l'échappement du caractère RETOUR ARRIÈRE (0x08) et
+`\d` se réduit à `d`. On obtient donc
+`/<section<0x08>([^>]*)<0x08>class="/` et `/^(d+)(.*)$/` — deux regex qui ne
+correspondent jamais, **sans la moindre erreur à l'exécution** : la bande ne
+se posait pas, le compteur ne comptait pas, et le fichier *paraissait* juste.
+
+⚠ **`grep` et `sed` n'y voient rien** : le terminal rend 0x08 de façon
+invisible, et `JSON.stringify` le ré-affiche comme `\b` — ce qui achève de
+convaincre que tout va bien. **Seul `od -c` tranche** : deux colonnes (`\`
+puis `b`) = correct, une seule (`\b`) = caractère de contrôle.
+
+Donc : pour tout code contenant des échappements de regex, **écrire le script
+de modification avec l'outil d'édition de fichier**, jamais par heredoc.
+
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire

@@ -7864,3 +7864,158 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
   .rp-case img,.rp-nom{transition:none}
   .rp-case[data-pret]:hover img{transform:none}
 }
+
+/* ===================================================================
+   BANDEAU DE CHIFFRES — en tête de page  (03.12.2026)
+   -------------------------------------------------------------------
+   La page s'ouvrait sur 998 px de prose : le club ne disait nulle part
+   ce qu'il EST. Quatre faits, le premier écran, et on sait.
+
+   ⚠⚠ DEUX classes (.wsec.stat-board) et non « .stat-board » seul :
+   « .wsec{margin:0 0 …} » vit plus haut dans le fichier et, à
+   spécificité égale, sa notation raccourcie remettrait margin-inline à
+   zéro. Le bandeau resterait large de 100vw mais calé sur le bord
+   gauche du conteneur — il sortirait à droite et pousserait la page en
+   défilement horizontal. (C'est le même piège que le bandeau de
+   l'académie, où il s'était produit pour de bon.)
+   =================================================================== */
+
+.wsec.stat-board{width:100vw;margin-inline:calc(50% - 50vw);
+  margin-bottom:var(--sec-sm);background:var(--prussian);
+  padding:clamp(26px,3.4vw,44px) 0}
+.stat-board-in{max-width:var(--container);margin:0 auto;padding:0 22px}
+/* Le bandeau est en haut de page : il doit être là tout de suite, sans
+   attendre la révélation au défilement — sinon le premier écran est vide. */
+.stat-board.reveal{opacity:1;transform:none}
+
+.sb-row{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,1.2vw,16px)}
+@media(min-width:900px){ .sb-row{grid-template-columns:repeat(4,1fr)} }
+
+/* Contenu centré : deux ou trois mots alignés à gauche dans une carte
+   large laissent un grand vide à droite et la tuile paraît inachevée. */
+.sbc{position:relative;overflow:hidden;isolation:isolate;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#fff;border:0;border-radius:var(--radius-lg);
+  padding:clamp(20px,2.2vw,26px) clamp(14px,1.8vw,20px);
+  font:inherit;color:var(--ink);text-align:center;text-decoration:none;
+  transition:transform .28s ease,box-shadow .28s ease}
+
+/* ⚠⚠ SEULES LES TUILES QUI MÈNENT QUELQUE PART BOUGENT. Deux des quatre
+   sont des boutons (.sbc-lien), les deux autres des <div> inertes. Faire
+   lever les quatre promettrait un clic là où il n'y en a pas — c'est la
+   règle de toute cette page, et c'est elle qui rend le survol crédible
+   partout ailleurs. */
+.sbc-lien{cursor:pointer}
+/* Le liseré vert qui pousse par le bas : le geste maison, déjà sur les
+   cartes du carrousel et les lignes de tarif. */
+.sbc-lien::before{content:"";position:absolute;inset:auto auto 0 0;z-index:-1;
+  width:100%;height:0;background:var(--fluo);
+  transition:height .32s cubic-bezier(.4,0,.2,1)}
+.sbc-lien:hover,.sbc-lien:focus-visible{transform:translateY(-6px);
+  box-shadow:0 16px 34px rgba(0,0,0,.28)}
+.sbc-lien:hover::before,.sbc-lien:focus-visible::before{height:6px}
+.sbc-lien:focus-visible{outline:3px solid var(--fluo);outline-offset:3px}
+
+.stat-ico{display:block;width:clamp(26px,2.8vw,32px);height:clamp(26px,2.8vw,32px);
+  color:var(--ink);margin-bottom:clamp(12px,1.6vw,18px);
+  transition:color .28s ease,transform .28s ease}
+.stat-ico svg{width:100%;height:100%}
+.sbc-lien:hover .stat-ico{color:var(--blue);transform:translateY(-2px)}
+
+/* tabular-nums : sans lui, la largeur du chiffre change à chaque image du
+   comptage et la tuile tremble pendant une seconde. */
+.sbc b{display:block;font-family:var(--font-accent);font-weight:700;
+  letter-spacing:-.03em;line-height:1;color:var(--blue-ink);
+  font-variant-numeric:tabular-nums;font-size:clamp(1.7rem,3.6vw,2.5rem)}
+.sbc > span:last-child{display:block;margin-top:8px;font-size:.72rem;
+  font-weight:800;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.09em;line-height:1.35}
+
+/* La flèche n'apparaît qu'au survol : au repos, deux petits signes
+   parasiteraient la lecture des chiffres. */
+.stat-fleche{position:absolute;top:12px;right:14px;font-size:.95rem;
+  color:var(--blue);opacity:0;transform:translateY(3px);
+  transition:opacity .25s ease,transform .25s ease}
+.sbc-lien:hover .stat-fleche,.sbc-lien:focus-visible .stat-fleche{opacity:1;transform:none}
+
+@media(prefers-reduced-motion:reduce){
+  .sbc,.sbc-lien::before,.stat-ico,.stat-fleche{transition:none}
+  .sbc-lien:hover{transform:none}
+}
+
+/* ===================================================================
+   RYTHME — bandes pleine largeur teintées  (03.12.2026)
+   -------------------------------------------------------------------
+   La page alignait NEUF sections blanches sur fond blanc, toutes de la
+   même forme : un titre, une grille de cartes. Six d'affilée sans un
+   seul changement de fond, sur 9 853 px. Rien n'était laid pris
+   isolément ; c'est la répétition qui donnait le sentiment de « fade ».
+
+   ⚠ Posé sur TROIS sections seulement (agenda, comité, contact). Une
+   bande sur deux cesse d'être un repère et redevient une rayure.
+   ⚠ Le fond déborde sur toute la largeur, le CONTENU reste dans le
+   conteneur : sans la règle « > * », le texte irait d'un bord à l'autre
+   de l'écran et ne s'alignerait plus avec les sections voisines.
+   =================================================================== */
+
+.wsec.band-pale{width:100vw;margin-inline:calc(50% - 50vw);
+  background:#eef2fa;padding:var(--sec-md) 22px;margin-bottom:var(--sec-sm)}
+.wsec.band-pale > *{max-width:var(--container);margin-left:auto;margin-right:auto}
+/* .wsec:last-child remet la marge basse à zéro ; sur une bande, cela
+   collerait le fond teinté au pied de page sans respiration. */
+.wsec.band-pale:last-child{margin-bottom:0}
+/* Les cartes blanches gardent leur contraste sur le fond teinté — c'est
+   ce qui fait que la bande se lit comme un plan et non comme un aplat. */
+.wsec.band-pale .ag-item,.wsec.band-pale .cch-carte{background:#fff}
+
+/* ===================================================================
+   ACCÈS — la carte, chargée au clic  (03.12.2026)
+   -------------------------------------------------------------------
+   « Contact & accès » était 488 px d'adresse écrite, sans un seul
+   élément cliquable en dehors du bouton « Nous écrire », pour un lieu
+   que les gens doivent physiquement trouver.
+
+   ⚠ L'aperçu est dessiné par nous ; l'<iframe> OpenStreetMap n'arrive
+   qu'au clic. Posée d'emblée, elle contacterait un tiers à l'ouverture
+   de la page pour tout le monde, y compris ceux qui ne descendront
+   jamais jusqu'ici.
+   =================================================================== */
+
+.contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  gap:20px;align-items:stretch}
+@media(max-width:820px){ .contact-grid{grid-template-columns:1fr} }
+
+.acces{display:flex;flex-direction:column;gap:12px}
+
+/* Le bouton EST l'aperçu : toute la surface est la cible, pas un petit
+   lien dans un coin. */
+.acces-apercu{flex:1;min-height:240px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;text-align:center;
+  padding:26px 22px;border:0;border-radius:var(--radius);cursor:pointer;
+  font:inherit;color:#fff;isolation:isolate;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,var(--blue),var(--blue-ink));
+  transition:transform .28s ease,box-shadow .28s ease}
+/* Quadrillage discret : un plan de ville sans en être un faux. */
+.acces-apercu::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 23px,rgba(255,255,255,.55) 23px 24px),
+    repeating-linear-gradient(90deg,transparent 0 23px,rgba(255,255,255,.55) 23px 24px)}
+.acces-apercu:hover,.acces-apercu:focus-visible{transform:translateY(-4px);
+  box-shadow:0 18px 38px rgba(7,62,181,.3)}
+.acces-apercu:focus-visible{outline:3px solid var(--fluo);outline-offset:3px}
+.acces-pin{display:block;width:40px;height:40px;color:var(--fluo)}
+.acces-pin svg{width:100%;height:100%}
+.acces-apercu b{font-size:1.1rem;font-family:var(--font-accent)}
+.acces-note{font-size:.78rem;color:rgba(255,255,255,.82);max-width:30ch;line-height:1.4}
+
+/* Même hauteur que l'aperçu qu'elle remplace : sans min-height, la page
+   se replie d'un coup au moment où la carte apparaît. */
+.acces-cadre{width:100%;flex:1;min-height:240px;border:0;
+  border-radius:var(--radius);display:block}
+
+.acces-itineraire{align-self:flex-start}
+
+@media(prefers-reduced-motion:reduce){
+  .acces-apercu{transition:none}
+  .acces-apercu:hover{transform:none}
+}
