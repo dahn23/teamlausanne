@@ -138,11 +138,18 @@ const DETAILS = {
         "En devenant membre du Lausanne-Sports Tennis, vous jouez librement sur les courts extérieurs tout l'été et profitez de conditions avantageuses sur les courts couverts en hiver.",
         "L'adhésion vous ouvre la réservation en ligne, le club-house et le restaurant, au cœur des Plaines-du-Loup.",
       ]},
+      // ⚠ La condition d'âge sort du libellé et devient un sous-titre, comme
+      // dans les étapes du parcours de l'académie : « Étudiants, apprentis »
+      // puis « 25 ans max ». Aucun montant ni aucune condition n'a changé.
       { type: "pricing", title: "Tarifs d'adhésion — Cotisations", items: [
-        ["Actifs", "420.00 CHF"], ["Couples", "700.00 CHF"], ["Familles", "800.00 CHF"],
-        ["Étudiants, apprentis (25 ans max)", "270.00 CHF"], ["Juniors (jusqu'à 18 ans)", "150.00 CHF"],
-        ["Enfants (jusqu'à 12 ans)", "90.00 CHF"], ["Membres passifs", "60.00 CHF"],
-      ], note: "Cotisation annuelle. La demande ci-dessous ne vaut pas paiement : le secrétariat vous recontacte pour finaliser." },
+        { nom: "Actifs", prix: "420.00" },
+        { nom: "Couples", prix: "700.00" },
+        { nom: "Familles", prix: "800.00" },
+        { nom: "Étudiants, apprentis", detail: "25 ans max", prix: "270.00" },
+        { nom: "Juniors", detail: "jusqu'à 18 ans", prix: "150.00" },
+        { nom: "Enfants", detail: "jusqu'à 12 ans", prix: "90.00" },
+        { nom: "Membres passifs", prix: "60.00" },
+      ], note: "Cotisation annuelle. Choisissez la vôtre ci-dessus : elle accompagnera votre demande. Celle-ci ne vaut pas paiement — le secrétariat vous recontacte pour finaliser." },
       { type: "memberform", title: "Demande d'adhésion",
         lead: "Remplissez le formulaire, le secrétariat revient vers vous pour finaliser votre adhésion." },
     ],
@@ -452,16 +459,41 @@ function sectionHTML(sec) {
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
         <div id="stgp-list" class="stg-pub-list"><p class="muted">Chargement…</p></div></section>`;
 
+    // Tarifs : les lignes reprennent le vocabulaire des étapes du parcours de
+    // l'académie (.path-step) — fond gris, grand rayon, nom en capitales,
+    // précision en dessous, pastille ronde à droite — mais toutes de la MÊME
+    // largeur : ce n'est pas une progression, c'est un tarif.
+    //
+    // ⚠⚠ Ce sont de VRAIS boutons radio, visuellement masqués, dans un
+    // <label>. Le clavier (Tab puis flèches), le survol et la restitution
+    // vocale fonctionnent alors sans une ligne de JavaScript. Ne pas les
+    // remplacer par des <div> « stylés » : il faudrait réécrire tout cela à la
+    // main, et mal.
     case "pricing":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
-        <div class="pricing-list">${sec.items.map(([label, price]) =>
-          `<div class="pricing-row"><span class="pl-label">${esc(label)}</span><span class="pl-dots"></span><span class="pl-price">${esc(price)}</span></div>`).join("")}</div>
+        <div class="tar-liste" role="radiogroup" aria-label="${esc(sec.title)}">${sec.items.map((it, i) => {
+          const val = `${it.nom}${it.detail ? ` (${it.detail})` : ""} — ${it.prix} CHF`;
+          return `<label class="tar-row">
+            <input type="radio" name="cotisation" class="tar-radio" value="${esc(val)}" id="tar-${i}" />
+            <span class="tar-txt">
+              <span class="tar-nom">${esc(it.nom)}</span>
+              ${it.detail ? `<span class="tar-det">${esc(it.detail)}</span>` : ""}
+            </span>
+            <span class="tar-prix">${esc(it.prix)} <i>CHF</i></span>
+            <span class="tar-go" aria-hidden="true"></span>
+          </label>`;
+        }).join("")}</div>
         ${sec.note ? `<p class="wsec-note">${esc(sec.note)}</p>` : ""}</section>`;
 
     case "memberform":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
         ${sec.lead ? `<p class="muted" style="max-width:640px;margin:-6px 0 22px">${esc(sec.lead)}</p>` : ""}
         <form id="member-form" class="cform" style="max-width:720px">
+          <!-- ⚠ Rappel de la cotisation choisie plus haut. Il est VISIBLE avant
+               l'envoi : la personne doit voir ce qui part en son nom. Caché
+               tant que rien n'est choisi — le champ reste facultatif, on ne
+               bloque pas une demande pour ça. -->
+          <p id="m-tarif" class="m-tarif" hidden></p>
           <div class="cf-row">
             <label class="cf-field"><span>Prénom</span><input type="text" id="m-first" required /></label>
             <label class="cf-field"><span>Nom</span><input type="text" id="m-last" required /></label>
@@ -706,7 +738,11 @@ function renderDetail(id) {
   const w = WORLDS[d.world];
   document.body.dataset.world = d.world;
   document.querySelectorAll(".sw").forEach((b) => b.classList.toggle("active", b.dataset.world === d.world));
-  const ctaHTML = `<button class="btn-cta ghost" data-back="${d.world}">← Retour ${esc(w.retour)}</button>`;
+  // ⚠ Disait « ← Retour undefined » sur TOUTES les pages de détail : `retour`
+  // est un reste du site multi-mondes de la racine, où chaque monde portait
+  // son libellé. Ici il n'y a qu'un monde et la propriété n'a jamais existé.
+  // Le texte est donc écrit en clair plutôt que lu d'un champ absent.
+  const ctaHTML = `<button class="btn-cta ghost" data-back="${d.world}">← Retour au club</button>`;
   paintHero({ logo: w.logo, hero: d.hero, tag: w.tag, slogan: d.title, desc: d.subtitle, ctaHTML });
   $("world-main").innerHTML = d.sections.map(sectionWrap).join("");
   animate();
@@ -808,6 +844,19 @@ function allerAAncre(a) {
 // ===================================================================
 //  Interactions globales (délégation)
 // ===================================================================
+// Choix d'une cotisation : on marque la ligne et on le redit dans le
+// formulaire, plus bas. ⚠ L'écouteur est sur « change » et non sur « click » :
+// le clavier (Tab jusqu'au groupe, puis flèches) change la sélection sans
+// qu'aucun clic ne se produise, et la ligne serait restée au mauvais endroit.
+document.addEventListener("change", (e) => {
+  const r = e.target.closest(".tar-radio");
+  if (!r) return;
+  document.querySelectorAll(".tar-row").forEach((l) =>
+    l.classList.toggle("on", l.contains(r) ));
+  const p = document.getElementById("m-tarif");
+  if (p) { p.textContent = "Cotisation choisie : " + r.value; p.hidden = false; }
+});
+
 document.addEventListener("click", (e) => {
   const login = e.target.closest("[data-login]");
   if (login) { memberAction(); return; }
@@ -851,7 +900,12 @@ document.addEventListener("submit", async (e) => {
   const err = $("m-error"); err.hidden = true;
   const btn = $("m-btn"); btn.disabled = true; btn.textContent = "Envoi…";
   const v = (id) => $(id).value.trim();
+  // La cotisation choisie dans le tableau des tarifs. En tête du message :
+  // c'est la première chose que le secrétariat a besoin de savoir, et elle
+  // manquait — une demande arrivait sans qu'on sache laquelle était visée.
+  const coti = document.querySelector(".tar-radio:checked");
   const msg = [
+    coti ? "Cotisation souhaitée : " + coti.value : "Cotisation souhaitée : (non précisée)",
     "Téléphone : " + v("m-phone"),
     "Date de naissance : " + v("m-birth"),
     "Adresse : " + v("m-address") + ", " + v("m-npa") + " " + v("m-city"),

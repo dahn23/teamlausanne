@@ -7616,3 +7616,99 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
    apportait sa propre marge haute ; `.btn-cta` n’en a pas, et le bouton se
    collait au paragraphe. */
 .split-body .btn-cta{margin-top:20px}
+
+/* ===================================================================
+   TARIFS D'ADHÉSION — un tableau qui se choisit  (03.12.2026)
+   -------------------------------------------------------------------
+   La liste à pointillés devient des lignes sur le modèle des étapes du
+   parcours de l'académie (`.path-step`) : fond gris, grand rayon, nom en
+   capitales, précision en dessous, pastille ronde à droite. Vocabulaire
+   relevé dans `teamlausanne.ch/style.css`, pas reconstitué.
+
+   ⚠ MAIS toutes les lignes font la MÊME largeur. Chez l'académie elles
+   se rétrécissent parce qu'elles décrivent une progression ; un tarif ne
+   progresse pas, et des largeurs inégales feraient croire à une
+   hiérarchie entre les cotisations.
+
+   ⚠⚠ Le survol promet quelque chose de VRAI : la ligne se choisit, et le
+   choix part avec la demande d'adhésion. C'est la règle de ce site —
+   seul ce qui agit réagit au geste. Avant, le secrétariat recevait une
+   demande sans savoir quelle cotisation était visée.
+
+   ⚠ Remplissage DIRECT du fond au survol, pas de disque qui s'étale
+   comme sur les boutons. La raison est donnée par le site d'origine :
+   sur une carte de cette taille, le pseudo-élément en z-index négatif se
+   comporte mal avec `overflow:hidden`.
+   =================================================================== */
+
+.tar-liste{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+
+.tar-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;
+  column-gap:18px;
+  background:#ededed;color:var(--ink);border-radius:var(--radius-lg);
+  padding:18px 22px;cursor:pointer;position:relative;
+  transition:transform .14s,box-shadow .14s,background-color .28s,color .25s}
+
+/* Le bouton radio est réel, seulement invisible : clavier, groupe et
+   restitution vocale restent natifs. ⚠ Ne pas mettre `display:none` —
+   un champ ainsi masqué sort de l'ordre de tabulation et le groupe
+   devient inatteignable au clavier. */
+.tar-radio{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+
+.tar-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tar-nom{font-family:var(--font-accent);font-weight:700;font-size:1.12rem;
+  text-transform:uppercase;letter-spacing:-.02em;line-height:1.15}
+/* ⚠ Pas `--muted` : sur le gris #ededed il tombe à 4,2:1, sous le plancher.
+   Ce gris-ci tient 5,6:1 sur la ligne au repos. */
+.tar-det{color:#555b6e;font-size:.9rem;line-height:1.3}
+
+.tar-prix{font-weight:800;font-size:1.22rem;color:var(--blue);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.tar-prix i{font-style:normal;font-size:.8rem;font-weight:700;opacity:.75;margin-left:2px}
+
+/* La pastille : un cercle vide au repos, qui se remplit. Elle dit
+   « celle-ci se choisit », là où la flèche de l'académie dit « ça ouvre
+   une page ». */
+.tar-go{width:30px;height:30px;border-radius:50%;flex:0 0 auto;
+  border:2px solid rgba(20,26,46,.22);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.95rem;font-weight:800;color:transparent;
+  transition:background-color .2s,border-color .2s,color .2s}
+.tar-go::before{content:"\2713"}
+
+/* --- Survol / focus : vert de la charte --- */
+.tar-row:hover{background-color:var(--fluo);color:var(--fluo-ink);
+  transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,26,46,.16)}
+.tar-row:hover .tar-det{color:rgba(20,48,10,.78)}
+.tar-row:hover .tar-prix{color:var(--fluo-ink)}
+.tar-row:hover .tar-go{border-color:rgba(20,48,10,.45)}
+/* Le contour suit le champ caché, mais se dessine autour de la ligne :
+   c'est elle que l'œil cherche. */
+.tar-row:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+
+/* --- Choisie : bleu de la charte, pour ne pas se confondre avec le survol --- */
+.tar-row.on{background-color:var(--blue);color:#fff}
+.tar-row.on .tar-det{color:rgba(255,255,255,.82)}
+.tar-row.on .tar-prix{color:#fff}
+.tar-row.on .tar-go{background:#fff;border-color:#fff;color:var(--blue)}
+.tar-row.on:hover{background-color:var(--blue-d)}
+.tar-row.on:hover .tar-prix,.tar-row.on:hover .tar-nom{color:#fff}
+
+/* Rappel du choix, en tête du formulaire d'adhésion. */
+.m-tarif{margin:0 0 18px;padding:12px 16px;border-radius:14px;
+  background:rgba(7,62,181,.07);color:var(--blue-ink);
+  font-weight:700;font-size:.95rem}
+.m-tarif[hidden]{display:none}
+
+@media (max-width:620px){
+  /* Le prix passe sous le nom : à trois colonnes, « Étudiants, apprentis »
+     et « 270.00 CHF » se disputaient la largeur et la ligne cassait. */
+  .tar-row{grid-template-columns:1fr auto;row-gap:6px;padding:16px 18px}
+  .tar-prix{grid-column:1;grid-row:2;font-size:1.1rem}
+  .tar-go{grid-column:2;grid-row:1 / span 2}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .tar-row,.tar-go{transition:none}
+  .tar-row:hover{transform:none}
+}
