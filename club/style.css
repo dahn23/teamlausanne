@@ -29,7 +29,25 @@
 /* Icône inline (remplace les emoji dans les titres/labels) */
 .hi{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.14em;margin-right:.42em;flex-shrink:0}
 .hi *{vector-effect:non-scaling-stroke}
-html,body{margin:0;height:100%}
+/* « 100vw » compte la barre de defilement verticale, alors que la place
+   reellement disponible ne la compte pas : chaque bandeau pleine largeur
+   (.insta, .hist, .sponsors…) depasse donc de la largeur de la barre et la
+   page se met a glisser de quelques pixels sur le cote. « clip » sur la
+   racine ferme cette fuite. ⚠ « clip » et non « hidden » : hidden ferait de
+   la racine un conteneur de defilement et casserait position:sticky a
+   l'interieur. Le meme reglage sur body ne suffit pas : l'overflow de body
+   est propage a la fenetre et ne s'applique donc pas a lui-meme. */
+html{overflow-x:clip}
+/* ⚠⚠ min-height et NON height. « height:100% » bornait la boite de body a la
+   hauteur de l'ecran : un element colle (position:sticky) ne peut pas sortir
+   de son bloc conteneur, donc la barre de navigation ne tenait que le temps
+   du premier ecran — 885 px mesures sur une page de 6628 — puis s'en allait
+   avec le contenu. Passe cette hauteur, le visiteur n'avait plus ni logo, ni
+   onglets, ni Contact, ni « Reserver un court » : plus aucun chemin de retour
+   vers l'accueil sans remonter toute la page a la main. Corrige le
+   03.12.2026 ; le site de l'academie portait deja les deux lignes, la copie
+   du club les avait perdues. */
+html,body{margin:0;min-height:100%}
 body{font-family:var(--font-body);
   color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
 .hidden{display:none!important}
@@ -1804,7 +1822,7 @@ button.rt-sign:hover{background:#eef3ff}
 /* =====================================================================
    SITE DYNAMIQUE — 3 mondes (Club · Académie · Tournoi)
    ===================================================================== */
-body.public{background:#fff}
+body.public{background:#fff;overflow-x:clip}
 /* Titres : Circe, le display geometrique de la charte (« bold geometric display
    font for headlines »). Le kit ne fournit que 400 et 700 : on force 700, sinon
    une graisse 500 retomberait sur le 400 et les titres seraient plus fins que

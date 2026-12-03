@@ -475,6 +475,33 @@ le jour suivant ; si cela changeait, il faudrait aussi regarder la veille.
 ⚠ Seule une case **avec photo** réagit au survol et porte `cursor:zoom-in` :
 une case en attente ne clique pas, elle ne doit donc rien promettre. Même
 règle que partout ici.
+## La barre de navigation s'en allait après le premier écran (03.12.2026)
+
+Deux lignes que **le site de l'académie portait déjà** et que cette copie
+avait perdues. Les deux étaient là depuis le début.
+
+⚠⚠ **`html,body{height:100%}` tuait le `position:sticky` de `.nav`.** Un
+élément collé ne peut pas sortir de son bloc conteneur : la boîte de `body`
+étant bornée à la hauteur de l'écran (**885 px mesurés** sur une page de
+**6 628**), la barre tenait un écran puis partait avec le contenu. Sur 87 % de
+la page le visiteur n'avait plus ni logo, ni onglets, ni Contact, ni
+« Réserver un court » — aucun chemin de retour sans remonter à la main.
+Rien ne le signalait : la barre est là au chargement, et c'est là qu'on la
+regarde. **`min-height`**, donc, jamais `height`.
+
+⚠ **`100vw` compte la barre de défilement, la place disponible non.** Chaque
+bandeau pleine largeur (`.insta`, `.hist`, `.sponsors`… — `width:100vw` +
+`margin-inline:calc(50% - 50vw)`) dépassait donc de sa largeur et la page
+glissait de côté (8 px mesurés à 1280). `html{overflow-x:clip}` ferme la
+fuite. ⚠ **`clip` et non `hidden`** : `hidden` ferait de la racine un
+conteneur de défilement et casserait tous les `position:sticky` — on
+réparerait la fuite en recassant la barre de navigation. ⚠ Le même réglage
+sur `body` seul ne suffit pas : l'overflow de `body` est propagé à la fenêtre
+et ne s'applique donc pas à lui-même.
+
+⚠ Leçon générale : avant de chercher un bug de mise en page ici, **comparer
+avec `site/style.css`**. Ce fichier en descend, et ce qui manque est souvent
+déjà corrigé là-bas, commentaire compris.
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire
