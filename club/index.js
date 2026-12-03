@@ -742,7 +742,7 @@ function renderDetail(id) {
   // est un reste du site multi-mondes de la racine, où chaque monde portait
   // son libellé. Ici il n'y a qu'un monde et la propriété n'a jamais existé.
   // Le texte est donc écrit en clair plutôt que lu d'un champ absent.
-  const ctaHTML = `<button class="btn-cta ghost" data-back="${d.world}">← Retour au club</button>`;
+  const ctaHTML = `<button class="btn-cta ghost" data-back="${d.world}">← Retour à la page d'accueil</button>`;
   paintHero({ logo: w.logo, hero: d.hero, tag: w.tag, slogan: d.title, desc: d.subtitle, ctaHTML });
   $("world-main").innerHTML = d.sections.map(sectionWrap).join("");
   animate();
