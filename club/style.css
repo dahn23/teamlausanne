@@ -7738,12 +7738,9 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
    sont devenus : une mosaïque de photos qui s'ouvrent en grand, et une
    carte qui dit si c'est ouvert MAINTENANT.
 
-   ⚠⚠ LES PHOTOS N'EXISTENT PAS ENCORE. Chaque case affiche son sujet —
-   « La terrasse », « L'assiette du jour »… — sur un aplat bleu. C'est
-   délibérément la liste de prises de vue : déposer le fichier au chemin
-   prévu allume la case, sans toucher au code. Celles de la fiche Google
-   appartiennent au restaurant et à ses clients ; les republier ici
-   serait une contrefaçon.
+   Photos fournies par le club le 03.12.2026. Une case dont le fichier
+   manque retombe sur son sujet écrit sur un aplat bleu : le filet de
+   sécurité reste en place, il ne sert simplement plus.
 
    ⚠ L'état ouvert/fermé est CALCULÉ à l'affichage (restoOuvert). Une
    mention écrite en dur ment la moitié du temps.
@@ -7756,18 +7753,29 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
 
 /* --- La mosaïque -------------------------------------------------- */
 
-/* Quatre colonnes : la grande case en occupe deux sur deux rangées, les
-   quatre autres se rangent autour. Le rythme se casse, l'œil circule —
-   une planche de vignettes identiques se regarde comme un contact. */
-.rp-mosaique{display:grid;grid-template-columns:repeat(4,1fr);
-  grid-auto-rows:132px;gap:12px}
-.rp-case{position:relative;margin:0;overflow:hidden;border-radius:var(--radius);
-  background:linear-gradient(150deg,#073eb5,#04205e);
-  display:grid;place-items:center;isolation:isolate}
-.rp-grande{grid-column:span 2;grid-row:span 2}
-
-.rp-case img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  display:block;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+/* ⚠⚠ COLONNES et non grille. Les six photos n'ont pas du tout le même
+   format — une carrée (490×490), une large (680×434), trois portraits et
+   une petite paysage. Une grille à cases fixes les passe toutes en
+   « object-fit:cover », c'est-à-dire qu'elle en RECADRE cinq sur six : une
+   assiette ronde coupée en haut et en bas, et le plat n'est plus le sujet.
+   En colonnes, chaque photo garde son format, la hauteur suit la largeur,
+   et la mosaïque se répartit toute seule. C'est aussi ce qui la rend
+   responsive sans une seule ligne de calcul.
+   ⚠ « break-inside:avoid » est indispensable : sans lui une photo se coupe
+   en deux au bas d'une colonne et reprend en haut de la suivante. */
+.rp-mosaique{columns:3;column-gap:12px}
+.rp-case{position:relative;margin:0 0 12px;overflow:hidden;
+  border-radius:var(--radius);break-inside:avoid;isolation:isolate;
+  background:linear-gradient(150deg,#073eb5,#04205e)}
+/* height:auto — c'est lui qui garde le format. Les attributs width/height
+   du <img> (dimensions réelles du fichier) réservent la place avant le
+   chargement : sans eux la mosaïque est haute de zéro puis se déplie d'un
+   coup et la page saute sous le doigt. */
+.rp-case img{display:block;width:100%;height:auto;
+  transition:transform .45s cubic-bezier(.16,1,.3,1)}
+/* Une case sans fichier n'a plus aucune hauteur (l'image est retirée) :
+   sans ce plancher elle disparaîtrait au lieu d'annoncer son sujet. */
+.rp-case[data-vide]{min-height:190px;display:grid;place-items:center}
 /* Case sans photo : on retire l'image (sinon l'icône « image cassée » du
    navigateur s'affiche) et le sujet reste lisible sur l'aplat. */
 .rp-case[data-vide] img{display:none}
@@ -7846,9 +7854,8 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
 
 @media (max-width:900px){
   .resto-grille{grid-template-columns:1fr}
-  /* Deux colonnes au doigt : à quatre, les cases deviennent des timbres. */
-  .rp-mosaique{grid-template-columns:repeat(2,1fr);grid-auto-rows:118px}
-  .rp-grande{grid-column:span 2;grid-row:span 2}
+  /* Deux colonnes au doigt : à trois, les photos deviennent des timbres. */
+  .rp-mosaique{columns:2}
   .rp-vue button{width:40px;height:40px}
   .rp-prec{left:10px}.rp-suiv{right:10px}
 }

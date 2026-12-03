@@ -111,22 +111,32 @@ const WORLDS = {
           { nom: "Laurent Aubert", role: "Membre du comité" },
         ],
         honor: ["Serge Devaud", "Françoise Tribolet", "Remo Zeraschi"] },
-      // ⚠⚠ LES PHOTOS N'EXISTENT PAS ENCORE, et c'est volontaire. Celles de la
-      // fiche Google appartiennent au restaurant et à ses clients : les
-      // republier ici serait une contrefaçon. Des images fabriquées seraient
-      // pires — on montrerait des plats qui ne sont pas les leurs.
-      // Chaque case affiche donc son SUJET en attendant : la liste ci-dessous
-      // est la liste de prises de vue à faire. Dépose le fichier au chemin
-      // indiqué et la case s'allume, sans toucher au code.
+      // Photos fournies par le club (03.12.2026), recadrées et reprises en
+      // contraste/saturation. ⚠ `w` et `h` sont les dimensions RÉELLES du
+      // fichier : elles partent en attributs sur le <img> pour que le
+      // navigateur réserve la place avant le chargement. Sans elles la
+      // mosaïque est haute de zéro puis se déplie d'un coup, et la page
+      // saute sous le doigt. Les remettre à jour si une photo est remplacée.
+      // ⚠ Deux photos montrent des clients : cadrage choisi pour qu'aucun
+      // visage ne soit reconnaissable (un enfant et un homme de profil ont
+      // été recadrés hors champ). Garder cette contrainte si on en ajoute.
       { type: "restaurant", anchor: "resto", title: "Restaurant du Tennis Lausanne-Sports",
         lead: "Chez Paco & Victor — le club-house et son restaurant vous accueillent au cœur des Plaines-du-Loup, membres comme visiteurs. À deux pas des courts, pour se retrouver avant ou après le jeu.",
         atouts: ["Formule à volonté", "Terrasse", "Idéal pour regarder le sport"],
+        // ⚠ L'ORDRE N'EST PAS DÉCORATIF : en colonnes, le navigateur remplit
+        // dans l'ordre du document, donc c'est lui qui décide si le bas de la
+        // mosaïque est droit ou en escalier. Les hauteurs rendues (à largeur
+        // de colonne égale) s'apparient 222+244 / 323+142 / 276+166, soit
+        // trois colonnes à 24 px près ; l'ordre d'origine donnait 376/611/422,
+        // 235 px d'écart. Déplacer une ligne d'ici, c'est déséquilibrer la
+        // mosaïque — refaire l'appariement si on ajoute ou retire une photo.
         photos: [
-          { src: "assets/resto/terrasse.jpg", titre: "La terrasse", grande: true },
-          { src: "assets/resto/salle.jpg", titre: "La salle" },
-          { src: "assets/resto/assiette.jpg", titre: "L'assiette du jour" },
-          { src: "assets/resto/bar.jpg", titre: "Le bar" },
-          { src: "assets/resto/vue-courts.jpg", titre: "La vue sur les courts" },
+          { src: "assets/resto/croute.jpg", titre: "Croûte au fromage", w: 490, h: 490 },
+          { src: "assets/resto/steak-frites.jpg", titre: "Steak, épinards et frites", w: 287, h: 316 },
+          { src: "assets/resto/salle.jpg", titre: "La salle", w: 350, h: 510 },
+          { src: "assets/resto/steak-riz.jpg", titre: "Steak, sauce et riz", w: 680, h: 434 },
+          { src: "assets/resto/escalope.jpg", titre: "Escalope panée et frites", w: 287, h: 357 },
+          { src: "assets/resto/bar.jpg", titre: "Le bar", w: 299, h: 224 },
         ],
         phone: "+41 21 646 13 48",
         // ⚠ 00:00 = minuit de FIN de journée, pas début. `restoOuvert` le lit
@@ -603,8 +613,9 @@ function sectionHTML(sec) {
       const etat = restoOuvert(sec.horaires || []);
 
       const cases = (sec.photos || []).map((p, i) => `
-        <figure class="rp-case${p.grande ? " rp-grande" : ""}" data-rp="${i}">
-          <img src="${esc(p.src)}" alt="${esc(p.titre)}" loading="lazy" />
+        <figure class="rp-case" data-rp="${i}">
+          <img src="${esc(p.src)}" alt="${esc(p.titre)}" loading="lazy"${
+            p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ""} />
           <figcaption class="rp-attente"><span class="rp-ico">${ICO_RESTO}</span>${esc(p.titre)}</figcaption>
           <figcaption class="rp-nom">${esc(p.titre)}</figcaption>
         </figure>`).join("");

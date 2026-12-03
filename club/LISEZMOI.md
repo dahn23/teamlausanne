@@ -440,22 +440,52 @@ Un paragraphe, un numéro et une ligne d'horaires serrée sont devenus une
 mosaïque de photos qui s'ouvrent en grand, et une carte qui dit si c'est
 **ouvert maintenant**.
 
-⚠⚠ **LES PHOTOS MANQUENT ENCORE, ET C'EST VOULU.** Celles de la fiche Google
-appartiennent au restaurant et à ses clients : les republier ici serait une
-contrefaçon. Des images fabriquées seraient pires — on montrerait des plats
-qui ne sont pas les leurs, sur la page d'un commerce réel.
+Les six photos ont été **fournies par le club** le 03.12.2026, puis
+recadrées et reprises en contraste/saturation dans un canvas (aucune
+bibliothèque d'image n'est installée sur les machines de l'équipe) :
 
-Chaque case affiche donc **son sujet** sur un aplat bleu, et cette liste EST
-la liste de prises de vue à faire. Déposer le fichier au chemin prévu allume
-la case, sans toucher au code :
+| fichier | sujet | taille |
+|---|---|---|
+| `assets/resto/croute.jpg` | Croûte au fromage | 490×490 |
+| `assets/resto/steak-frites.jpg` | Steak, épinards et frites | 287×316 |
+| `assets/resto/salle.jpg` | La salle | 350×510 |
+| `assets/resto/steak-riz.jpg` | Steak, sauce et riz | 680×434 |
+| `assets/resto/escalope.jpg` | Escalope panée et frites | 287×357 |
+| `assets/resto/bar.jpg` | Le bar | 299×224 |
 
-| fichier | sujet |
-|---|---|
-| `assets/resto/terrasse.jpg` | La terrasse *(grande case)* |
-| `assets/resto/salle.jpg` | La salle |
-| `assets/resto/assiette.jpg` | L'assiette du jour |
-| `assets/resto/bar.jpg` | Le bar |
-| `assets/resto/vue-courts.jpg` | La vue sur les courts |
+⚠⚠ **Deux photos montrent des clients.** Le cadrage a été choisi pour
+qu'aucun visage ne soit reconnaissable : un enfant attablé et un homme de
+profil sont sortis du champ, et au bar on ne voit qu'un dos. Garder cette
+contrainte si on en ajoute — c'est l'esprit de `photo_consent` côté console,
+et une page publique ne demande l'avis de personne.
+
+⚠⚠ **La mosaïque est en COLONNES (`columns:3`), pas en grille.** Les six
+photos n'ont pas du tout le même format — une carrée, une large, trois
+portraits, une petite paysage. Une grille à cases fixes les passe toutes en
+`object-fit:cover`, donc en **recadre cinq sur six** : une assiette ronde
+coupée en haut et en bas, et le plat n'est plus le sujet. En colonnes chaque
+photo garde son format, et c'est responsive sans une ligne de calcul.
+⚠ `break-inside:avoid` est indispensable, sinon une photo se coupe en deux
+au bas d'une colonne.
+
+⚠⚠ **L'ORDRE des photos dans `index.js` n'est pas décoratif** : le
+navigateur remplit les colonnes dans l'ordre du document, c'est donc lui qui
+décide si le bas de la mosaïque est droit ou en escalier. Les hauteurs
+rendues s'apparient 222+244 / 323+142 / 276+166 — trois colonnes à **24 px**
+près ; l'ordre d'origine donnait 376/611/422, soit **235 px** d'écart.
+Refaire l'appariement si on ajoute ou retire une photo.
+
+⚠ **`w` et `h` sont les dimensions réelles du fichier** et partent en
+attributs sur le `<img>`. Avec `height:auto`, ce sont eux qui réservent la
+place avant le chargement : sans eux la mosaïque est haute de zéro puis se
+déplie d'un coup, et la page saute sous le doigt. Les mettre à jour si une
+photo est remplacée.
+
+⚠ `loading="lazy"` + `data-pret` : une photo sous la ligne de flottaison
+n'est pas chargée au montage, donc `monterResto` pose ses écouteurs et la
+case ne devient cliquable qu'une fois la photo arrivée. C'est voulu — on ne
+clique pas une case qu'on ne voit pas — mais ne pas conclure à une panne en
+mesurant `data-pret` avant d'avoir fait défiler jusqu'à la section.
 
 ⚠ **On ne peut pas savoir en CSS qu'une image manque.** Chaque case est donc
 marquée au chargement par `monterResto` : `data-pret` quand la photo est là
