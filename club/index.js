@@ -111,13 +111,31 @@ const WORLDS = {
           { nom: "Laurent Aubert", role: "Membre du comité" },
         ],
         honor: ["Serge Devaud", "Françoise Tribolet", "Remo Zeraschi"] },
+      // ⚠⚠ LES PHOTOS N'EXISTENT PAS ENCORE, et c'est volontaire. Celles de la
+      // fiche Google appartiennent au restaurant et à ses clients : les
+      // republier ici serait une contrefaçon. Des images fabriquées seraient
+      // pires — on montrerait des plats qui ne sont pas les leurs.
+      // Chaque case affiche donc son SUJET en attendant : la liste ci-dessous
+      // est la liste de prises de vue à faire. Dépose le fichier au chemin
+      // indiqué et la case s'allume, sans toucher au code.
       { type: "restaurant", anchor: "resto", title: "Restaurant du Tennis Lausanne-Sports",
-        body: [
-          "Chez Paco & Victor — le club-house et son restaurant vous accueillent au cœur des Plaines-du-Loup, membres comme visiteurs.",
-          "Formule à volonté · Terrasse · Idéal pour regarder le sport. À deux pas des courts, pour se retrouver avant ou après le jeu.",
+        lead: "Chez Paco & Victor — le club-house et son restaurant vous accueillent au cœur des Plaines-du-Loup, membres comme visiteurs. À deux pas des courts, pour se retrouver avant ou après le jeu.",
+        atouts: ["Formule à volonté", "Terrasse", "Idéal pour regarder le sport"],
+        photos: [
+          { src: "assets/resto/terrasse.jpg", titre: "La terrasse", grande: true },
+          { src: "assets/resto/salle.jpg", titre: "La salle" },
+          { src: "assets/resto/assiette.jpg", titre: "L'assiette du jour" },
+          { src: "assets/resto/bar.jpg", titre: "Le bar" },
+          { src: "assets/resto/vue-courts.jpg", titre: "La vue sur les courts" },
         ],
         phone: "+41 21 646 13 48",
-        hours: "Lun 07h30–20h00 · Mar–Ven 07h30–00h00 · Sam–Dim 09h00–19h00" },
+        // ⚠ 00:00 = minuit de FIN de journée, pas début. `restoOuvert` le lit
+        // comme 24:00, sinon mardi paraîtrait fermé dès 07h30.
+        horaires: [
+          { jours: [1], de: "07:30", a: "20:00" },
+          { jours: [2, 3, 4, 5], de: "07:30", a: "00:00" },
+          { jours: [6, 0], de: "09:00", a: "19:00" },
+        ] },
       { type: "contact", anchor: "contact", title: "Contact & accès",
         lines: ["Lausanne-Sports Tennis", "Stade de la Pontaise", "Route des Plaines-du-Loup 7", "1018 Lausanne"],
         phone: "+41 21 646 13 50", contact: "Club — Contact", hours: "Secrétariat : lun–ven, 9h00–12h00 & 13h00–17h00" },
@@ -222,6 +240,39 @@ const ICO_HIST = (() => {
       <path d="M12 12.5v7"/><path d="M8 12.5v7M16 12.5v7"/>`),
   };
 })();
+
+// Couverts, au même trait que les icônes de la frise (1.6, bouts ronds, 24).
+const ICO_RESTO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M6 2.5v7a2.5 2.5 0 0 0 5 0v-7"/><path d="M8.5 2.5v7"/><path d="M8.5 12v9.5"/>
+  <path d="M18 2.5c-1.6 1.2-2.4 3.2-2.4 5.6 0 1.7.8 2.9 2.4 3.3v10.1"/></svg>`;
+
+// Ouvert ou fermé, maintenant. Rend aussi la phrase à afficher.
+// ⚠ « 00:00 » est minuit de FIN de journée : lu tel quel (0 minute), mardi
+// serait « fermé » dès 07h30. On le traite donc comme 24:00.
+// ⚠ Pas de passage après minuit : aucun créneau ne déborde sur le lendemain
+// (le plus tardif ferme à minuit pile). Si cela changeait, il faudrait aussi
+// regarder le créneau de la veille.
+function restoOuvert(horaires, maintenant) {
+  const n = maintenant || new Date();
+  const j = n.getDay(), min = n.getHours() * 60 + n.getMinutes();
+  const enMin = (t) => { const [h, m] = t.split(":").map(Number); return (h === 0 && m === 0) ? 1440 : h * 60 + m; };
+  const duJour = horaires.find((h) => h.jours.includes(j));
+  const fmt = (t) => (t === "00:00" ? "minuit" : t.replace(":", "h"));
+  if (duJour) {
+    const d = enMin(duJour.de), f = enMin(duJour.a);
+    if (min >= d && min < f) return { ouvert: true, texte: `Ouvert — ferme à ${fmt(duJour.a)}` };
+    if (min < d) return { ouvert: false, texte: `Fermé — ouvre à ${fmt(duJour.de)}` };
+  }
+  // Fermé pour aujourd'hui : on cherche le prochain jour qui ouvre.
+  const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  for (let k = 1; k <= 7; k++) {
+    const jj = (j + k) % 7;
+    const h = horaires.find((x) => x.jours.includes(jj));
+    if (h) return { ouvert: false, texte: `Fermé — ouvre ${k === 1 ? "demain" : JOURS[jj]} à ${fmt(h.de)}` };
+  }
+  return { ouvert: false, texte: "Fermé" };
+}
 
 function sectionWrap(sec) {
   let html = sectionHTML(sec);
@@ -539,12 +590,53 @@ function sectionHTML(sec) {
             <div class="ag-body"><b>${esc(e.title)}</b>${e.detail ? `<span>${esc(e.detail)}</span>` : ""}</div></div>`).join("")}</div>
         ${sec.note ? `<p class="wsec-note">${esc(sec.note)}</p>` : ""}</section>`;
 
-    case "restaurant":
-      return `<section class="wsec"><h2>${esc(sec.title)}</h2>
-        <div class="resto">${sec.photo ? `<div class="resto-photo" style="background-image:url('${sec.photo}')"></div>` : ""}
-          <div class="resto-body">${sec.body.map((p) => `<p>${esc(p)}</p>`).join("")}
-            ${sec.phone ? `<p><b>Tél. direct :</b> <a href="tel:${esc(sec.phone.replace(/\s/g, ""))}">${esc(sec.phone)}</a></p>` : ""}
-            ${sec.hours ? `<p class="muted">${esc(sec.hours)}</p>` : ""}</div></div></section>`;
+    // Restaurant : mosaïque de photos à gauche, carte d'informations à droite.
+    // ⚠ L'état « ouvert / fermé » est calculé À L'AFFICHAGE (restoOuvert), pas
+    // écrit en dur : un horaire figé dans le texte ment la moitié du temps.
+    case "restaurant": {
+      const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+      const auj = new Date().getDay();
+      // Un créneau par jour de la semaine, lundi d'abord.
+      const semaine = [1, 2, 3, 4, 5, 6, 0].map((j) => ({
+        j, nom: JOURS[j], cr: (sec.horaires || []).find((h) => h.jours.includes(j)) || null,
+      }));
+      const etat = restoOuvert(sec.horaires || []);
+
+      const cases = (sec.photos || []).map((p, i) => `
+        <figure class="rp-case${p.grande ? " rp-grande" : ""}" data-rp="${i}">
+          <img src="${esc(p.src)}" alt="${esc(p.titre)}" loading="lazy" />
+          <figcaption class="rp-attente"><span class="rp-ico">${ICO_RESTO}</span>${esc(p.titre)}</figcaption>
+          <figcaption class="rp-nom">${esc(p.titre)}</figcaption>
+        </figure>`).join("");
+
+      return `<section class="wsec resto2"><h2>${esc(sec.title)}</h2>
+        ${sec.lead ? `<p class="resto-lead">${esc(sec.lead)}</p>` : ""}
+        <div class="resto-grille">
+          <div class="rp-mosaique">${cases}</div>
+          <aside class="resto-carte">
+            <p class="resto-etat ${etat.ouvert ? "on" : "off"}">
+              <span class="resto-point" aria-hidden="true"></span>${esc(etat.texte)}</p>
+            ${(sec.atouts || []).length ? `<ul class="resto-atouts">${
+              sec.atouts.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+            <table class="resto-horaires"><tbody>${semaine.map((d) => `
+              <tr${d.j === auj ? ' class="auj"' : ""}>
+                <th scope="row">${esc(d.nom)}${d.j === auj ? ' <span class="resto-auj">aujourd\'hui</span>' : ""}</th>
+                <td>${d.cr ? `${esc(d.cr.de.replace(":", "h"))} – ${esc(d.cr.a === "00:00" ? "minuit" : d.cr.a.replace(":", "h"))}` : "fermé"}</td>
+              </tr>`).join("")}</tbody></table>
+            ${sec.phone ? `<a class="btn-cta resto-tel" href="tel:${esc(sec.phone.replace(/\s/g, ""))}">${esc(sec.phone)}</a>` : ""}
+          </aside>
+        </div>
+        <!-- La visionneuse vit DANS la section : #world-main est refait à
+             chaque rendu, elle repart donc avec, et monterResto la retrouve.
+             En position:fixed, sa place dans le document est sans importance. -->
+        <div class="rp-vue" id="rp-vue" hidden role="dialog" aria-modal="true" aria-label="Photo du restaurant">
+          <button type="button" class="rp-fermer" aria-label="Fermer">✕</button>
+          <button type="button" class="rp-prec" aria-label="Photo précédente">‹</button>
+          <img alt="" />
+          <button type="button" class="rp-suiv" aria-label="Photo suivante">›</button>
+          <p class="rp-vue-nom"></p>
+        </div></section>`;
+    }
 
     case "instagram": {
       // Le bandeau du site public, porté ici. Les photos du dossier sont le
@@ -757,6 +849,7 @@ function animate() {
   setTimeout(monterBandeauSocial, 0);
   setTimeout(monterFrise, 0);
   setTimeout(monterCarrousels, 0);
+  setTimeout(monterResto, 0);
   for (const el of [$("hero-content"), $("world-main")]) {
     el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in");
   }
@@ -988,6 +1081,75 @@ route();
 // en clair plutôt qu'importée d'un config.js de la racine, que l'autre site
 // ne sert pas (même règle que sb.js).
 let instaRecaler = null;          // le dernier ecouteur de resize, pour le retirer
+// ===================================================================
+//  Restaurant — cases en attente et visionneuse
+// ===================================================================
+// ⚠ On ne peut pas savoir en CSS qu'une image manque. Chaque case est donc
+// marquée au chargement : `data-pret` si la photo est arrivée (elle devient
+// cliquable), `data-vide` sinon (on retire l'image, sans quoi le navigateur
+// peint son icône de fichier cassé, et le sujet attendu reste lisible).
+function monterResto() {
+  const mos = document.querySelector("#world-main .rp-mosaique");
+  if (!mos || mos.dataset.monte) return;
+  mos.dataset.monte = "1";
+
+  const cases = [...mos.querySelectorAll(".rp-case")];
+  cases.forEach((f) => {
+    const img = f.querySelector("img");
+    if (!img) { f.dataset.vide = "1"; return; }
+    const ok = () => {
+      f.dataset.pret = "1";
+      f.setAttribute("role", "button");
+      f.setAttribute("tabindex", "0");
+      f.setAttribute("aria-label", "Agrandir : " + (img.alt || "photo"));
+    };
+    const ko = () => { delete f.dataset.pret; f.dataset.vide = "1"; };
+    // ⚠ `complete` est vrai aussi pour une image en ERREUR : c'est
+    // naturalWidth qui tranche. Sans ce test, une case vide se déclarait prête
+    // et s'ouvrait sur du blanc.
+    if (img.complete) (img.naturalWidth > 0 ? ok : ko)();
+    else { img.addEventListener("load", ok); img.addEventListener("error", ko); }
+  });
+
+  const vue = document.getElementById("rp-vue");
+  if (!vue) return;
+  const grande = vue.querySelector("img"), nom = vue.querySelector(".rp-vue-nom");
+  let i = 0;
+  const pretes = () => cases.filter((f) => f.dataset.pret);
+  const montrer = (n) => {
+    const l = pretes(); if (!l.length) return;
+    i = (n + l.length) % l.length;
+    const img = l[i].querySelector("img");
+    grande.src = img.currentSrc || img.src; grande.alt = img.alt;
+    nom.textContent = img.alt;
+    vue.hidden = false;
+    vue.querySelector(".rp-fermer").focus();
+  };
+  const fermer = () => { vue.hidden = true; grande.removeAttribute("src"); };
+
+  mos.addEventListener("click", (e) => {
+    const f = e.target.closest(".rp-case[data-pret]");
+    if (f) montrer(pretes().indexOf(f));
+  });
+  mos.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const f = e.target.closest(".rp-case[data-pret]");
+    if (f) { e.preventDefault(); montrer(pretes().indexOf(f)); }
+  });
+  vue.querySelector(".rp-fermer").addEventListener("click", fermer);
+  vue.querySelector(".rp-prec").addEventListener("click", () => montrer(i - 1));
+  vue.querySelector(".rp-suiv").addEventListener("click", () => montrer(i + 1));
+  // Le fond ferme, l'image non : cliquer la photo ne doit pas la faire
+  // disparaître sous le doigt.
+  vue.addEventListener("click", (e) => { if (e.target === vue) fermer(); });
+  document.addEventListener("keydown", (e) => {
+    if (vue.hidden) return;
+    if (e.key === "Escape") fermer();
+    else if (e.key === "ArrowLeft") montrer(i - 1);
+    else if (e.key === "ArrowRight") montrer(i + 1);
+  });
+}
+
 // ===================================================================
 //  Carrousel — porté de teamlausanne.ch (index.js, carrPas/carrGlisser/carrMaj)
 // ===================================================================

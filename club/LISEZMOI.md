@@ -434,6 +434,47 @@ flèches disparaîssent (on glisse au doigt) et les cartes s'élargissent.
 
 ⚠ La règle `.cch-grid` a été **retirée**, pas laissée dormante : deux systèmes
 de mise en page sur les mêmes cartes finissent par se contredire.
+## Le restaurant (03.12.2026)
+
+Un paragraphe, un numéro et une ligne d'horaires serrée sont devenus une
+mosaïque de photos qui s'ouvrent en grand, et une carte qui dit si c'est
+**ouvert maintenant**.
+
+⚠⚠ **LES PHOTOS MANQUENT ENCORE, ET C'EST VOULU.** Celles de la fiche Google
+appartiennent au restaurant et à ses clients : les republier ici serait une
+contrefaçon. Des images fabriquées seraient pires — on montrerait des plats
+qui ne sont pas les leurs, sur la page d'un commerce réel.
+
+Chaque case affiche donc **son sujet** sur un aplat bleu, et cette liste EST
+la liste de prises de vue à faire. Déposer le fichier au chemin prévu allume
+la case, sans toucher au code :
+
+| fichier | sujet |
+|---|---|
+| `assets/resto/terrasse.jpg` | La terrasse *(grande case)* |
+| `assets/resto/salle.jpg` | La salle |
+| `assets/resto/assiette.jpg` | L'assiette du jour |
+| `assets/resto/bar.jpg` | Le bar |
+| `assets/resto/vue-courts.jpg` | La vue sur les courts |
+
+⚠ **On ne peut pas savoir en CSS qu'une image manque.** Chaque case est donc
+marquée au chargement par `monterResto` : `data-pret` quand la photo est là
+(la case devient cliquable et s'ouvre en grand), `data-vide` sinon — l'image
+est alors retirée, sans quoi le navigateur peint son icône de fichier cassé.
+⚠ `img.complete` vaut vrai **aussi pour une image en erreur** : c'est
+`naturalWidth > 0` qui tranche. Sans ce test, une case vide se déclarait prête
+et la visionneuse s'ouvrait sur du blanc.
+
+⚠ **L'état ouvert/fermé est CALCULÉ à l'affichage** (`restoOuvert`), jamais
+écrit en dur : une mention figée ment la moitié du temps. ⚠⚠ `00:00` y est
+minuit de **fin** de journée : lu tel quel (0 minute), mardi paraîtrait fermé
+dès 07h30. Onze cas vérifiés au banc, dont les bornes exactes (07h30 pile,
+20h00 pile, 23h59) et le report au lendemain. ⚠ Aucun créneau ne déborde sur
+le jour suivant ; si cela changeait, il faudrait aussi regarder la veille.
+
+⚠ Seule une case **avec photo** réagit au survol et porte `cursor:zoom-in` :
+une case en attente ne clique pas, elle ne doit donc rien promettre. Même
+règle que partout ici.
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire
