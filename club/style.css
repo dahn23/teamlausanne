@@ -7611,3 +7611,8 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
 }
 
 @media (prefers-reduced-motion:reduce){ .carr-nav{transition:none} }
+
+/* Le bouton de la section « Votre club, toute l’année ». `.wsec-link`
+   apportait sa propre marge haute ; `.btn-cta` n’en a pas, et le bouton se
+   collait au paragraphe. */
+.split-body .btn-cta{margin-top:20px}

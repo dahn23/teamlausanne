@@ -155,16 +155,25 @@ const DETAILS = {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// ⚠ `.btn-cta` et non `.wsec-link` — c'est le bouton de la marque : pilule
+// blanche, disque vert qui s'étale au survol, flèche en diagonale. Le site de
+// l'académie a fait le même remplacement et a laissé la raison dans sa
+// feuille : `.wsec-link` est « italique, capitales et gros souligné mint, qui
+// jure à cet endroit et n'invite pas au clic ».
+// ⚠⚠ Et sur un `<button>` c'était pire que décrit : un bouton nu hérite du
+// style d'interface du projet (pilule bleue, rayon 10) et `.wsec-link` posait
+// l'italique et les capitales PAR-DESSUS. D'où le bâtard bleu de la section
+// « Votre club, toute l'année ».
 function linkHTML(link) {
   if (!link) return "";
   if (link.action === "login")
-    return `<button class="wsec-link" data-login>${esc(link.label)}</button>`;
+    return `<button type="button" class="btn-cta" data-login>${esc(link.label)}</button>`;
   if (link.contact)
     return `<button class="contact-cta" data-contact="${esc(link.contact)}">${esc(link.label)}</button>`;
   if (link.scroll)
     return `<button class="contact-cta" data-scroll="${esc(link.scroll)}">${esc(link.label)}</button>`;
   const ext = link.href.startsWith("http");
-  return `<a class="wsec-link" href="${esc(link.href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(link.label)}</a>`;
+  return `<a class="btn-cta" href="${esc(link.href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(link.label)}</a>`;
 }
 
 // Icônes de la frise « Notre histoire ».
