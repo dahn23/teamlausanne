@@ -788,6 +788,46 @@ Le **⏸** note un arrangement : la facture reste en retard, on ne relance
 simplement plus avant la date dite. Le **report d'échéance** déplace la date
 due elle-même — c'est un délai accordé, pas une pause.
 
+### « En retard » et les rappels — un rappel accorde un nouveau délai
+
+Dans « Émises — à encaisser », une facture envoyée et non soldée porte le
+statut **« En retard »** (pastille rouge) dès que son échéance est passée.
+Ce statut ne se saisit pas, lui non plus : il se déduit.
+
+Et **l'échéance qui compte est la dernière accordée**, pas celle imprimée sur
+la facture d'origine :
+
+- **Un rappel part** → il porte son propre délai de paiement, et la facture
+  sort des retards le temps de ce délai : elle repasse en **« Envoyée »**,
+  quitte la liste « À relancer », et la colonne Échéance affiche
+  « rappel 1 — jusqu'au 13.12.2026 ».
+- **Ce délai expire sans paiement** → la facture redevient **« En retard »**
+  toute seule, et le rappel suivant monte d'un niveau (1 → 2 → dernier).
+- **La facture est payée** → elle passe en « Payée » quel que soit le niveau
+  de rappel atteint.
+
+Il n'y a **rien à cocher et rien à tenir à jour** : le seul fait qu'un rappel
+ait été envoyé suffit, sa date limite est enregistrée avec lui. Les vignettes
+du haut (« À encaisser », « En retard ») et le tableau de bord lisent la même
+définition, donc les trois chiffres s'accordent toujours.
+
+⚠️ **L'échéance imprimée sur le PDF, elle, ne bouge jamais** — c'est le
+document que la famille a reçu. C'est pourquoi la colonne « Retard » des
+Relances continue de compter depuis cette date d'origine : elle dit depuis
+combien de temps l'argent est dû, pas depuis quand on a écrit pour la dernière
+fois. C'est ce chiffre-là qui décide d'aller plus loin.
+
+### Le PDF d'une facture longue tient sur deux pages
+
+Les articles d'une facture ne sont **jamais coupés par la partie paiement**.
+Si la liste est courte (le cas de presque toutes les factures), tout tient sur
+une page, QR-facture comprise. Si elle est longue, les articles se déroulent
+sur toute la hauteur de la première page — et au besoin d'une deuxième, avec
+un rappel du numéro et du destinataire en tête — puis **la QR-facture et les
+informations de paiement passent sur une page à elles**. Le bloc de paiement
+suisse fait 105 mm de haut et doit rester collé au bas d'une page : rien ne
+vient jamais s'imprimer par-dessus.
+
 ### Payer une facture reçue
 
 « 🏦 Générer paiement » prépare le paiement d'une facture fournisseur.

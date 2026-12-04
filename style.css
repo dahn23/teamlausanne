@@ -6185,6 +6185,15 @@ h1,h2,h3,.dstat-v,.brand,.brand-sm{letter-spacing:-.02em}
    « payée ». Teinte ambre — on voit du premier coup d'œil qu'il reste un
    solde, sans avoir à ouvrir la fenêtre des versements. */
 .fac-st.fac-part{background:#fef3c7;color:#92400e}
+/* « En retard » (db/268) : un état à part lui aussi, déduit de l'échéance
+   effective — celle du dernier rappel, sinon celle de la facture. Rouge franc,
+   et non l'ambre de « partiellement payée » : l'ambre dit « il manque de
+   l'argent », le rouge dit « le délai est passé ». Un rappel envoyé repousse
+   l'échéance : la pastille redevient violette (Envoyée) jusqu'à l'expiration. */
+.fac-st.fac-late{background:#fee2e2;color:#991b1b}
+.fac-stbtn.on.fac-late{background:#b91c1c}
+/* Le délai accordé par le dernier rappel, sous l'échéance d'origine. */
+.oi-relance-delai{font-size:.7rem;font-weight:700;color:#5a3a8c;white-space:nowrap;margin-top:2px}
 .oi-reste{font-size:.72rem;font-weight:700;color:#92400e;white-space:nowrap}
 
 /* Lot par filière : prix pris selon le jour d'entraînement (point 6, db/167).

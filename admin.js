@@ -4273,7 +4273,10 @@ async function dashArgent() {
   // Les factures annulées ne comptent ni au total facturé ni au reste à
   // encaisser : sans ce filtre, un contrat résilié en cours d'année laisse
   // toutes ses échéances annulées dans les chiffres de la saison.
-  let q = sb.from("out_invoices").select("amount,status,issue_date,due_date").neq("status", "annulee");
+  // db/268 : on lit `en_retard` de out_invoices_solde plutôt que de comparer
+  // soi-même à `due_date`. Un rappel accorde un nouveau délai, et pendant ce
+  // délai la facture n'est plus en retard — la règle vit en un seul endroit.
+  let q = sb.from("out_invoices_solde").select("amount,status,issue_date,en_retard").neq("status", "annulee");
   if (sea) q = q.eq("season_id", sea.id);
   const { data, error } = await q;
   if (error) return null;
@@ -4285,7 +4288,7 @@ async function dashArgent() {
     if (f.status === "payee") { a.encaisse += m; continue; }
     a.reste += m;
     if (f.status === "a_envoyer" && f.issue_date <= auj) a.maintenant += m;
-    if (f.status === "envoyee" && f.due_date && f.due_date < auj) { a.retard += m; a.nRetard++; }
+    if (f.en_retard) { a.retard += m; a.nRetard++; }
   }
   return a;
 }
@@ -15388,7 +15391,10 @@ let facChiffresCache = null;
 async function facChiffres() {
   const auj = new Date().toISOString().slice(0, 10);
   const [oi, ent, rec] = await Promise.all([
-    sb.from("out_invoices").select("amount,status,issue_date,due_date,filiere"),
+    // db/268 : `en_retard` vient de la base. Un rappel repousse l'échéance, et
+    // la facture retourne à « À encaisser » le temps du délai accordé — sans
+    // quoi on réclamait un délai tout en comptant la famille en faute.
+    sb.from("out_invoices_solde").select("amount,status,issue_date,due_date,filiere,en_retard,echeance_effective"),
     sb.from("bank_entries").select("amount,status"),
     sb.from("invoices").select("id,status").neq("status", "payee"),
   ]);
@@ -15404,8 +15410,11 @@ async function facChiffres() {
       c.aEnvoyer++; c.mEnvoyer += m;
       if (x.issue_date <= auj) c.aEnvoyerM++;
     } else if (x.status === "envoyee") {
-      c.encaissables++; c.mEncaissables += m;
-      if (x.due_date && x.due_date < auj) { c.retard++; c.mRetard += m; }
+      // db/268 : « À encaisser » et « En retard » ne se recouvrent plus. La
+      // tuile mène au filtre du même nom, et une tuile doit montrer EXACTEMENT
+      // ce qu'elle compte (c'est la règle écrite plus bas pour facAller).
+      if (x.en_retard) { c.retard++; c.mRetard += m; }
+      else { c.encaissables++; c.mEncaissables += m; }
     } else if (x.status === "payee") { c.payees++; c.mPayees += m; }
   }
   facChiffresCache = c;
@@ -16379,10 +16388,25 @@ function initEncaissements() {
 // « Envoyée » cachait l'acompte déjà reçu — on ne voyait pas la différence
 // entre une famille qui n'a rien versé et une qui a versé la moitié.
 const OI_ST = { a_envoyer: ["À envoyer", "fac-todo"], envoyee: ["Envoyée", "fac-pay"],
+  en_retard: ["En retard", "fac-late"],
   partielle: ["Partiellement payée", "fac-part"], payee: ["Payée", "fac-paid"], annulee: ["Annulée", ""] };
-const OI_ORDER = ["a_envoyer", "envoyee", "partielle", "payee", "annulee"];
+const OI_ORDER = ["a_envoyer", "envoyee", "en_retard", "partielle", "payee", "annulee"];
 // L'état réel d'une facture : celui déduit des versements s'il est connu.
-const oiEtat = (f) => f.statut_reel || f.status;
+//
+// db/268 — « En retard » est un état à part entière, comme « Partiellement
+// payée ». Il ne vit pas non plus dans `out_invoices.status` (qui reste
+// « envoyee ») : il se DÉDUIT de l'échéance effective, c'est-à-dire du délai
+// accordé par le dernier rappel, sinon de l'échéance de la facture.
+// ⚠ C'est ce qui fait les allers-retours demandés, sans aucune tâche de fond :
+//   rappel envoyé      → échéance repoussée → repasse « Envoyée » ;
+//   délai expiré       → redevient « En retard », niveau de rappel suivant ;
+//   versement complet  → « Payée », quel que soit le reste.
+// ⚠ Il passe AVANT « partiellement payée » : un acompte reçu ne rend pas
+// l'échéance moins dépassée, et c'est le retard qui demande une action.
+// ⚠ Il ne touche pas `f.status`, que lisent les boutons de la ligne (Envoyer,
+// Renvoyer, Paiement) : une facture en retard reste une facture envoyée.
+const oiEtat = (f) => (f.en_retard && f.statut_reel !== "payee" && f.statut_reel !== "annulee")
+  ? "en_retard" : (f.statut_reel || f.status);
 // Lot par filière = filières « grille Tarifs » ; sport-études / pro / pro U18 = depuis le contrat de la fiche.
 const OI_FILIERES = [["performance", "Performance"], ["competition", "Compétition"], ["club", "Club"], ["kidstennis", "KidsTennis"], ["adultes", "Adultes"]];
 const OI_FIL_ALL = [...OI_FILIERES, ["sport-etudes", "Sport-études"], ["pro", "Pro"], ["pro-u18", "Pro U18"], ["stage", "Stages"], ["location", "Locations"]];
@@ -16461,7 +16485,7 @@ async function loadOutInvoices() {
     // Les soldes pour toute la liste (point 4) : sans eux, une facture dont la
     // moitié est versée s'affichait « Envoyée », exactement comme une facture
     // dont rien n'est arrivé.
-    sb.from("out_invoices_solde").select("id,verse,avoir,du,reste,statut_reel"),
+    sb.from("out_invoices_solde").select("id,verse,avoir,du,reste,statut_reel,en_retard,echeance_effective,rappel_niveau"),
   ]);
   oiProduits = prods || [];
   const parId = {}; for (const c of coh || []) parId[c.id] = c;
@@ -16475,6 +16499,9 @@ async function loadOutInvoices() {
     if (s) {
       x.verse = Number(s.verse); x.avoir = Number(s.avoir);
       x.reste = Number(s.reste); x.statut_reel = s.statut_reel;
+      // db/268 : « en retard » tient compte du délai accordé par le dernier
+      // rappel, il ne se recalcule donc PAS ici à partir de due_date.
+      x.en_retard = s.en_retard; x.echeance_effective = s.echeance_effective; x.rappel_niveau = s.rappel_niveau;
     }
   }
   const pids = [...new Set(oiList.map((x) => x.person_id).filter(Boolean))];
@@ -17246,7 +17273,13 @@ function renderOutInvoices() {
         f.reste != null && Math.abs(f.reste - Number(f.amount)) > 0.005 && oiEtat(f) !== "annulee"
           ? `<div class="oi-reste">reste ${oiChf(f.reste)}</div>` : ""}</td>
       <td style="white-space:nowrap">${dateIn("issue_date")}</td>
-      <td style="white-space:nowrap">${dateIn("due_date")}</td>
+      <td style="white-space:nowrap">${dateIn("due_date")}${
+        // db/268 — L'échéance imprimée sur la facture ne bouge jamais ; celle
+        // qui compte est le délai du dernier rappel. On montre donc les DEUX,
+        // sinon la ligne affiche une date passée à côté d'une pastille
+        // « Envoyée » et ça se lit comme une erreur.
+        f.rappel_niveau && f.echeance_effective && f.echeance_effective !== f.due_date
+          ? `<div class="oi-relance-delai">${OI_REL[f.rappel_niveau] ? `rappel ${f.rappel_niveau}` : "rappel"} — jusqu'au ${frDate(f.echeance_effective)}</div>` : ""}</td>
       <td>${f.pdf_path ? `<button class="ghost oi-pdf" data-path="${esc(f.pdf_path)}">📄</button>` : `<button class="ghost oi-regen" data-id="${f.id}" title="Générer le PDF">⟳ PDF</button>`}</td>
       <td><span class="fac-st ${cls}">${lbl}</span>${f.sent_at ? `<div class="muted" style="font-size:.7rem">${frDate(f.sent_at)}</div>` : ""}</td>
       <td class="he-acts">${acts}</td></tr>`;
@@ -17648,17 +17681,62 @@ async function oiBuildPdf(inv) {
     doc.setTextColor(...GREY); T(`${who} : ${inv.player_name}`, 18, y + 1, { s: 8.5 }); doc.setTextColor(0);
   }
   // --- Articles (en-tête bleu, lignes alternées) ---
+  // ⚠⚠ La partie paiement QR est posée EN DUR à 192 mm et descend jusqu'au bas
+  // de la feuille : tout ce qui dépasse ~186 mm s'imprime PAR-DESSUS elle, sans
+  // que rien ne le signale. C'est ce qui est arrivé à la facture 2026-0400
+  // (dix abonnements d'hiver, 16 987.50) — le total et la ligne « Payable
+  // jusqu'au… » tombaient sur le récépissé.
+  // Donc : on MESURE d'abord, on décide ensuite. Si tout tient au-dessus de la
+  // partie paiement, la facture reste sur UNE page — rien ne change pour les
+  // centaines de factures à une ou deux lignes. Sinon les articles prennent la
+  // page entière et la QR-facture part sur une page à elle.
   const items = Array.isArray(inv.items) && inv.items.length ? inv.items : [{ label: inv.label || "", amount: inv.amount }];
-  y = 106;
-  doc.setFillColor(...ACC); doc.rect(18, y, 174, 8, "F"); doc.setTextColor(255);
-  T("Désignation", 21, y + 5.5, { b: true, s: 9 }); T("Montant CHF", 189, y + 5.5, { b: true, s: 9, al: "right" }); doc.setTextColor(0);
-  let yi = y + 8, zebra = false;
-  for (const it of items) {
-    const desc = doc.splitTextToSize(PS(it.label || ""), 135); const h = desc.length * 5 + 4;
-    if (zebra) { doc.setFillColor(...LIGHT); doc.rect(18, yi, 174, h, "F"); } zebra = !zebra;
-    T(desc, 21, yi + 5.5, { s: 10 }); T(oiChf(it.amount || 0), 189, yi + 5.5, { s: 10, al: "right" });
-    yi += h;
+  const Y_QR = 192;        // haut de la partie paiement (norme suisse : 105 mm de haut, collée au bas)
+  const MARGE_QR = 6;      // on ne colle pas le texte au pointillé « à détacher »
+  const BAS_PAGE = 282;    // bas utile d'une page qui ne porte PAS la QR-facture
+  const TETE = 8;          // hauteur du bandeau bleu du tableau
+  const Y0 = 106;
+  // ⚠ `splitTextToSize` mesure avec la taille de police COURANTE, pas avec
+  // celle du `T(...,{s:10})` qui suivra. Sans ce réglage, on mesurait au corps
+  // laissé par la ligne « Joueur : … » (8,5) et une étiquette longue tenait sur
+  // une ligne au mesurage pour en occuper deux à l'impression.
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+  const lignes = items.map((it) => {
+    const desc = doc.splitTextToSize(PS(it.label || ""), 135);
+    return { desc, montant: oiChf(it.amount || 0), h: desc.length * 5 + 4 };
+  });
+  const hLignes = lignes.reduce((a, l) => a + l.h, 0);
+  const hApres = rel ? 45 : 36;   // total + mentions sous le tableau
+  const tientSurUnePage = Y0 + TETE + hLignes + hApres <= Y_QR - MARGE_QR;
+  const limite = tientSurUnePage ? Y_QR - MARGE_QR : BAS_PAGE;
+  // Une page de suite doit se nommer : une QR-facture seule, sans en-tête, ne
+  // dit pas de quelle facture elle est.
+  const nouvellePage = () => {
+    doc.addPage();
+    doc.setTextColor(...GREY);
+    T(`${rel ? "Rappel" : "Facture"} N° ${inv.number} · ${inv.debtor_name || ""}`, 18, 14, { s: 8 });
+    T(`Page ${doc.getNumberOfPages()}`, 192, 14, { s: 8, al: "right" });
+    doc.setTextColor(0);
+  };
+  const teteTableau = (yy) => {
+    doc.setFillColor(...ACC); doc.rect(18, yy, 174, TETE, "F"); doc.setTextColor(255);
+    T("Désignation", 21, yy + 5.5, { b: true, s: 9 });
+    T("Montant CHF", 189, yy + 5.5, { b: true, s: 9, al: "right" });
+    doc.setTextColor(0);
+    return yy + TETE;
+  };
+  y = Y0;
+  let yi = teteTableau(y), zebra = false;
+  for (const l of lignes) {
+    // Une ligne ne se coupe jamais : elle passe entière à la page suivante, qui
+    // réaffiche le bandeau — sinon on lirait une colonne de montants sans
+    // savoir de quoi ils parlent.
+    if (yi + l.h > limite) { nouvellePage(); yi = teteTableau(22); zebra = false; }
+    if (zebra) { doc.setFillColor(...LIGHT); doc.rect(18, yi, 174, l.h, "F"); } zebra = !zebra;
+    T(l.desc, 21, yi + 5.5, { s: 10 }); T(l.montant, 189, yi + 5.5, { s: 10, al: "right" });
+    yi += l.h;
   }
+  if (yi + hApres > BAS_PAGE) { nouvellePage(); yi = 22; }
   doc.setDrawColor(...ACC); doc.setLineWidth(0.6); doc.line(18, yi, 192, yi); doc.setLineWidth(0.2); doc.setDrawColor(0);
   doc.setTextColor(...INK); T(rel ? "Solde à payer" : "Total à payer", 120, yi + 8.5, { b: true, s: 12 }); T(`CHF ${oiChf(inv.amount)}`, 189, yi + 8.5, { b: true, s: 13, al: "right" });
   doc.setTextColor(...GREY);
@@ -17677,6 +17755,11 @@ async function oiBuildPdf(inv) {
   }
   doc.setTextColor(0);
   // --- Section paiement (bas de page : récépissé 62 mm + section paiement 148 mm, hauteur 105 mm) ---
+  // ⚠ Elle s'imprime toujours au BAS d'une page, jamais ailleurs : c'est la
+  // norme (on détache le bas de la feuille). Si le corps de la facture est
+  // descendu jusque dans cette zone, elle part donc sur une page neuve — plutôt
+  // que de se faire recouvrir, comme c'était le cas.
+  if (yi + hApres > Y_QR - MARGE_QR) nouvellePage();
   const Y = 192;
   doc.setLineDashPattern([1.5, 1], 0); doc.setDrawColor(0); doc.line(0, Y, 210, Y); doc.line(62, Y, 62, 297); doc.setLineDashPattern([], 0);
   T("À détacher avant le versement", 105, Y - 1.5, { s: 6, al: "center" });
