@@ -872,6 +872,21 @@ le navigateur de tout head coach — tarif, montant et IBAN de chaque collègue.
 Et la colonne **Payé**, plus loin, dit une troisième chose : le **virement
 est parti**.
 
+**Ce que « l'appel est fait » veut dire au juste.** Pour un cours ordinaire,
+c'est le coach pointé **Présent**. Pour un cours **détaillé** — pro ou
+sport-études réparti sur plusieurs courts ou plusieurs coachs — c'est le
+**détail de séance** qui fait foi : qui a joué, avec qui, combien de temps.
+Et si ce détail n'a jamais été ouvert, on retombe sur l'appel, comme pour un
+cours ordinaire : le cours est alors payé à sa durée entière, donc il compte.
+
+⚠ **Un détail de séance rempli à moitié est plus dangereux qu'un détail
+vide.** Dès qu'un seul bloc existe, chaque coach ne touche que la somme de
+**ses** blocs — un coach présent mais sans bloc à son nom reçoit zéro. C'est
+ce qui est arrivé en novembre 2026 : six cours encadrés à deux, le détail
+rempli pour un seul des deux coachs, et douze heures disparues du décompte
+de l'autre sans rien signaler (db/267). Quand on ouvre le détail d'une
+séance, **on le remplit pour tous les coachs du cours**.
+
 Les quatre aspects de la case :
 - **25/26** en gris — des appels manquent, pas encore approuvé ;
 - **✓ 54/54** en vert — tous les appels sont faits, pas encore approuvé ;
