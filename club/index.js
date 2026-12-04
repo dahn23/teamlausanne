@@ -218,9 +218,9 @@ function linkHTML(link) {
   if (link.action === "login")
     return `<button type="button" class="btn-cta" data-login>${esc(link.label)}</button>`;
   if (link.contact)
-    return `<button class="contact-cta" data-contact="${esc(link.contact)}">${esc(link.label)}</button>`;
+    return `<button class="btn-cta" data-contact="${esc(link.contact)}">${esc(link.label)}</button>`;
   if (link.scroll)
-    return `<button class="contact-cta" data-scroll="${esc(link.scroll)}">${esc(link.label)}</button>`;
+    return `<button class="btn-cta" data-scroll="${esc(link.scroll)}">${esc(link.label)}</button>`;
   const ext = link.href.startsWith("http");
   return `<a class="btn-cta" href="${esc(link.href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(link.label)}</a>`;
 }
@@ -522,14 +522,14 @@ function sectionHTML(sec) {
           <div class="contact-card"><p>${sec.lines.map(esc).join("<br>")}</p>
             <p><a href="tel:${esc(sec.phone.replace(/\s/g, ""))}">${esc(sec.phone)}</a></p>
             ${sec.hours ? `<p class="muted">${esc(sec.hours)}</p>` : ""}
-            <button class="contact-cta" data-contact="${esc(sec.contact || sec.title)}">Nous écrire</button></div>
+            <button class="btn-cta" data-contact="${esc(sec.contact || sec.title)}">Nous écrire</button></div>
           <div class="acces">
             <button type="button" class="acces-apercu" data-carte="${esc(osm)}">
               <span class="acces-pin" aria-hidden="true">${ICO_PIN}</span>
               <b>Afficher le plan</b>
               <span class="acces-note">Carte chargée depuis OpenStreetMap, seulement si vous la demandez</span>
             </button>
-            <a class="btn-cta acces-itineraire" href="${esc(itineraire)}" target="_blank" rel="noopener">Itinéraire ↗</a>
+            <a class="btn-cta acces-itineraire" href="${esc(itineraire)}" target="_blank" rel="noopener">Itinéraire</a>
           </div>
         </div></section>`;
     }

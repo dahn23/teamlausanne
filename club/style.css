@@ -1890,19 +1890,11 @@ body[data-world="academie"] .sw.active{color:var(--fluo-ink)}
 .ig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .ig-cell{aspect-ratio:1;background-size:cover;background-position:center;border-radius:12px;display:block}
 .ig-cell:hover{opacity:.9}
-.btn-login{padding:10px 18px;background:var(--accent);color:#fff;text-decoration:none;
-  border-radius:10px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;cursor:pointer}
-body[data-world="academie"] .btn-login{color:var(--fluo-ink)}
-.btn-login:hover{filter:brightness(.92)}
-.btn-contact{padding:9px 18px;background:#fff;color:var(--blue);border:2px solid var(--blue);
-  border-radius:999px;font-weight:600;font-style:normal;text-transform:none;letter-spacing:0;
-  font-size:.98rem;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
-.btn-contact:hover{background:var(--blue);color:#fff}
-/* Entete : meme logique de remplissage, sans disque (ces boutons n'ont pas de pastille). */
-.btn-contact{transition:background-color .25s,color .25s,border-color .25s}
-.btn-contact:hover{background:var(--fluo);color:var(--fluo-ink);border-color:var(--fluo)}
-.btn-login{transition:background-color .25s,color .25s,filter .25s}
-.btn-login:hover{background:var(--fluo);color:var(--fluo-ink);filter:none}
+/* Les boutons de l'entete sont des .btn-cta : voir la variante .btn-cta-nav
+   plus bas. ⚠ Il y avait ici .btn-login (bleu plein, coins a 10px) et
+   .btn-contact (pilule blanche cerclee de bleu, sans pastille) : trois
+   dessins de bouton sur la meme page, et le bouton principal du site — celui
+   de la maquette — n'etait aucun des deux. */
 /* Nav en liens (pages contact/stages) */
 .nav-brand a{display:inline-flex;text-decoration:none}
 .switcher a.sw{text-decoration:none}
@@ -1916,11 +1908,12 @@ body[data-world="academie"] .btn-login{color:var(--fluo-ink)}
 .cform input:focus,.cform select:focus,.cform textarea:focus{background:#fff;border-color:var(--blue)}
 .cform button[type=submit]{margin-top:4px}
 @media(max-width:520px){.cf-row{grid-template-columns:1fr}}
-/* Bouton de contact (mène au formulaire) */
-.contact-cta{display:inline-flex;align-items:center;gap:8px;margin-top:16px;
-  background:var(--blue);color:#fff;font-weight:800;font-style:italic;text-transform:uppercase;
-  letter-spacing:-.3px;padding:12px 24px;border:0;border-radius:999px;cursor:pointer}
-.contact-cta:hover{background:var(--blue-d)}
+/* Bouton de contact (mène au formulaire) : c'est un .btn-cta comme les autres.
+   ⚠ Il portait .contact-cta — bleu plein, ITALIQUE et EN CAPITALES — alors que
+   « Nous écrire » est exactement le même geste que « Réserver un court » juste
+   au-dessus. Deux dessins pour un seul rôle, et le visiteur doit apprendre
+   deux fois à quoi ressemble un bouton. */
+.btn-cta[data-contact],.btn-cta[data-scroll]{margin-top:16px}
 /* Carte adresse + Google Maps */
 .contact-block{display:grid;grid-template-columns:1fr 1.1fr;gap:0;background:var(--card);
   border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
@@ -1988,7 +1981,7 @@ body[data-world="academie"] .hero-logo{filter:drop-shadow(0 4px 16px rgba(0,0,0,
    dans un contexte d'empilement, un enfant en z-index negatif se peint APRES le
    fond du parent mais AVANT son texte. Le libelle reste donc lisible, sans avoir
    a l'envelopper dans un span cote JS. overflow:hidden rogne le disque a la pilule. */
-.btn-cta{background:#fff;color:var(--ink);font-size:1.02rem;
+.btn-cta{background:#fff;color:var(--ink);font-size:1.02rem;text-decoration:none;
   padding:9px 9px 9px 26px;border-radius:999px;
   font-weight:700;font-style:normal;text-transform:none;letter-spacing:-.01em;
   display:inline-flex;align-items:center;gap:18px;
@@ -2237,7 +2230,14 @@ body[data-world="academie"] .pod-rank{color:var(--fluo-ink)}
 .ranking td:first-child{font-weight:800;color:var(--blue-ink);width:96px;white-space:nowrap}
 .ranking tbody tr:nth-child(even){background:#f7f9fc}
 .flag{vertical-align:-2px;margin-right:6px;border-radius:2px;overflow:hidden}
-.btn-cta-nav{font-size:.9rem;padding:9px 18px;text-transform:none;font-style:normal;letter-spacing:0}
+/* Variante d'entete : le MÊME bouton, en plus petit. ⚠ La pastille est posée
+   par ::after en 40 px fixes et le disque de survol par ::before au même
+   endroit — réduire le seul padding donnerait un bouton plus court que sa
+   propre pastille. Les trois valeurs (padding droit, ::after, ::before)
+   doivent bouger ensemble, sinon le disque sort de la pilule au survol. */
+.btn-cta-nav{font-size:.9rem;padding:6px 6px 6px 18px;gap:12px;white-space:nowrap}
+.btn-cta-nav::after{width:30px;height:30px;font-size:.95rem}
+.btn-cta-nav::before{right:6px;width:30px;height:30px;margin-top:-15px}
 /* Aftermovie (iframe YouTube dans un split) */
 .split-video{position:relative;padding:0;overflow:hidden;min-height:340px}
 .split-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -2332,14 +2332,20 @@ body[data-world="academie"] .eyebrow::before{background:var(--fluo-d)}
   border-radius:18px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 12px 28px rgba(0,0,0,.3)}
 .ccard-media{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .5s}
 .ccard:hover .ccard-media{transform:scale(1.06)}
+/* Pilule de carte : le même bouton encore, en version carte. ⚠ Sa pastille
+   était BLEUE ici et verte sur le site de l'académie (`body[data-world]`) —
+   or c'est le même bouton, vu dans le même carrousel, à deux clics d'écart.
+   Une pastille qui change de couleur selon la page ne dit rien au visiteur :
+   elle lui fait seulement douter que ce soit le même geste. Elle est verte
+   partout, comme `.btn-cta::after`. */
 .ccard-pill{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:10px;
-  background:#fff;color:var(--blue-ink);font-weight:800;padding:9px 12px 9px 16px;border-radius:999px;
-  text-decoration:none;font-size:.95rem;border:0;cursor:pointer}
+  background:#fff;color:var(--ink);font-weight:700;padding:7px 7px 7px 16px;border-radius:999px;
+  text-decoration:none;font-size:.95rem;border:0;cursor:pointer;
+  box-shadow:0 2px 10px rgba(20,26,46,.18)}
 .ccard-pill-static{cursor:default}
-.ccard-arrow{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
-  border-radius:50%;background:var(--blue);color:#fff;font-size:.9rem;font-weight:700}
-body[data-world="academie"] .ccard-arrow{background:var(--fluo-d);color:var(--fluo-ink)}
-.ccard-pill-static .ccard-arrow{background:#eef1f7;color:var(--muted)}
+.ccard-arrow{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+  border-radius:50%;background:var(--fluo);color:var(--fluo-ink);font-size:.95rem;font-weight:700}
+/* (la pastille d'une pilule non cliquable est masquee plus haut) */
 /* « Un lieu, trois mondes » dans le footer bleu */
 .foot .coherence{padding:8px 22px 40px}
 .foot .coherence h2{color:#fff}
@@ -7161,7 +7167,7 @@ body[data-world="club"]{caret-color:var(--blue)}
 
 .insta-cta{text-align:center;margin-top:38px;padding:0 22px}
 /* Le soulignement venait du style de lien par defaut. */
-.insta-cta .btn-cta{text-decoration:none;text-transform:uppercase;letter-spacing:.02em}
+.insta-cta .btn-cta{text-decoration:none}
 @media(max-width:640px){
   .insta{--vig:min(76vw,300px)}
 }

@@ -626,3 +626,54 @@ de modification avec l'outil d'édition de fichier**, jamais par heredoc.
   revérifiée : plus aucun palier, arrivée exacte.
 - `style.css` est la feuille **entière** du projet (460 Ko) : elle porte la
   console et les trois sites. À dégraisser si ce site part pour de bon.
+
+## Un seul dessin de bouton (04.12.2026)
+
+La page portait **quatre** dessins de bouton pour un seul geste — « clique
+ici » :
+
+| classe | ce qu'on voyait |
+|---|---|
+| `.btn-cta` | pilule blanche, libellé sombre, pastille verte ↗ — **la maquette** |
+| `.btn-login` | bleu plein, coins à 10 px |
+| `.btn-contact` | pilule blanche cerclée de bleu, sans pastille |
+| `.contact-cta` | bleu plein, **ITALIQUE et EN CAPITALES** |
+
+Et « Nous écrire » (`.contact-cta`) est exactement le même geste que
+« Réserver un court » juste au-dessus. Le visiteur devait apprendre quatre
+fois à quoi ressemble un bouton, et le bouton de la maquette n'était ni le
+plus gros ni le plus visible.
+
+Tout est désormais `.btn-cta`, en **trois tailles** : `.btn-cta-nav` (42 px,
+entête), `.ccard-pill` (44 px, pilule de carte), et la taille de corps de
+page (58 px). `.btn-login`, `.btn-contact` et `.contact-cta` n'existent plus,
+ni en CSS ni dans le balisage.
+
+⚠ **La pastille et le disque de survol doivent bouger ensemble.** La pastille
+est un `::after` de 40 px et le disque qui inonde la pilule au survol un
+`::before` posé au même endroit. `.btn-cta-nav` ne pouvait donc pas se
+contenter d'un `padding` plus petit : sans redescendre aussi `::after` et
+`::before` à 30 px, le bouton aurait été plus court que sa propre pastille et
+le disque serait sorti de la pilule au survol. Trois valeurs, un seul geste.
+
+⚠ **Flèche en double.** `.btn-cta` pose elle-même un `↗` en `::after` : un
+libellé qui en contient déjà un (c'était « Itinéraire ↗ ») en affiche deux.
+Le `↗` des liens `.sw` (« Academy ↗ ») reste, lui — ce ne sont pas des
+boutons et c'est leur seule flèche.
+
+⚠ **`text-decoration:none` appartient à `.btn-cta`, pas à ses hôtes.** Un
+`.btn-cta` posé sur un `<a>` sortait **souligné** ; `.insta-cta .btn-cta`
+corrigeait le cas de son coin de page, et c'est bien le signe que la règle de
+base était incomplète. La correction est remontée dans `.btn-cta`, et la
+rustine a été retirée.
+
+⚠ **La pastille était BLEUE sur ce site et verte sur celui de l'académie**
+(`body[data-world="academie"] .ccard-arrow`) — même bouton, même carrousel,
+à deux clics d'écart. Elle est verte partout : une pastille qui change de
+couleur selon la page ne dit rien, elle fait seulement douter que ce soit le
+même geste.
+
+**Ce qui reste volontairement à part** : `.btn-cta.ghost` (« ← Retour à la
+page d'accueil ») n'a ni pastille ni flèche. C'est un bouton de **retour** ;
+lui coller une flèche qui pointe en avant serait une faute de sens, pas une
+incohérence.
