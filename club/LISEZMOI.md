@@ -656,6 +656,18 @@ contenter d'un `padding` plus petit : sans redescendre aussi `::after` et
 `::before` à 30 px, le bouton aurait été plus court que sa propre pastille et
 le disque serait sorti de la pilule au survol. Trois valeurs, un seul geste.
 
+⚠⚠ **Et ces trois valeurs se redescendent AUSSI en mobile** (07.12.2026).
+Sur un téléphone, « Contact » et « Réserver un court » mesuraient 118 et
+183 px : avec le logo et les écarts, 380 px dans un écran de 375. Les deux
+passaient à la ligne, l'entête montait à **quatre lignes et 209 px** — un
+quart de l'écran, et elle est **collante**, donc perdus en permanence. Elle
+tient maintenant en deux lignes (107 px) : `@media (max-width:640px)`
+resserre les pilules, et `@media (max-width:360px)` descend d'un cran de plus,
+les trois pastilles de monde comprises, sans quoi c'est la rangée Club /
+Academy / Lausanne Open qui se dédoublait. En dessous de 320 px il faudrait
+renoncer à un des deux boutons. ⚠ Le resserrage vit dans les media queries,
+pas dans `.btn-cta-nav` : sur grand écran ces boutons sont justes.
+
 ⚠ **Flèche en double.** `.btn-cta` pose elle-même un `↗` en `::after` : un
 libellé qui en contient déjà un (c'était « Itinéraire ↗ ») en affiche deux.
 Le `↗` des liens `.sw` (« Academy ↗ ») reste, lui — ce ne sont pas des

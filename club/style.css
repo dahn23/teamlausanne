@@ -2372,6 +2372,19 @@ body[data-world="academie"] .eyebrow::before{background:var(--fluo-d)}
   .nav{flex-wrap:wrap;gap:10px}
   .switcher{order:3;width:100%}
   .sw{padding:8px 12px;font-size:.85rem}
+  /* ⚠ L'entête tient en DEUX lignes : logo + les deux actions, puis les trois
+     mondes. Depuis que Contact et « Réserver un court » sont des pilules à
+     pastille (une seule famille de boutons, 03.12.2026), elles mesuraient 118
+     et 183 px : avec le logo et les écarts, 380 px dans un écran de 375. Les
+     deux passaient à la ligne, l'entête montait à QUATRE lignes et 209 px —
+     un quart de l'écran, et elle est collante, donc perdus en permanence.
+     On resserre ICI plutôt que de rétrécir .btn-cta-nav partout : sur un
+     grand écran ces boutons sont justes. */
+  .nav{padding:8px 12px}
+  .nav-logo{height:36px}
+  .btn-cta-nav{font-size:.8rem;padding:4px 4px 4px 12px;gap:8px}
+  .btn-cta-nav::after{width:24px;height:24px;font-size:.8rem}
+  .btn-cta-nav::before{right:4px;width:24px;height:24px;margin-top:-12px}
   .hero-logo{height:96px}
   .gallery{grid-template-columns:1fr}
   /* Les 3 mondes restent côte-à-côte en mobile (pas empilés) */
@@ -2381,6 +2394,19 @@ body[data-world="academie"] .eyebrow::before{background:var(--fluo-d)}
   .flow-step h3{font-size:.82rem}
   .flow-step p{font-size:.7rem}
   .flow-arrow{transform:none;font-size:1rem}
+}
+/* Sous 360 px (iPhone SE, petits Android), les deux actions repassaient à la
+   ligne malgré le resserrage ci-dessus : l'entête remontait à trois lignes
+   (152 px). On descend d'un cran de plus — c'est le dernier, en dessous il
+   faudrait renoncer à un des deux boutons. */
+@media (max-width:360px){
+  .nav{gap:8px}
+  /* Les trois mondes passaient eux aussi à deux lignes à 320 px. */
+  .switcher{gap:4px}
+  .sw{padding:6px 9px;font-size:.76rem}
+  .btn-cta-nav{font-size:.72rem;padding:4px 4px 4px 10px;gap:6px}
+  .btn-cta-nav::after{width:22px;height:22px;font-size:.72rem}
+  .btn-cta-nav::before{right:4px;width:22px;height:22px;margin-top:-11px}
 }
 
 /* =====================================================================
