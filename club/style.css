@@ -5731,7 +5731,16 @@ body{background:linear-gradient(180deg,#f3f6fb 0%,var(--bg) 60%)}
 /* ---- Boutons ------------------------------------------------------------ */
 button{border-radius:10px;font-weight:650;letter-spacing:-.005em;
   transition:background .14s ease,box-shadow .14s ease,transform .06s ease}
-button:not(.ghost):not(.nav):not(.chip){box-shadow:0 1px 2px rgba(7,62,181,.18)}
+/* ⚠⚠ `.swm-l` est exclu comme `.ghost`, `.nav` et `.chip` : les entrées du
+   panneau « Club » sont des `<button>` pour la moitié d'entre elles et des
+   `<a>` pour l'autre (une page, un lien externe). Avec cette ombre, les six
+   boutons se dessinaient en petites cartes pendant que les deux liens
+   restaient plats — DANS LE MÊME PANNEAU, et seulement ici : le site de
+   l'académie, d'où le panneau vient, n'a pas ce bloc de boutons.
+   ⚠ C'est bien la liste d'exclusion qu'il faut allonger, pas une règle posée
+   plus bas : ce sélecteur pèse (0,4,1) et écrase `.swm-l{box-shadow:none}`
+   quelle que soit sa position dans le fichier. */
+button:not(.ghost):not(.nav):not(.chip):not(.swm-l){box-shadow:0 1px 2px rgba(7,62,181,.18)}
 button:active{transform:translateY(1px)}
 button.ghost{border-radius:9px}
 button.ghost:hover{background:rgba(7,62,181,.07);color:var(--blue-ink)}

@@ -731,6 +731,26 @@ et 770 px.
   `.sw-part`. Les deux doivent donc être repris dans le bloc 360 px, sinon
   « Club » reste en .85rem pendant que ses deux voisines descendent à .76rem.
 
+### ⚠⚠ Porter un bloc, c'est aussi porter ce que l'AUTRE feuille n'a pas
+Vu en ligne, pas en local : six entrées du panneau se dessinaient en petites
+**cartes à ombre** et les deux autres restaient plates. La moitié des entrées
+sont des `<button>` (sections de la page), l'autre des `<a>` (la page
+« Devenir membre », la réservation externe) — et `club/style.css` porte, dans
+son bloc « Boutons », une règle que `site/style.css` **n'a pas** :
+`button:not(.ghost):not(.nav):not(.chip){box-shadow:0 1px 2px …}`. Le panneau
+venait d'un fichier sans cette règle ; il l'a rencontrée en arrivant.
+
+Deux leçons : **vérifier un bloc porté sur la page rendue, pas seulement dans
+la feuille** ; et allonger la **liste d'exclusion** (`:not(.swm-l)`) plutôt
+qu'écrire `.swm-l{box-shadow:none}` plus bas — ce sélecteur pèse (0,4,1) et
+gagne quelle que soit la position dans le fichier (même piège que
+`button.ghost` et `button.rt-sign`).
+
+Le petit enfoncement au clic (`button:active{transform:translateY(1px)}`), lui,
+est **gardé** : l'académie ne l'a pas, mais ici tous les boutons de la page le
+font, et en priver les seules entrées du menu les rendrait étrangères à leur
+propre site.
+
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire
