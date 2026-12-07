@@ -540,31 +540,23 @@ sur 9 853 px. Rien n'était laid pris isolément ; c'est la répétition qui la
 faisait paraître interminable. Et **2 036 px (un cinquième)** ne contenaient
 ni image ni élément cliquable : Agenda, Nos installations, Contact.
 
-### Le bandeau de chiffres (`type: "stats"`)
+### Le bandeau de chiffres — RETIRÉ le 07.12.2026
 
-Quatre faits en tête de page — 1911, 12 courts, 3 surfaces, 4 sous bulle —
-là où la page s'ouvrait sur 998 px de prose. Le club ne disait nulle part ce
-qu'il EST.
+Il a existé : quatre tuiles en tête de page (1911 · 12 courts · 3 surfaces ·
+4 sous bulle), avec compteur à l'entrée dans l'écran, deux tuiles cliquables
+sur quatre. Retiré à la demande de Raphael : les quatre faits sont déjà dans
+« Nos installations » et dans la frise, et posés en tête ils ne faisaient que
+retarder l'entrée dans la page.
 
-⚠ **Ne jamais y mettre un chiffre qui n'est pas repris ailleurs sur la
-page** : les quatre viennent de « Nos installations », plus bas. Un bandeau
-de chiffres est ce qu'un visiteur retient et répète.
+Supprimés avec lui : `type: "stats"` et son `case` de rendu, `animerChiffres`,
+la branche `data-ancre` du gestionnaire de clics (plus personne ne l'émettait)
+et tout le bloc CSS `.stat-board` / `.sbc` / `.stat-*`. **`ICO_HIST` reste** :
+ses quatre icônes (balise, court, raquette, bulle) servent aussi à la frise.
 
-⚠⚠ **Deux tuiles sur quatre mènent quelque part, et seules celles-là
-réagissent au survol** (`.sbc-lien`, un vrai `<button>` ; les autres sont des
-`<div>` inertes). Faire lever les quatre promettrait un clic là où il n'y en
-a pas. C'est la règle de toute cette page, et c'est elle qui rend le survol
-crédible partout ailleurs.
-
-⚠ **`compte: false` sur 1911.** C'est une DATE, pas une quantité : laissée au
-compteur, elle défilait de 0 à 1911 en affichant au passage des années
-fausses — « 1372 », « 1806 » — pendant une seconde.
-
-⚠ **Deux classes** (`.wsec.stat-board`) et non `.stat-board` seul :
-`.wsec{margin:0 0 …}` vit plus haut dans le fichier et, à spécificité égale,
-sa notation raccourcie remettrait `margin-inline` à zéro. Le bandeau resterait
-large de 100vw mais calé à gauche, et pousserait la page de côté. Le même
-piège s'était produit pour de bon sur le site de l'académie.
+⚠ Si l'envie revient, les deux règles qui comptaient : n'y mettre **aucun
+chiffre qui n'est pas repris ailleurs sur la page**, et ne faire **lever au
+survol que les tuiles qui mènent quelque part** — promettre un clic là où il
+n'y en a pas est ce qui rend tout le reste du survol suspect.
 
 ### Le rythme (`band: "pale"`)
 

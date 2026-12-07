@@ -31,20 +31,10 @@ const WORLDS = {
     hero: "assets/club/hero-balls.jpg",
     cta: [{ label: "Réserver un court", type: "login" }],
     sections: [
-      // ⚠⚠ EN TÊTE, et c'est tout l'intérêt. La page s'ouvrait sur 998 px de
-      // prose : le club ne disait nulle part ce qu'il EST. Quatre faits, tous
-      // vérifiables dans « Nos installations » plus bas — ne jamais mettre ici
-      // un chiffre qui n'est pas repris ailleurs sur la page, un bandeau de
-      // chiffres est ce qu'un visiteur retient et répète.
-      // ⚠ Deux tuiles sur quatre MÈNENT quelque part, les deux autres non, et
-      // seules les premières réagissent au survol (voir .sbc-lien). Faire lever
-      // les quatre ferait promettre un clic à une tuile qui n'en a pas.
-      { type: "stats", items: [
-        { v: "1911", l: "Fondé aux Plaines-du-Loup", ico: "balise", ancre: "histoire", compte: false },
-        { v: "12", l: "Courts, du printemps à l'automne", ico: "court", ancre: "installations" },
-        { v: "3", l: "Surfaces : terre battue, dur, synthétique", ico: "raquette" },
-        { v: "4", l: "Courts chauffés sous bulle l'hiver", ico: "bulle" },
-      ] },
+      // Il y avait ici un bandeau de quatre chiffres (1911 · 12 courts ·
+      // 3 surfaces · 4 sous bulle), retiré le 07.12.2026 : les quatre faits
+      // sont déjà dans « Nos installations » et dans la frise, et répétés en
+      // tête ils retardaient simplement l'entrée dans la page.
       { type: "split", anchor: "cotisation", title: "Votre club, toute l'année", photo: "assets/club/club-racket.jpg", body: [
         "Devenez membre du Lausanne-Sports Tennis : jouez librement sur tous les courts extérieurs durant tout l'été, et profitez de conditions avantageuses sur les courts couverts en hiver.",
         "L'adhésion est payante (cotisation annuelle). Elle vous ouvre la réservation en ligne, le club-house et le restaurant, au cœur des Plaines-du-Loup.",
@@ -328,31 +318,6 @@ function sectionHTML(sec) {
         <div class="split-body"><h2>${esc(sec.title)}</h2>
           ${sec.body.map((p) => `<p>${esc(p)}</p>`).join("")}${linkHTML(sec.link)}</div>
       </section>`;
-
-    // ⚠ « compte: false » éteint le compteur. 1911 est une DATE, pas une
-    // quantité : la laisser compter la faisait défiler de 0 à 1911 et afficher
-    // au passage des années fausses (« 1372 », « 1806 ») pendant une seconde.
-    // On ne compte que ce qui se compte.
-    case "stats": {
-      const tuile = (it) => {
-        const m = it.compte === false ? null : /^(\d+)(.*)$/.exec(String(it.v));
-        const chiffre = m
-          ? `<span class="stat-val" data-vers="${m[1]}">${esc(m[1])}</span>${esc(m[2])}`
-          : esc(String(it.v));
-        const corps = `<span class="stat-ico">${ICO_HIST[it.ico] || ""}</span>
-          <b>${chiffre}</b><span>${esc(it.l)}</span>`;
-        // Une tuile qui mène quelque part est un vrai bouton : elle se tabule,
-        // s'annonce au lecteur d'écran et porte la flèche. Les autres sont des
-        // <div> inertes — un curseur en main sur un bloc mort, c'est un mensonge.
-        return it.ancre
-          ? `<button type="button" class="sbc sbc-lien" data-ancre="${esc(it.ancre)}">${corps}
-              <span class="stat-fleche" aria-hidden="true">↓</span></button>`
-          : `<div class="sbc">${corps}</div>`;
-      };
-      return `<section class="wsec stat-board">
-        <div class="stat-board-in"><div class="sb-row">${sec.items.map(tuile).join("")}</div></div>
-      </section>`;
-    }
 
     case "features":
       return `<section class="wsec">${sec.title ? `<h2>${esc(sec.title)}</h2>` : ""}
@@ -934,7 +899,6 @@ function animate() {
   setTimeout(monterFrise, 0);
   setTimeout(monterCarrousels, 0);
   setTimeout(monterResto, 0);
-  setTimeout(animerChiffres, 0);
   for (const el of [$("hero-content"), $("world-main")]) {
     el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in");
   }
@@ -1069,8 +1033,6 @@ document.addEventListener("click", (e) => {
     carte.replaceWith(cadre);
     return;
   }
-  const ancre = e.target.closest("[data-ancre]");
-  if (ancre) { allerAAncre(ancre.dataset.ancre); return; }
   const goto = e.target.closest("[data-goto]");
   if (goto) {
     const w = goto.dataset.goto, a = goto.dataset.anchor;
@@ -1192,39 +1154,6 @@ let instaRecaler = null;          // le dernier ecouteur de resize, pour le reti
 // marquée au chargement : `data-pret` si la photo est arrivée (elle devient
 // cliquable), `data-vide` sinon (on retire l'image, sans quoi le navigateur
 // peint son icône de fichier cassé, et le sujet attendu reste lisible).
-// ---- Chiffres clés : comptage à l'entrée dans l'écran ----
-// Le chiffre grimpe jusqu'à sa valeur quand la tuile apparaît, UNE seule fois :
-// le compteur se retire de l'observation dès qu'il a joué. C'est le seul
-// mouvement « d'auteur » de la page — il dit « voilà ce qu'est ce club » au
-// moment où on arrive, et il ne se répète jamais.
-// ⚠ Freinage exponentiel en fin de course (1 - (1-p)³) : à vitesse constante
-// le chiffre s'arrête net et on dirait un bug d'affichage.
-// ⚠ prefers-reduced-motion : on pose la valeur finale, sans animation. Un
-// compteur est précisément le genre de mouvement qui gêne.
-function animerChiffres() {
-  const cibles = [...document.querySelectorAll("#world-main .stat-val")];
-  if (!cibles.length) return;
-  const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const obs = new IntersectionObserver((entrees) => {
-    for (const e of entrees) {
-      if (!e.isIntersecting) continue;
-      const el = e.target;
-      obs.unobserve(el);
-      const fin = Number(el.dataset.vers);
-      if (doux || !Number.isFinite(fin) || fin <= 0) { el.textContent = String(fin || 0); continue; }
-      const DUREE = 900, t0 = performance.now();
-      el.textContent = "0";
-      const pas = (t) => {
-        const p = Math.min((t - t0) / DUREE, 1);
-        el.textContent = String(Math.round(fin * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(pas);
-      };
-      requestAnimationFrame(pas);
-    }
-  }, { threshold: 0.4 });
-  cibles.forEach((c) => obs.observe(c));
-}
-
 function monterResto() {
   const mos = document.querySelector("#world-main .rp-mosaique");
   if (!mos || mos.dataset.monte) return;
