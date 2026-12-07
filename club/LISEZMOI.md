@@ -567,16 +567,35 @@ redevient une rayure. ⚠ Le fond déborde, le **contenu reste dans le
 conteneur** (`.band-pale > *`) : sans cette règle le texte irait d'un bord à
 l'autre de l'écran et ne s'alignerait plus avec les sections voisines.
 
-### La carte d'accès
+### La carte d'accès, et comment venir (carte visible depuis le 07.12.2026)
 
-⚠⚠ **L'`<iframe>` OpenStreetMap ne se charge QU'AU CLIC.** Posée d'emblée,
-elle contacterait un tiers à l'ouverture de la page pour tout le monde, y
-compris ceux qui ne descendront jamais jusque-là. On montre d'abord un aperçu
-dessiné par nous. Vérifié : **zéro `<iframe>` dans la page avant le clic.**
+La carte OpenStreetMap se cachait derrière un bouton « Afficher le plan », pour
+ne contacter un tiers que sur demande. L'intention était bonne, le résultat
+non : **personne ne clique sur un rectangle bleu pour savoir où est un club de
+tennis** — la section paraissait simplement cassée. L'`<iframe>` est donc posée
+directement.
+
+⚠ **`loading="lazy"` garde l'essentiel de la prudence et ne doit pas être
+retiré** : rien n'est demandé à OpenStreetMap tant qu'on n'est pas descendu
+jusqu'à la section. Qui ne lit que le haut de la page ne déclenche aucune
+requête. ⚠ `referrerpolicy="no-referrer"` de même : sans lui, chaque
+chargement dirait à OpenStreetMap depuis quelle page il est appelé.
+
 ⚠ Les coordonnées (46.5336098, 6.6258560) viennent de Nominatim pour « Route
 des Plaines-du-Loup 7 » — ne pas les deviner, une carte fausse de 300 m envoie
-les gens au mauvais bout du stade. ⚠ `.acces-cadre` reprend le `min-height` de
-l'aperçu : sinon la page se replie d'un coup au moment où la carte apparaît.
+les gens au mauvais bout du stade. ⚠ `.acces-cadre` porte `min-height` **et**
+`flex:1` : sans le premier, un `<iframe>` dont le contenu n'est pas encore
+chargé retombe à la hauteur par défaut de 150 px et la carte paraît écrasée ;
+sans le second, elle ne suit pas la hauteur de la carte d'adresse en face.
+
+**Comment venir** (`sec.acces`, `.acces-modes`) : une carte dit OÙ, elle ne dit
+pas COMMENT. Trois colonnes sous la carte — voiture, bus, vélo — avec la sortie
+d'autoroute, les lignes tl et les arceaux. ⚠ « Parking payant » est une
+**étiquette** (`.acces-tag`) et pas un mot au milieu d'une phrase : c'est la
+seule information du bloc qui coûte de l'argent à qui la rate. ⚠ Les trois
+icônes (`ICO_ACCES`) reprennent la grille 24, l'épaisseur 1.6 et les bouts
+arrondis de `ICO_HIST` — deux familles de dessin dans une même page se voient
+tout de suite, même sans savoir dire pourquoi.
 
 ### ⚠⚠ Le piège qui a coûté le plus de temps : les échappements de regex
 

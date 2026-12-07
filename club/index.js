@@ -152,7 +152,18 @@ const WORLDS = {
         ] },
       { type: "contact", anchor: "contact", band: "pale", title: "Contact & accès",
         lines: ["Lausanne-Sports Tennis", "Stade de la Pontaise", "Route des Plaines-du-Loup 7", "1018 Lausanne"],
-        phone: "+41 21 646 13 50", contact: "Club — Contact", hours: "Secrétariat : lun–ven, 9h00–12h00 & 13h00–17h00" },
+        phone: "+41 21 646 13 50", contact: "Club — Contact", hours: "Secrétariat : lun–ven, 9h00–12h00 & 13h00–17h00",
+        // ⚠ « Payant » est une étiquette à part et pas un mot au milieu d'une
+        // phrase : c'est la seule information de ce bloc qui coûte de l'argent
+        // à qui l'ignore, et noyée dans le texte elle se saute.
+        acces: [
+          { ico: "voiture", t: "En voiture", tag: "Parking payant",
+            d: "Autoroute A9, sortie 9 Lausanne-Blécherette. Parking du Stade Olympique de la Pontaise, paiement aux horodateurs." },
+          { ico: "bus", t: "En bus",
+            d: "Lignes tl 1 et 20, arrêt Stade Olympique." },
+          { ico: "velo", t: "À vélo",
+            d: "Route des Plaines-du-Loup. Arceaux disponibles devant le stade." },
+        ] },
     ],
   },
 
@@ -222,11 +233,26 @@ function linkHTML(link) {
 // pastille active les recolore sans règle supplémentaire.
 // ⚠ Jamais d'emoji ici : le rendu change d'un système à l'autre et la ligne
 // perdrait son unité au premier Windows venu.
-// Repère de carte, au trait, même grille 24 et même épaisseur que ICO_HIST.
-const ICO_PIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M12 21.5s7-6.2 7-11.3A7 7 0 0 0 5 10.2c0 5.1 7 11.3 7 11.3Z"/>
-  <circle cx="12" cy="10" r="2.6"/></svg>`;
+// Les trois façons de venir au club. Même grille 24, même épaisseur et même
+// jeu de bouts arrondis que ICO_HIST : trois familles de dessin dans une même
+// page se voient tout de suite, même sans savoir dire pourquoi.
+const ICO_ACCES = (() => {
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return {
+    voiture: svg(`<path d="M4.5 16.5v2.1a.9.9 0 0 1-.9.9H2.9a.9.9 0 0 1-.9-.9v-2.1"/>
+      <path d="M22 16.5v2.1a.9.9 0 0 1-.9.9h-.7a.9.9 0 0 1-.9-.9v-2.1"/>
+      <path d="M2 16.5v-3.1l2-4.7A2 2 0 0 1 5.8 7.5h12.4a2 2 0 0 1 1.8 1.2l2 4.7v3.1z"/>
+      <path d="M4 13.4h16"/><circle cx="6.8" cy="15.6" r=".9"/><circle cx="17.2" cy="15.6" r=".9"/>`),
+    bus: svg(`<rect x="3.5" y="3.5" width="17" height="13.5" rx="2.2"/>
+      <path d="M3.5 11h17"/><path d="M8 3.5v7.5"/><path d="M16 3.5v7.5"/>
+      <circle cx="7.6" cy="14.2" r=".9"/><circle cx="16.4" cy="14.2" r=".9"/>
+      <path d="M6.5 17v2.2"/><path d="M17.5 17v2.2"/>`),
+    velo: svg(`<circle cx="5.6" cy="16.4" r="3.6"/><circle cx="18.4" cy="16.4" r="3.6"/>
+      <path d="M8.6 16.4h4.1l3.1-7.2"/><path d="M9.6 9.2h4.6"/>
+      <path d="M12.7 16.4 9.6 9.2"/><path d="M15.2 9.2h2.6"/>`),
+  };
+})();
 
 const ICO_HIST = (() => {
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -468,12 +494,15 @@ function sectionHTML(sec) {
         ${sec.honor ? `<p class="wsec-note">Membres d'honneur : ${sec.honor.map(esc).join(" · ")}</p>` : ""}</section>`;
     }
 
-    // ⚠⚠ LA CARTE NE SE CHARGE QU'AU CLIC. Un <iframe> OpenStreetMap posé
-    // d'emblée contacte un tiers dès l'ouverture de la page, pour tout le
-    // monde, y compris ceux qui ne descendront jamais jusqu'ici. On montre
-    // d'abord un aperçu dessiné à la main ; la carte arrive quand on la
-    // demande. C'est aussi ce qui la rend interactive : le premier clic fait
-    // quelque chose de visible.
+    // ⚠ LA CARTE EST VISIBLE D'EMBLÉE (07.12.2026). Elle se cachait derrière
+    // un bouton « Afficher le plan » pour ne contacter OpenStreetMap que sur
+    // demande — mais personne ne clique sur un rectangle bleu pour savoir où
+    // est un club de tennis : la carte paraissait simplement cassée.
+    // ⚠ `loading="lazy"` garde l'essentiel de cette prudence : rien n'est
+    // demandé à OpenStreetMap tant qu'on n'est pas descendu jusqu'ici, donc
+    // pas un octet pour qui ne lit que le haut de la page. Ne pas le retirer.
+    // ⚠ `referrerpolicy="no-referrer"` : sans lui, chaque chargement dirait à
+    // OpenStreetMap depuis quelle page il est appelé.
     // ⚠ Coordonnées relevées sur Nominatim pour « Route des Plaines-du-Loup 7,
     // 1018 Lausanne » — ne pas les deviner, une carte fausse de 300 m envoie
     // les gens au mauvais bout du stade.
@@ -489,14 +518,19 @@ function sectionHTML(sec) {
             ${sec.hours ? `<p class="muted">${esc(sec.hours)}</p>` : ""}
             <button class="btn-cta" data-contact="${esc(sec.contact || sec.title)}">Nous écrire</button></div>
           <div class="acces">
-            <button type="button" class="acces-apercu" data-carte="${esc(osm)}">
-              <span class="acces-pin" aria-hidden="true">${ICO_PIN}</span>
-              <b>Afficher le plan</b>
-              <span class="acces-note">Carte chargée depuis OpenStreetMap, seulement si vous la demandez</span>
-            </button>
+            <iframe class="acces-cadre" src="${esc(osm)}" loading="lazy"
+              title="Plan d'accès au Lausanne-Sports Tennis"
+              referrerpolicy="no-referrer"></iframe>
             <a class="btn-cta acces-itineraire" href="${esc(itineraire)}" target="_blank" rel="noopener">Itinéraire</a>
           </div>
-        </div></section>`;
+        </div>
+        ${(sec.acces || []).length ? `<ul class="acces-modes">${sec.acces.map((m) => `
+          <li class="acces-mode">
+            <span class="acces-mode-ico" aria-hidden="true">${ICO_ACCES[m.ico] || ""}</span>
+            <h3>${esc(m.t)}${m.tag ? ` <span class="acces-tag">${esc(m.tag)}</span>` : ""}</h3>
+            <p>${esc(m.d)}</p>
+          </li>`).join("")}</ul>` : ""}
+        </section>`;
     }
 
     case "rich":
@@ -1020,19 +1054,6 @@ document.addEventListener("click", (e) => {
   // Ici on est déjà au bon endroit : on descend, c'est tout. Passer par
   // data-goto ferait un renderWorld complet pour un simple défilement, et la
   // section visée serait reconstruite sous les pieds de la personne.
-  // La carte remplace son propre aperçu : rien d'autre ne bouge sur la page,
-  // et un second clic est impossible puisque le bouton n'existe plus.
-  const carte = e.target.closest("[data-carte]");
-  if (carte) {
-    const cadre = document.createElement("iframe");
-    cadre.className = "acces-cadre";
-    cadre.src = carte.dataset.carte;
-    cadre.loading = "lazy";
-    cadre.title = "Plan d'accès au Lausanne-Sports Tennis";
-    cadre.setAttribute("referrerpolicy", "no-referrer");
-    carte.replaceWith(cadre);
-    return;
-  }
   const goto = e.target.closest("[data-goto]");
   if (goto) {
     const w = goto.dataset.goto, a = goto.dataset.anchor;
