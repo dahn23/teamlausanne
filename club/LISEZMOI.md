@@ -286,6 +286,17 @@ alpha d'un `rgba()` est **fausse** : il faut composer la couleur sur son fond
 avant de calculer, sinon tout paraît à 8,9:1.
 ## L'agenda en cartes (02.12.2026)
 
+> **Typographie reprise sur l'académie le 07.12.2026.** Deux écarts, tous deux
+> visibles d'un coup d'œil : la date était en **italique** — le seul italique
+> de la page, hérité de l'ancienne identité en Arial Black — et l'intitulé
+> n'avait pas de `font-family`, donc retombait sur **Acumin**, la police du
+> corps de texte. L'agenda était le seul bloc de la page dont les titres
+> n'étaient pas dans la police des titres. La date suit maintenant les mesures
+> d'`.eyebrow` (capitales droites, .74rem, interlettrage .12em) et l'intitulé
+> est en **Circe 700**, comme `.feature-h` juste au-dessus et comme tous les
+> titres de carte de l'académie (`.formula h3`, `.stg-pub-body h3`,
+> `.path-name`). ⚠ Ne pas remettre d'italique : la charte n'en prévoit pas.
+
 Sept bandeaux pleine largeur portant chacun une barre bleue à gauche sont
 devenus une grille de cartes, sur le modèle des cartes numérotées du site de
 l'académie : la **date prend la place du numéro**, puis l'intitulé, puis la
