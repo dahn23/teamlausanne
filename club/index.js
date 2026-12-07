@@ -52,14 +52,19 @@ const WORLDS = {
         photos: ["assets/webflow/tennis-day.webp", "assets/webflow/prog-club.webp",
           "assets/webflow/coaching-technique.jpg", "assets/webflow/physical-training.jpg",
           "assets/webflow/stage-development.webp", "assets/webflow/cta-young.jpg"] },
+      // ⚠ L'agenda est tenu À LA MAIN : rien ici ne vient d'une base, et rien
+      // ne disparaît tout seul une fois la date passée. Le relire à chaque
+      // saison — un agenda qui annonce encore l'Apéro d'ouverture du 2 mai en
+      // décembre fait plus de mal que pas d'agenda du tout.
+      // ⚠ Les dates sont écrites EN TOUTES LETTRES et dans l'ordre : ce sont
+      // des étiquettes, pas des dates calculées, donc l'ordre du tableau EST
+      // l'ordre d'affichage.
       { type: "agenda", anchor: "agenda", band: "pale", title: "Agenda du club", items: [
-        { date: "2 mai", title: "Apéro d'ouverture", detail: "& 1ʳᵉ rencontre de LNB" },
-        { date: "5 juin", title: "Buffet canadien", detail: "Joue avec la LNB !" },
-        { date: "28 juil. – 2 août", title: "Short Set Open", detail: "" },
-        { date: "23 – 30 août", title: "Lausanne Open", detail: "" },
-        { date: "Fin septembre", title: "Tournoi interne", detail: "" },
-        { date: "Fin septembre", title: "Assemblée générale", detail: "" },
-        { date: "À venir", title: "Repas de soutien", detail: "" },
+        { date: "16 décembre", title: "Noël de l'École de tennis", detail: "" },
+        { date: "8 – 12 février", title: "Camp de février", detail: "Vacances scolaires" },
+        { date: "30 mars – 2 avril", title: "Camp de Pâques", detail: "1ʳᵉ semaine" },
+        { date: "5 – 9 avril", title: "Camp de Pâques", detail: "2ᵉ semaine" },
+        { date: "21 – 29 août", title: "Lausanne Open 2027", detail: "ITF M25" },
       ] },
       // ⚠ `an` est l'année qui POSITIONNE la pastille sur l'axe du siècle ;
       // `label` est ce qui s'affiche. Les deux diffèrent pour l'âge d'or, qui
