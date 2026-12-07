@@ -670,6 +670,67 @@ puis `b`) = correct, une seule (`\b`) = caractère de contrôle.
 Donc : pour tout code contenant des échappements de regex, **écrire le script
 de modification avec l'outil d'édition de fichier**, jamais par heredoc.
 
+## Le menu « Club » : le panneau de l'académie, porté ici (07.12.2026)
+
+Le déroulant du club était resté celui d'avant : cinq liens à plat, en Acumin
+400, sans sous-titres. L'académie, elle, avait remplacé le sien par un panneau
+à colonnes titrées. Les deux barres se ressemblaient de loin et ne se
+ressemblaient plus de près.
+
+**Ce qui a été porté, à l'identique** : les classes (`.sw-menu`, `.swm-cols`,
+`.swm-col`, `.swm-h`, `.swm-l`, `.swm-n`, `.swm-a`), les tailles et les
+graisses (chapeau de colonne 700 / .7rem / .09em en capitales, nom 600 /
+.95rem, annotation 400 / .75rem en gris), le chrome du panneau (rayon 16,
+ombre `0 18px 44px`, rembourrage 18/20), la **pastille scindée** (le nom
+ramène en haut du club, le chevron ouvre) et la feuille plein écran au
+téléphone.
+
+**Trois choses changent vraiment, pas seulement l'habillage :**
+
+1. **Ça s'ouvre au CLIC, plus au survol.** Au survol, le panneau se refermait
+   dès que la souris en sortait ; et comme la règle était
+   `:hover, :focus-within`, après un clic sur une entrée le bouton gardait le
+   focus et le menu restait posé sur la page qu'on venait de demander. Un clic
+   ouvre, un deuxième ferme, Échap ferme, un clic ailleurs ferme.
+2. **Il existe enfin sur téléphone.** L'ancienne feuille de style finissait par
+   `@media (max-width:760px){.sw-menu{display:none}}` : sur un mobile, il n'y
+   avait **aucun** menu — ni déroulant, ni tiroir, rien. Seules les deux
+   pilules d'action restaient. C'est maintenant une feuille plein écran avec sa
+   croix.
+3. **Huit entrées au lieu de cinq**, en trois colonnes : « Jouer ici »
+   (Devenir membre · Réserver un court · Nos installations), « La vie du club »
+   (Agenda · Restaurant · Le comité), « Le club » (Notre histoire ·
+   Contact & accès). Les six ancres ont été vérifiées sur la page rendue.
+
+### ⚠⚠ Le bloc vit maintenant en DOUBLE
+`site/style.css` et `club/style.css` portent le même bloc, sous les mêmes noms
+de classe. **Si l'un bouge, l'autre doit suivre** — sinon les deux barres
+divergent sans que rien ne le signale, et c'est exactement ce qui s'était passé
+ici. Les deux dossiers sont publiés séparément : pas de feuille commune
+possible, le club ne sert pas `style.css` de la racine.
+
+### ⚠ Le seul écart assumé : `left:0` et non `left:50%`
+Sur l'académie le panneau est **centré** sous sa pastille. Ici il est accroché
+au **bord gauche** de la pastille. Pourquoi : « Team Lausanne Academy » est une
+pastille large au milieu d'une rangée de quatre ; « Club » est une pastille
+étroite, première d'une rangée de trois que la barre pousse vers la gauche (les
+deux boutons d'action occupent toute la droite). Mesuré à 1280 px, son bord
+gauche est à **283 px** — un panneau de 660 px centré dessous commencerait à
+**6 px** du bord de l'écran, et cent pixels de fenêtre en moins le faisaient
+sortir à gauche, rogné sans un mot. Vérifié sans débordement à 1280, 1001, 900
+et 770 px.
+
+### ⚠ Deux pièges de la pastille scindée
+- Le chevron est **à l'intérieur** de `.sw[data-world="club"]`, et la dernière
+  branche de l'écouteur de clic renvoie toute pastille `.sw` vers
+  `location.hash`. Le traitement du menu doit donc rester **en tête** de
+  l'écouteur, avec son `return` : sans lui, ouvrir le menu rechargerait le
+  monde sous le panneau qui s'ouvre.
+- `.sw.sw-split` met son rembourrage à **0** (c'est l'enveloppe qui porte le
+  fond et l'arrondi) et le bloc 760 px pose une taille de texte **en dur** sur
+  `.sw-part`. Les deux doivent donc être repris dans le bloc 360 px, sinon
+  « Club » reste en .85rem pendant que ses deux voisines descendent à .76rem.
+
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire

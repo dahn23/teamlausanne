@@ -1855,18 +1855,105 @@ body[data-world="tournoi"]{--scrim:rgba(6,12,45,.68)}
 .sw:hover{background:#f1f3f9;color:var(--ink)}
 .sw.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 body[data-world="academie"] .sw.active{color:var(--fluo-ink)}
-/* Menus rapides au survol des mondes */
+/* ---- Le panneau des sections du club ---- */
+/* Repris de la barre de l'académie (site/style.css, bloc « .sw-menu / .swm-* »)
+   avec les mêmes noms de classe, les mêmes tailles et les mêmes graisses : on
+   passe d'un site à l'autre et c'est le même menu.
+   ⚠⚠ Les deux feuilles portent désormais ce bloc en double. Si l'une change,
+   l'AUTRE doit suivre — sinon les deux barres divergent sans que rien ne le
+   signale, et c'est exactement ce qui était arrivé ici : le club était resté
+   sur l'ancien déroulant à plat, en Acumin 400, sans annotations.
+   Ce qu'il remplace : un déroulant de cinq liens qui tombait au SURVOL — il se
+   refermait dès que la souris en sortait — et qui était `display:none` sous
+   760 px, donc INEXISTANT sur téléphone. Désormais trois colonnes titrées,
+   ouvertes au CLIC, et plein écran au téléphone. */
 .sw-wrap{position:relative;display:flex}
-.sw-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(8px);
-  background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px rgba(20,26,46,.18);
-  padding:6px;min-width:190px;display:flex;flex-direction:column;
-  opacity:0;visibility:hidden;transition:opacity .16s ease,transform .16s ease;z-index:40}
-.sw-menu::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
-.sw-wrap:hover .sw-menu,.sw-wrap:focus-within .sw-menu{opacity:1;visibility:visible;transform:translateX(-50%) translateY(4px)}
-.sw-menu a{padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;
-  font-size:.92rem;font-weight:400;cursor:pointer;white-space:nowrap;text-transform:none;font-style:normal}
-.sw-menu a:hover{background:#eef1f7;color:var(--blue-ink)}
-@media (max-width:760px){.sw-menu{display:none}}
+/* Bouton scindé : le nom ramène en haut du club, le chevron ouvre les
+   sections. La pastille garde son aspect d'un seul tenant — l'enveloppe porte
+   le fond et l'arrondi, les deux moitiés ne portent que leur zone de clic. */
+.sw.sw-split{padding:0;display:inline-flex;align-items:stretch;overflow:hidden}
+.sw.sw-split:hover{background:transparent}
+.sw.sw-split.active:hover{background:var(--accent)}
+.sw-part,.sw-chev{background:transparent;border:0;margin:0;color:inherit;font:inherit;
+  font-weight:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.sw-part{padding:9px 14px 9px 18px}
+.sw-chev{padding:0 13px;position:relative}
+/* Le trait qui sépare les deux moitiés : assez discret pour ne pas casser la
+   pastille, assez visible pour annoncer qu'il y a deux gestes. */
+.sw-chev::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;
+  background:currentColor;opacity:.28}
+.sw-part:hover,.sw-chev:hover{background:rgba(20,26,46,.07)}
+.sw.sw-split.active .sw-part:hover,.sw.sw-split.active .sw-chev:hover{background:rgba(0,0,0,.12)}
+.sw-chev svg{transition:transform .18s ease}
+.sw-wrap.open .sw-chev svg{transform:rotate(180deg)}
+
+/* ⚠ SEUL écart assumé avec l'académie : le panneau est accroché au BORD GAUCHE
+   de la pastille (`left:0`) et non centré sous elle. Là-bas « Team Lausanne
+   Academy » est une pastille large, au milieu d'une rangée de quatre : un
+   panneau centré tombe bien. Ici « Club » est une pastille étroite, première
+   d'une rangée de trois que la barre pousse vers la gauche (les deux boutons
+   d'action prennent toute la droite) — mesuré à 1280 px, son bord gauche est à
+   283 px, et un panneau de 660 px centré dessous commencerait à 6 px du bord.
+   Cent pixels de moins et il sortait de l'écran à gauche, rogné sans un mot. */
+.sw-menu{position:absolute;top:100%;left:0;transform:translateY(-4px);
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 18px 44px rgba(20,26,46,.18);padding:18px 20px;
+  width:min(94vw,660px);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .16s ease,transform .16s ease;z-index:40}
+.sw-wrap.open .sw-menu{opacity:1;visibility:visible;pointer-events:auto;
+  transform:translateY(8px)}
+.swm-tete{display:none}
+.swm-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px;align-items:start}
+/* Entre les deux : trois colonnes tiendraient mal, et un panneau de 660 px
+   centré sur une pastille qui n'est pas exactement au milieu de la fenêtre
+   dépasserait le bord. Deux colonnes, panneau plus étroit. */
+@media (min-width:761px) and (max-width:1000px){
+  .sw-menu{width:min(92vw,470px)}
+  .swm-cols{grid-template-columns:repeat(2,1fr)}
+}
+.swm-col{display:flex;flex-direction:column;gap:1px;min-width:0}
+.swm-h{margin:0 0 7px;padding:0 10px;font-size:.7rem;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+/* Un lien et un bouton dans la même colonne : la mise en forme est portée par
+   une classe commune, sinon le bouton hériterait de la police du navigateur. */
+.swm-l{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:10px;
+  background:transparent;border:0;margin:0;text-align:left;text-decoration:none;
+  color:var(--ink);font:inherit;cursor:pointer;width:100%}
+.swm-l:hover,.swm-l:focus-visible{background:#eef1f7}
+.swm-l:hover .swm-n{color:var(--blue-ink)}
+.swm-n{font-size:.95rem;font-weight:600;line-height:1.25;text-transform:none;font-style:normal}
+.swm-a{font-size:.75rem;font-weight:400;color:var(--muted);line-height:1.25;
+  text-transform:none;font-style:normal}
+/* Téléphone : le panneau devient une feuille plein écran. Un déroulant posé
+   sous une pastille y serait plus large que l'écran et illisible. */
+@media (max-width:760px){
+  .sw-menu{position:fixed;inset:0;left:0;top:0;width:auto;
+    border:0;border-radius:0;box-shadow:none;padding:0;
+    transform:translateY(10px);overflow-y:auto;overscroll-behavior:contain;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .sw-wrap.open .sw-menu{transform:none}
+  .swm-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    position:sticky;top:0;background:#fff;z-index:1;
+    padding:14px 16px;border-bottom:1px solid var(--line);
+    font-weight:700;font-size:1rem}
+  .swm-x{width:44px;height:44px;flex:0 0 auto;border:1px solid var(--line);
+    border-radius:999px;background:#fff;color:var(--ink);font-size:1rem;cursor:pointer}
+  .swm-cols{grid-template-columns:1fr;gap:0;padding:6px 10px 0}
+  .swm-h{padding:14px 10px 6px}
+  .swm-col{border-bottom:1px solid var(--line);padding-bottom:8px}
+  .swm-col:last-child{border-bottom:0}
+  .swm-l{min-height:44px;padding:10px;justify-content:center}
+  /* La barre est collante avec son propre z-index : la feuille, bien que
+     fixée, reste enfermée dans ce calque. On le soulève le temps de
+     l'ouverture pour qu'elle passe devant le contenu de la page. */
+  body.menu-ouvert .nav{z-index:100}
+  /* Les deux moitiés de la pastille restent deux cibles du doigt distinctes :
+     44 px de haut, et de quoi viser le chevron sans toucher le nom. */
+  .sw-part{padding:0 12px 0 15px;min-height:44px;font-size:.85rem}
+  .sw-chev{padding:0 15px;min-height:44px}
+  body.menu-ouvert{overflow:hidden}
+}
 /* Sections Business / Club ajoutées */
 .wsec-sub{color:var(--muted);margin:-6px 0 16px;font-size:1rem}
 .wsec-sub a{color:var(--blue-ink);font-weight:700}
@@ -2469,6 +2556,12 @@ body[data-world="academie"] .eyebrow::before{background:var(--fluo-d)}
   /* Les trois mondes passaient eux aussi à deux lignes à 320 px. */
   .switcher{gap:4px}
   .sw{padding:6px 9px;font-size:.76rem}
+  /* ⚠ La pastille scindée ne suit PAS `.sw{padding}` (elle est à 0, l'enveloppe
+     ne porte que le fond) et le bloc 760 px lui a posé une taille de texte en
+     dur : sans ces deux lignes, « Club » reste en .85rem pendant que ses deux
+     voisines descendent à .76rem. Le chevron garde une cible confortable. */
+  .sw-part{padding:0 9px 0 12px;font-size:.76rem}
+  .sw-chev{padding:0 11px}
   .btn-cta-nav{font-size:.72rem;padding:4px 4px 4px 10px;gap:6px}
   .btn-cta-nav::after{width:22px;height:22px;font-size:.72rem}
   .btn-cta-nav::before{right:4px;width:22px;height:22px;margin-top:-11px}

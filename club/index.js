@@ -1081,7 +1081,56 @@ document.addEventListener("change", (e) => {
   if (p) { p.textContent = "Cotisation choisie : " + r.value; p.hidden = false; }
 });
 
+// ---- Le panneau des sections du club ----
+// Repris de la barre de l'académie, mot pour mot. Il s'ouvre au CLIC et jamais
+// au survol : au survol, le panneau se refermait dès que la souris en sortait,
+// et après un clic sur une entrée le bouton gardait le focus (`:focus-within`)
+// — la souris n'ayant pas bougé, le déroulant restait posé sur la page qu'on
+// venait de demander. Au clic il n'y a rien à deviner : un clic ouvre, un
+// deuxième ferme, Échap ferme, un clic ailleurs ferme.
+function swFermer() {
+  document.querySelectorAll(".sw-wrap.open").forEach((w) => {
+    w.classList.remove("open");
+    w.querySelector("[data-menu-ouvrir]")?.setAttribute("aria-expanded", "false");
+  });
+  document.body.classList.remove("menu-ouvert");
+}
+function swOuvrir(wrap) {
+  wrap.classList.add("open");
+  wrap.querySelector("[data-menu-ouvrir]")?.setAttribute("aria-expanded", "true");
+  // Au téléphone le panneau est une feuille plein écran : la page derrière ne
+  // doit pas défiler sous le doigt (`body.menu-ouvert{overflow:hidden}`).
+  document.body.classList.add("menu-ouvert");
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const wrap = document.querySelector(".sw-wrap.open");
+  if (!wrap) return;
+  const bouton = wrap.querySelector("[data-menu-ouvrir]");
+  swFermer();
+  bouton?.focus();
+});
+
 document.addEventListener("click", (e) => {
+  // ⚠⚠ Ce bloc doit rester EN TÊTE de l'écouteur. Le chevron vit à l'intérieur
+  // de `.sw[data-world="club"]`, et la toute dernière branche d'ici renvoie
+  // toute pastille `.sw` vers `location.hash` : sans le `return` ci-dessous,
+  // ouvrir le menu rechargerait le monde sous le panneau qui s'ouvre.
+  if (e.target.closest("[data-menu-fermer]")) { swFermer(); return; }
+  const chev = e.target.closest("[data-menu-ouvrir]");
+  if (chev) {
+    const wrap = chev.closest(".sw-wrap"), ouvert = wrap.classList.contains("open");
+    swFermer();
+    if (!ouvert) swOuvrir(wrap);
+    return;
+  }
+  // Une entrée choisie : on referme, puis on laisse le lien ou le bouton agir.
+  // Pas de `return` ici — la plupart des entrées sont des boutons data-goto,
+  // traités plus bas dans ce même écouteur.
+  if (e.target.closest(".swm-l")) swFermer();
+  // Clic ailleurs que dans la pastille ou son panneau : on referme.
+  if (!e.target.closest(".sw-wrap")) swFermer();
+
   const login = e.target.closest("[data-login]");
   if (login) { memberAction(); return; }
   const contact = e.target.closest("[data-contact]");
