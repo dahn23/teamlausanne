@@ -87,11 +87,21 @@ const WORLDS = {
         { an: 2004, label: "2004", icone: "halle", titre: "La halle couverte",
           texte: "Halle couverte avec deux courts en synthétique." },
       ], note: "Le club a vu passer de grands noms : Thierry Grin (finaliste de Coupe Davis 1992), Marie-Gaïané Mikaelian et Timea Bacsinszky." },
+      // ⚠⚠ LES QUATRE MÈNENT QUELQUE PART, et c'est la condition pour qu'elles
+      // bougent au survol. C'est la règle de toute cette page : une carte qui
+      // se lève sous le curseur promet un clic, et une carte morte qui se lève
+      // rend tous les autres survols de la page suspects. Si une cinquième
+      // installation arrive sans destination, elle reste inerte — ou on lui en
+      // trouve une.
       { type: "features", anchor: "installations", title: "Nos installations", items: [
-        ["12 courts", "8 en terre battue, 2 en dur (halle), 2 en synthétique."],
-        ["Bulle d'hiver", "4 courts en terre battue couverts et chauffés l'hiver."],
-        ["Restaurant", "Restauration et club-house ouverts aux membres et visiteurs."],
-        ["Réservation en ligne", "Réservez votre terrain d'un clic, depuis votre mobile."],
+        { ico: "court", t: "12 courts", d: "8 en terre battue, 2 en dur (halle), 2 en synthétique.",
+          plan: "assets/club/plan-courts.webp", cta: "Voir le plan" },
+        { ico: "bulle", t: "Bulle d'hiver", d: "4 courts en terre battue couverts et chauffés l'hiver.",
+          plan: "assets/club/plan-courts.webp", cta: "Voir les courts" },
+        { ico: "resto", t: "Restaurant", d: "Restauration et club-house ouverts aux membres et visiteurs.",
+          scroll: "resto2", cta: "Horaires & carte" },
+        { ico: "resa", t: "Réservation en ligne", d: "Réservez votre terrain d'un clic, depuis votre mobile.",
+          login: true, cta: "Réserver un court" },
       ]},
       // ⚠ Les fonctions détaillées (vice-président, trésorier, infrastructures,
       // compétition, communication) ont été ramenées à « Membre du comité » :
@@ -293,6 +303,13 @@ const ICO_RESTO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
   <path d="M6 2.5v7a2.5 2.5 0 0 0 5 0v-7"/><path d="M8.5 2.5v7"/><path d="M8.5 12v9.5"/>
   <path d="M18 2.5c-1.6 1.2-2.4 3.2-2.4 5.6 0 1.7.8 2.9 2.4 3.3v10.1"/></svg>`;
 
+// Réservation en ligne : un téléphone et une coche. Même grille 24, même
+// épaisseur 1.6 et mêmes bouts arrondis que ICO_HIST, ICO_ACCES et ICO_RESTO.
+const ICO_RESA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <rect x="6.3" y="2.5" width="11.4" height="19" rx="2.4"/><path d="M10.4 5.2h3.2"/>
+  <path d="M9.1 13.1l2.2 2.2 4.4-4.5"/></svg>`;
+
 // Ouvert ou fermé, maintenant. Rend aussi la phrase à afficher.
 // ⚠ « 00:00 » est minuit de FIN de journée : lu tel quel (0 minute), mardi
 // serait « fermé » dès 07h30. On le traite donc comme 24:00.
@@ -345,11 +362,37 @@ function sectionHTML(sec) {
           ${sec.body.map((p) => `<p>${esc(p)}</p>`).join("")}${linkHTML(sec.link)}</div>
       </section>`;
 
-    case "features":
+    // ⚠ Le visuel de la carte vit sur `.feature-in`, PAS sur `.feature`.
+    // La révélation au défilement pose sur `.feature` un `transition-delay`
+    // échelonné (0, 40, 80, 120 ms) pour que les cartes entrent l'une après
+    // l'autre — et un transition-delay vaut pour TOUTES les transitions de
+    // l'élément, pour toujours. Posé sur `.feature`, le survol de la 4ᵉ carte
+    // aurait attendu 120 ms quand la 1ʳᵉ partait aussitôt. `transition-delay`
+    // ne s'hérite pas : l'enfant est libre, et les deux mouvements cohabitent.
+    case "features": {
+      const ICOS = { court: ICO_HIST.court, bulle: ICO_HIST.bulle, resto: ICO_RESTO, resa: ICO_RESA };
+      const carte = (it) => {
+        const dedans = `<span class="feature-in">
+          <span class="feature-ico" aria-hidden="true">${ICOS[it.ico] || ""}</span>
+          <span class="feature-h">${esc(it.t)}</span>
+          <span class="feature-d">${esc(it.d)}</span>
+          ${it.cta ? `<span class="feature-cta">${esc(it.cta)}<i aria-hidden="true">↗</i></span>` : ""}
+        </span>`;
+        // ⚠ `data-scroll` vise une CLASSE et non une ancre (voir le
+        // gestionnaire de clics) : « resto2 » est la classe de la section du
+        // restaurant. Passer par data-goto redessinerait tout le monde pour un
+        // simple défilement.
+        const quoi = it.plan ? ` data-plan="${esc(it.plan)}"`
+          : it.scroll ? ` data-scroll="${esc(it.scroll)}"`
+          : it.login ? " data-login" : "";
+        return quoi
+          ? `<button type="button" class="feature feature-lien"${quoi}>${dedans}</button>`
+          : `<div class="feature">${dedans}</div>`;
+      };
       return `<section class="wsec">${sec.title ? `<h2>${esc(sec.title)}</h2>` : ""}
-        <div class="feature-grid">${sec.items.map(([h, t]) =>
-          `<div class="feature"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}</div>
+        <div class="feature-grid">${sec.items.map(carte).join("")}</div>
         ${linkHTML(sec.link)}</section>`;
+    }
 
     case "cards":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>

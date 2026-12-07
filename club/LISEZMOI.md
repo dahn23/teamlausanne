@@ -597,6 +597,49 @@ icônes (`ICO_ACCES`) reprennent la grille 24, l'épaisseur 1.6 et les bouts
 arrondis de `ICO_HIST` — deux familles de dessin dans une même page se voient
 tout de suite, même sans savoir dire pourquoi.
 
+## « Nos installations » : quatre cartes vivantes (07.12.2026)
+
+Quatre rectangles muets, sans image et sans geste possible. Elles portent
+maintenant une icône, un appel à l'action, et elles **mènent toutes quelque
+part** :
+
+| Carte | Où elle mène |
+|---|---|
+| 12 courts | `data-plan` → la fenêtre du plan des courts |
+| Bulle d'hiver | `data-plan` → le même plan (il montre les courts couverts) |
+| Restaurant | `data-scroll="resto2"` → la section Restaurant, plus bas |
+| Réservation en ligne | `data-login` → `memberAction()`, comme tous les « Réserver un court » |
+
+⚠⚠ **C'est la condition pour qu'elles bougent au survol.** Une carte qui se
+lève sous le curseur promet un clic ; une carte morte qui se lève rend tous
+les autres survols de la page suspects. C'est la règle de cette page depuis
+l'ancien bandeau de chiffres. Si une cinquième installation arrive sans
+destination, elle reste inerte (`<div class="feature">` au lieu du
+`<button class="feature feature-lien">`) — ou on lui en trouve une.
+
+⚠⚠ **Le visuel de la carte est sur `.feature-in`, et `.feature` ne porte
+rien.** La révélation au défilement pose sur `.feature` un `transition-delay`
+échelonné (0 / 40 / 80 / 120 ms) pour étaler l'entrée des quatre cartes — et un
+`transition-delay` vaut pour **toutes** les transitions de l'élément, pour
+toujours. Posé là, le survol de la 4ᵉ carte aurait attendu 120 ms quand la 1ʳᵉ
+partait aussitôt : les quatre n'auraient pas répondu au même rythme, et ça se
+voit. `transition-delay` **ne s'hérite pas**, donc l'enfant est libre et les
+deux mouvements cohabitent sans se gêner. Vérifié :
+`getComputedStyle(.feature-in).transitionDelay === "0s"`.
+
+⚠ **L'appel à l'action est visible AU REPOS**, le survol ne fait que l'allumer.
+Sur un écran tactile il n'y a pas de survol : une carte dont la seule promesse
+de clic se révèle à la souris n'en fait aucune au téléphone.
+
+Le survol : la carte se lève de 6 px, le rail de gauche passe au vert, un
+liseré vert pousse par le bas (le geste maison, déjà sur les cartes du
+carrousel), la pastille d'icône bascule au vert et la flèche part en diagonale.
+Tout est neutralisé sous `prefers-reduced-motion`.
+
+⚠ Les icônes (`ICO_HIST.court`, `ICO_HIST.bulle`, `ICO_RESTO`, `ICO_RESA`)
+reprennent la grille 24, l'épaisseur 1.6 et les bouts arrondis des autres :
+seule `ICO_RESA` a été dessinée pour l'occasion, le reste existait déjà.
+
 ### ⚠⚠ Le piège qui a coûté le plus de temps : les échappements de regex
 
 Ces fichiers sont souvent modifiés par un petit script Node qui contient le

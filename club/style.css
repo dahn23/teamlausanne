@@ -2024,12 +2024,77 @@ body[data-world="academie"] .hero-logo{filter:drop-shadow(0 4px 16px rgba(0,0,0,
 body[data-world="academie"] .stat{color:var(--fluo-ink)}
 .stat b{display:block;font-size:1.6rem;font-style:italic}
 .stat span{font-size:.82rem;opacity:.9;text-transform:uppercase;letter-spacing:1px}
+/* ===================================================================
+   CARTES « NOS INSTALLATIONS »  (07.12.2026)
+   -------------------------------------------------------------------
+   ⚠⚠ LE VISUEL EST SUR .feature-in, L'ENVELOPPE .feature NE PORTE RIEN.
+   La révélation au défilement pose sur .feature un transition-delay
+   échelonné (0 / 40 / 80 / 120 ms) pour étaler l'entrée des cartes, et
+   un transition-delay vaut pour TOUTES les transitions de l'élément,
+   pour toujours : le survol de la 4ᵉ carte aurait attendu 120 ms quand
+   la 1ʳᵉ partait aussitôt. transition-delay ne s'hérite pas, donc
+   l'enfant est libre et les deux mouvements cohabitent sans se voir.
+   =================================================================== */
 .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.feature{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);
-  border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-.feature h3{margin:0 0 6px;font-size:1.05rem;color:var(--blue-ink);
-  font-style:normal;text-transform:none;letter-spacing:0}
-.feature p{margin:0;color:var(--muted);font-size:.93rem}
+
+/* L'enveloppe : un bouton qui ne ressemble pas à un bouton. */
+.feature{display:block;width:100%;margin:0;padding:0;border:0;background:none;
+  font:inherit;color:inherit;text-align:left}
+.feature-lien{cursor:pointer}
+.feature-lien:focus{outline:none}
+
+.feature-in{position:relative;display:block;height:100%;overflow:hidden;
+  background:var(--card);border:1px solid var(--line);
+  border-left:4px solid var(--accent);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);
+  transition:transform .28s cubic-bezier(.22,.61,.36,1),box-shadow .28s ease,
+    border-left-color .28s ease}
+.feature-lien:hover .feature-in,
+.feature-lien:focus-visible .feature-in{transform:translateY(-6px);
+  box-shadow:0 18px 34px rgba(7,62,181,.18);border-left-color:var(--fluo)}
+.feature-lien:focus-visible .feature-in{outline:3px solid var(--fluo);outline-offset:3px}
+/* Le liseré vert qui pousse par le bas : le geste maison, déjà sur les
+   cartes du carrousel et les lignes de tarif. */
+.feature-in::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0;
+  background:var(--fluo);transition:height .3s cubic-bezier(.4,0,.2,1)}
+.feature-lien:hover .feature-in::after,
+.feature-lien:focus-visible .feature-in::after{height:4px}
+
+/* La pastille d'icône bascule au vert : c'est elle qui donne le « clic »
+   visuel, la carte ne fait que se soulever. */
+.feature-ico{display:flex;align-items:center;justify-content:center;
+  width:40px;height:40px;margin-bottom:12px;border-radius:12px;
+  background:#eef1f7;color:var(--blue);
+  transition:background-color .28s ease,color .28s ease,transform .28s cubic-bezier(.22,.61,.36,1)}
+.feature-ico svg{width:22px;height:22px}
+.feature-lien:hover .feature-ico,
+.feature-lien:focus-visible .feature-ico{background:var(--fluo);color:var(--fluo-ink);
+  transform:translateY(-2px) scale(1.06)}
+
+.feature-h{display:block;margin:0 0 6px;font-family:var(--font-accent);
+  font-weight:700;font-size:1.05rem;color:var(--blue-ink);line-height:1.3}
+.feature-d{display:block;margin:0;color:var(--muted);font-size:.93rem;line-height:1.5}
+
+/* ⚠ L'appel à l'action est VISIBLE AU REPOS, il n'apparaît pas au survol :
+   sur un écran tactile il n'y a pas de survol, et une carte dont la seule
+   promesse de clic se révèle à la souris n'en fait aucune au téléphone. Le
+   survol ne fait que l'allumer. */
+.feature-cta{display:inline-flex;align-items:center;gap:5px;margin-top:12px;
+  font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--blue);transition:color .28s ease}
+.feature-cta i{font-style:normal;font-size:.9rem;
+  transition:transform .28s cubic-bezier(.22,.61,.36,1)}
+.feature-lien:hover .feature-cta,
+.feature-lien:focus-visible .feature-cta{color:var(--blue-ink)}
+.feature-lien:hover .feature-cta i,
+.feature-lien:focus-visible .feature-cta i{transform:translate(3px,-3px)}
+
+@media(prefers-reduced-motion:reduce){
+  .feature-in,.feature-in::after,.feature-ico,.feature-cta,.feature-cta i{transition:none}
+  .feature-lien:hover .feature-in{transform:none}
+  .feature-lien:hover .feature-ico{transform:none}
+  .feature-lien:hover .feature-cta i{transform:none}
+}
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .gphoto{aspect-ratio:16/10;background-size:cover;background-position:center;
   border-radius:var(--radius);box-shadow:var(--shadow)}
