@@ -193,6 +193,40 @@ const WORLDS = {
 // ===================================================================
 //  PAGES DÉTAILLÉES
 // ===================================================================
+// ⚠⚠ LES ÉQUIPES SONT REPRISES DE L'ANCIEN SITE, SANS ANNÉE. La page d'où
+// elles viennent ne dit pas de quelle saison elle parle, alors que les deux
+// cartes du carrousel annoncent « Interclubs 2027 ». Les huit équipes
+// ci-dessous sont donc celles du dernier état connu, et PAS une inscription
+// vérifiée pour 2027 : à confirmer auprès de Dan avant la mise en ligne du
+// site. C'est aussi pourquoi le titre de la section ne porte pas d'année —
+// écrire « Nos équipes 2027 » affirmerait quelque chose que personne n'a
+// vérifié, et une équipe annoncée qui ne joue pas est le genre d'erreur
+// qu'un visiteur repère tout de suite.
+//
+// ⚠ Rien ici ne vient d'une base : même règle que l'agenda, c'est tenu à la
+// main et ça ne se met pas à jour tout seul. À relire chaque saison.
+//
+// ⚠⚠ La liste est SORTIE de DETAILS parce qu'elle est lue à DEUX endroits :
+// la grille « Nos équipes » ET le menu « Quelle équipe ? » du formulaire plus
+// bas. Recopiée, elle aurait dérivé au premier changement — et c'est le menu
+// du formulaire qui serait resté en arrière, donc l'endroit où personne ne
+// regarde. Une liste, deux lectrices (même principe que les compteurs des
+// pastilles de filtre, calculés et non écrits à la main).
+const IC_EQUIPES = [
+  { cle: "messieurs", nom: "Messieurs", equipes: [
+    { court: "LNB", ligue: "Ligue Nationale B", cat: "Actifs" },
+    { court: "LNC", ligue: "Ligue Nationale C", cat: "Actifs" },
+    { court: "1L", ligue: "1ʳᵉ ligue", cat: "Actifs" },
+    { court: "2L", ligue: "2ᵉ ligue", cat: "Actifs" },
+    { court: "3L", ligue: "3ᵉ ligue", cat: "Actifs" },
+  ]},
+  { cle: "dames", nom: "Dames", equipes: [
+    { court: "LNB", ligue: "Ligue Nationale B", cat: "Actifs" },
+    { court: "1L", ligue: "1ʳᵉ ligue", cat: "+30" },
+    { court: "2L", ligue: "2ᵉ ligue", cat: "Actifs" },
+  ]},
+];
+
 const DETAILS = {
   "devenir-membre": {
     world: "club", title: "Devenir membre", subtitle: "Rejoignez le Lausanne-Sports Tennis aux Plaines-du-Loup",
@@ -219,18 +253,9 @@ const DETAILS = {
     ],
   },
 
-  // ⚠⚠ LES ÉQUIPES SONT REPRISES DE L'ANCIEN SITE, SANS ANNÉE. La page d'où
-  // elles viennent ne dit pas de quelle saison elle parle, alors que les deux
-  // cartes du carrousel annoncent « Interclubs 2027 ». Les huit équipes
-  // ci-dessous sont donc celles du dernier état connu, et PAS une inscription
-  // vérifiée pour 2027 : à confirmer auprès de Dan avant la mise en ligne du
-  // site. C'est aussi pourquoi le titre de la section ne porte pas d'année —
-  // écrire « Nos équipes 2027 » affirmerait quelque chose que personne n'a
-  // vérifié, et une équipe annoncée qui ne joue pas est le genre d'erreur
-  // qu'un visiteur repère tout de suite.
-  //
-  // ⚠ Rien ici ne vient d'une base : même règle que l'agenda, c'est tenu à la
-  // main et ça ne se met pas à jour tout seul. À relire chaque saison.
+  // Les équipes elles-mêmes sont dans IC_EQUIPES, plus haut (avec les mises
+  // en garde qui vont avec) : la grille et le formulaire les lisent toutes
+  // les deux.
   interclubs: {
     world: "club", title: "Interclubs",
     subtitle: "Nos équipes aux SwissTennis Rado Interclubs, des actifs de Ligue Nationale à la 3ᵉ ligue",
@@ -243,22 +268,9 @@ const DETAILS = {
 
       { type: "equipes", anchor: "equipes", title: "Nos équipes",
         sub: "Filtrez par catégorie. Les ligues vont de la Ligue Nationale B (le plus haut niveau où le club est engagé) à la 3ᵉ ligue.",
-        groupes: [
-          { cle: "messieurs", nom: "Messieurs", equipes: [
-            { court: "LNB", ligue: "Ligue Nationale B", cat: "Actifs" },
-            { court: "LNC", ligue: "Ligue Nationale C", cat: "Actifs" },
-            { court: "1L", ligue: "1ʳᵉ ligue", cat: "Actifs" },
-            { court: "2L", ligue: "2ᵉ ligue", cat: "Actifs" },
-            { court: "3L", ligue: "3ᵉ ligue", cat: "Actifs" },
-          ]},
-          { cle: "dames", nom: "Dames", equipes: [
-            { court: "LNB", ligue: "Ligue Nationale B", cat: "Actifs" },
-            { court: "1L", ligue: "1ʳᵉ ligue", cat: "+30" },
-            { court: "2L", ligue: "2ᵉ ligue", cat: "Actifs" },
-          ]},
-        ],
+        groupes: IC_EQUIPES,
         note: "Équipes du dernier état connu — l'inscription de la saison à venir est à confirmer auprès du secrétariat.",
-        link: { label: "Rejoindre une équipe", goto: { world: "club", anchor: "contact" } } },
+        link: { label: "Rejoindre une équipe", scroll: "ic-form" } },
 
       // ⚠ Cette section ne dit RIEN des équipes juniors engagées, et c'est
       // volontaire : l'ancien site n'en listait aucune. Elle existe parce que
@@ -270,7 +282,10 @@ const DETAILS = {
       { type: "split", title: "Interclubs juniors", photo: "assets/club/interclubs-juniors.jpg", body: [
         "Les interclubs juniors font jouer les plus jeunes dans le même cadre que les actifs : des rencontres par équipes, le week-end, contre les clubs de la région.",
         "Les équipes engagées pour la saison à venir seront annoncées ici. Pour savoir si votre enfant peut en être, écrivez au secrétariat.",
-      ], link: { label: "Nous écrire", goto: { world: "club", anchor: "contact" } } },
+      ], link: { label: "Demander pour mon enfant", scroll: "ic-form" } },
+
+      { type: "icform", title: "Rejoindre une équipe",
+        lead: "Dites-nous votre niveau et l'équipe qui vous intéresse : le responsable des interclubs vous recontacte. Jouer les interclubs suppose d'être membre du club et de posséder une licence Swiss Tennis — si ce n'est pas encore le cas, dites-le, on vous explique la marche à suivre." },
     ],
   },
 };
@@ -305,6 +320,9 @@ function linkHTML(link) {
   // bouton ne fait alors strictement rien, sans erreur ni message. `goto`
   // redessine l'accueil PUIS descend, donc il marche depuis les deux.
   // Depuis une page détaillée, utiliser goto. Depuis l'accueil, contact.
+  // Et pour descendre vers une section de la MÊME page détaillée (le
+  // formulaire des interclubs), ni l'un ni l'autre : `scroll`, qui ne
+  // redessine rien.
   if (link.goto)
     return `<button class="btn-cta" data-goto="${esc(link.goto.world)}" data-anchor="${esc(link.goto.anchor)}">${esc(link.label)}</button>`;
   const ext = link.href.startsWith("http");
@@ -736,6 +754,72 @@ function sectionHTML(sec) {
           </div>`).join("")}</div>
         ${sec.note ? `<p class="wsec-note">${esc(sec.note)}</p>` : ""}
         ${linkHTML(sec.link)}</section>`;
+    }
+
+    // Demande pour rejoindre une équipe d'interclubs. Même squelette que les
+    // trois autres formulaires du site (.cform / .cf-row / .cf-field) : ce
+    // n'est pas le moment d'inventer un quatrième habillage de champ.
+    //
+    // ⚠ La classe `ic-form` n'est pas décorative : c'est la CIBLE des deux
+    // boutons « Rejoindre une équipe » et « Demander pour mon enfant », qui
+    // passent par `data-scroll` (lequel vise une classe, pas une ancre).
+    // La renommer sans toucher aux deux `scroll:` plus haut rendrait les
+    // boutons muets — sans erreur ni message, comme `data-contact` sur une
+    // page détaillée.
+    //
+    // ⚠⚠ Le menu des équipes est construit depuis IC_EQUIPES, la même liste
+    // que la grille : une équipe retirée là-haut disparaît des deux côtés le
+    // jour même. Ne jamais le recopier à la main — on se retrouverait à
+    // proposer d'intégrer une équipe qui n'existe plus.
+    case "icform": {
+      const opt = (v) => `<option>${esc(v)}</option>`;
+      return `<section class="wsec ic-form">
+        <h2>${esc(sec.title)}</h2>
+        ${sec.lead ? `<p class="muted" style="max-width:680px;margin:-6px 0 22px">${esc(sec.lead)}</p>` : ""}
+        <form id="ic-form" class="cform" style="max-width:720px">
+          <div class="cf-row">
+            <label class="cf-field"><span>Prénom</span><input type="text" id="ic-first" autocomplete="given-name" required /></label>
+            <label class="cf-field"><span>Nom</span><input type="text" id="ic-last" autocomplete="family-name" required /></label>
+          </div>
+          <div class="cf-row">
+            <label class="cf-field"><span>Email</span><input type="email" id="ic-email" autocomplete="email" required /></label>
+            <label class="cf-field"><span>Téléphone</span><input type="tel" id="ic-phone" autocomplete="tel" required /></label>
+          </div>
+          <div class="cf-row">
+            <!-- Le classement est la première chose que demande un capitaine :
+                 il est à côté de l'équipe visée, pas noyé dans le message. -->
+            <label class="cf-field"><span>Classement Swiss Tennis</span>
+              <input type="text" id="ic-rank" placeholder="ex. R6, R3, N4 — ou sans classement" /></label>
+            <label class="cf-field"><span>Équipe qui vous intéresse</span>
+              <select id="ic-team">
+                ${opt("Je ne sais pas encore — conseillez-moi")}
+                ${IC_EQUIPES.map((g) => `<optgroup label="${esc(g.nom)}">${g.equipes.map((e) =>
+                  opt(`${g.nom} — ${e.ligue}${e.cat && e.cat !== "Actifs" ? ` (${e.cat})` : ""}`)).join("")}</optgroup>`).join("")}
+                ${opt("Interclubs juniors")}
+              </select></label>
+          </div>
+          <label class="cf-field"><span>Êtes-vous déjà membre du club ?</span>
+            <select id="ic-member">
+              ${opt("Oui, je suis membre")}
+              ${opt("Non, pas encore")}
+              ${opt("Mon adhésion est en cours")}
+            </select></label>
+          <!-- ⚠ Le maxlength n'est pas de la décoration : la policy
+               cm_insert de contact_messages refuse un message de plus de
+               4 000 caractères, et le refus arriverait APRÈS l'envoi, sous la
+               forme d'un « new row violates row-level security policy » que
+               personne ne peut interpréter. Le navigateur arrête la saisie
+               bien avant (les lignes d'en-tête ajoutées à l'envoi — équipe,
+               classement, téléphone — comptent aussi dans le total). -->
+          <label class="cf-field"><span>Votre parcours, vos disponibilités, vos questions</span>
+            <textarea id="ic-message" rows="4" maxlength="3000" placeholder="Club précédent, dernières saisons jouées, week-ends où vous n'êtes pas là…"></textarea></label>
+          <button type="submit" id="ic-btn">Envoyer ma demande</button>
+          <p id="ic-error" class="error" hidden></p>
+        </form>
+        <div id="ic-done" class="hidden" style="max-width:720px;background:var(--accent-soft);border-radius:16px;padding:24px;text-align:center">
+          <p style="font-size:1.15rem;font-weight:800;color:var(--blue-ink);margin:0 0 6px">Merci, votre demande est envoyée !</p>
+          <p class="muted" style="margin:0">Le responsable des interclubs vous recontacte pour en parler.</p>
+        </div></section>`;
     }
 
     case "formules":
@@ -1337,6 +1421,36 @@ document.addEventListener("submit", async (e) => {
   $("biz-done").classList.remove("hidden");
 });
 
+// Demande pour rejoindre une équipe d'interclubs (page « Interclubs »).
+// Même destination que l'adhésion et le contact business : contact_messages,
+// d'où un déclencheur recopie dans la boîte du secrétariat. Le `source`
+// nomme l'équipe visée — c'est la première information utile, et elle doit se
+// lire dans la liste des messages sans avoir à l'ouvrir.
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "ic-form") return;
+  e.preventDefault();
+  const err = $("ic-error"); err.hidden = true;
+  const btn = $("ic-btn"); btn.disabled = true; btn.textContent = "Envoi…";
+  const v = (id) => $(id).value.trim();
+  const msg = [
+    "Équipe visée : " + $("ic-team").value,
+    "Classement : " + (v("ic-rank") || "(non précisé)"),
+    "Membre du club : " + $("ic-member").value,
+    "Téléphone : " + v("ic-phone"),
+    v("ic-message") ? "\n" + v("ic-message") : "",
+  ].join("\n");
+  const { error } = await sb.from("contact_messages").insert({
+    source: "Interclubs — " + $("ic-team").value,
+    name: v("ic-first") + " " + v("ic-last"),
+    email: v("ic-email"),
+    message: msg,
+  });
+  btn.disabled = false; btn.textContent = "Envoyer ma demande";
+  if (error) { err.textContent = "Erreur : " + error.message; err.hidden = false; return; }
+  $("ic-form").classList.add("hidden");
+  $("ic-done").classList.remove("hidden");
+});
+
 // Demande d'inscription (pages de filière : Compétition, Performance, Club, KidsTennis)
 document.addEventListener("submit", async (e) => {
   if (e.target.id !== "enroll-form") return;
@@ -1358,6 +1472,23 @@ document.addEventListener("submit", async (e) => {
   $("enroll-form").classList.add("hidden");
   $("en-done").classList.remove("hidden");
 });
+
+// Hauteur de la barre du haut, publiée en variable CSS pour que les
+// défilements programmés ne glissent pas la section sous elle (cf.
+// scroll-margin-top sur .wsec).
+// ⚠ Elle n'est PAS constante : 65 px sur un écran large, 111 px sur un
+// téléphone, où la barre passe sur deux rangées. Écrire un nombre en dur,
+// c'était se tromper sur l'un des deux — et c'est le téléphone qui aurait
+// perdu, puisque c'est là que la barre est la plus haute.
+function majHauteurBarre() {
+  const h = document.querySelector("header.nav")?.offsetHeight;
+  if (h) document.documentElement.style.setProperty("--barre-h", h + "px");
+}
+majHauteurBarre();
+window.addEventListener("resize", majHauteurBarre);
+// Les polices de marque arrivent après le script : elles changent la hauteur
+// de la barre, donc on remesure quand elles sont posées.
+document.fonts?.ready.then(majHauteurBarre);
 
 window.addEventListener("hashchange", route);
 route();

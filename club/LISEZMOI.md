@@ -789,12 +789,14 @@ pour arriver sur une page qui ne parle que des actifs. Dès que Dan donne les
 équipes, elles rejoignent « Nos équipes » dans un troisième groupe
 (`cle: "juniors"`) et ce bloc redevient du texte d'introduction.
 
-### ⚠⚠ `goto` et `contact` ne sont PAS interchangeables
+### ⚠⚠ `goto`, `contact` et `scroll` ne sont PAS interchangeables
 `data-contact` appelle `openContact()`, qui fait défiler vers `#contact` — une
 section de la **page d'accueil**. Sur une page détaillée elle n'existe pas : le
 bouton ne fait alors strictement rien, sans erreur ni message. D'où la branche
-`goto` ajoutée à `linkHTML`, qui redessine l'accueil PUIS descend. **Depuis une
-page détaillée, utiliser `goto` ; depuis l'accueil, `contact`.**
+`goto` ajoutée à `linkHTML`, qui redessine l'accueil PUIS descend. Et pour
+descendre vers une section de la **même** page détaillée — le formulaire des
+interclubs — ni l'un ni l'autre : `scroll`, qui ne redessine rien.
+**Depuis l'accueil : `contact`. Vers l'accueil : `goto`. Sur place : `scroll`.**
 
 ### ⚠ Trois pièges de feuille de style, tous déjà connus ici
 - `.ic-filtre` est un `<button>` : la règle générale `button:not(.ghost)…`
@@ -809,9 +811,75 @@ page détaillée, utiliser `goto` ; depuis l'accueil, `contact`.**
   (carré de 14 px ~155, puis pastille ~1794 qui ne remet pas width/height,
   d'où la rustine ~1800). Préfixe `ic-`, et rien à rattraper.
 
+## « Rejoindre une équipe » mène à un formulaire (08.12.2026)
+
+Le bouton descendait vers la section Contact de l'accueil : un bouton d'action
+qui rend une adresse mail. Il ouvre maintenant un formulaire **au bas de la
+page Interclubs** — quatrième formulaire du site, même squelette que les trois
+autres (`.cform` / `.cf-row` / `.cf-field`), même destination
+(`contact_messages`, d'où un déclencheur recopie dans la boîte `info@`).
+
+Ce qu'il demande, et pourquoi : prénom, nom, email, téléphone, **classement
+Swiss Tennis**, **équipe visée**, **déjà membre du club ?**, message libre. Le
+classement et l'équipe sont côte à côte et non noyés dans le message : c'est
+la première chose que demande un capitaine. Le `source` du message nomme
+l'équipe visée, pour qu'elle se lise dans la liste du secrétariat sans
+l'ouvrir.
+
+### ⚠⚠ Le menu des équipes et la grille lisent la MÊME liste
+`IC_EQUIPES` est **sortie de `DETAILS`** pour cela. Recopiée, elle aurait
+dérivé au premier changement — et c'est le menu du formulaire qui serait resté
+en arrière, donc l'endroit où personne ne regarde : on aurait proposé de
+rejoindre une équipe retirée de la page. Une liste, deux lectrices (même
+principe que les compteurs des pastilles de filtre, calculés et non écrits).
+
+### ⚠ `maxlength` sur le message n'est pas de la décoration
+La policy `cm_insert` de `contact_messages` refuse un message de plus de
+**4 000 caractères**, et le refus arrive APRÈS l'envoi, sous la forme d'un
+« new row violates row-level security policy » que personne ne peut
+interpréter. Le `maxlength="3000"` arrête la saisie bien avant — les lignes
+d'en-tête ajoutées à l'envoi (équipe, classement, téléphone) comptent aussi
+dans le total. Vérifié : pire cas 3 122 / 4 000, `source` 51 / 120.
+
+### ⚠ La classe `ic-form` est la CIBLE des deux boutons
+« Rejoindre une équipe » et « Demander pour mon enfant » passent par
+`data-scroll`, **qui vise une classe et pas une ancre**. La renommer sans
+toucher aux deux `scroll:` de `DETAILS` rendrait les boutons muets — sans
+erreur ni message, exactement comme `data-contact` sur une page détaillée.
+
+## ⚠⚠ Chaque ancre du site atterrissait SOUS la barre du haut (08.12.2026)
+
+Trouvé en posant ce bouton, mais le défaut valait pour **tout** le site : la
+barre est `position:sticky`, et aucun `scroll-margin-top` n'existait nulle
+part. Un défilement programmé (`data-scroll`, `data-anchor`, `allerAAncre`)
+alignait donc le haut de la section sur le haut de la fenêtre, c'est-à-dire
+**derrière la barre** : on arrivait sur un formulaire dont on ne voyait pas le
+nom. Corrigé en une règle sur `.wsec` — tous les points d'arrivée du site en
+sont, vérifié. `scroll-margin-top` ne déplace rien à l'écran : elle ne dit que
+l'endroit où un défilement s'arrête.
+
+### ⚠ La hauteur de la barre n'est pas un nombre
+65 px sur un écran large, **111 px sur un téléphone**, où elle passe sur deux
+rangées. Un nombre en dur se serait trompé sur l'un des deux, et c'est le
+téléphone qui aurait perdu — là où la barre est la plus haute. D'où
+`majHauteurBarre()` (index.js), qui la mesure et la publie en `--barre-h`, au
+chargement, au redimensionnement et une fois les polices de marque posées
+(elles changent la hauteur). La feuille de style lit
+`calc(var(--barre-h, 65px) + 16px)`, le repli servant le temps que le script
+tourne.
+
+⚠ Reste une dérive de ~14 px **antérieure** à tout ceci : les sections
+apparaissent en `.reveal` pendant que le défilement court, ce qui déplace un
+peu la cible après l'arrivée. Le titre reste visible ; ce n'était pas le cas
+avant.
+
 Vérifié à 1280 px et à 375 px : aucun débordement, les trois pastilles de
-filtre tiennent sur une ligne, la grille passe à une colonne, et le bouton
-« Rejoindre une équipe » ramène bien sur la section Contact de l'accueil.
+filtre tiennent sur une ligne, la grille et le formulaire passent à une
+colonne, les deux boutons descendent bien au formulaire, et son titre est
+visible sous la barre dans les deux largeurs. L'envoi lui-même n'a **pas** été
+exécuté (il écrirait dans la vraie boîte du secrétariat) : la policy a été
+évaluée à part sur le pire cas, et le chemin est celui, déjà éprouvé, des
+trois autres formulaires.
 
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai

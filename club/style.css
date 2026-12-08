@@ -2187,7 +2187,18 @@ body[data-world="academie"] .stat{color:var(--fluo-ink)}
   border-radius:var(--radius);box-shadow:var(--shadow)}
 
 /* Sections riches par monde */
-.wsec{margin:0 0 var(--sec-sm)}
+/* ⚠ La barre du haut est en position:sticky et fait 65 px : sans cette
+   marge, TOUT défilement programmé (data-scroll, data-anchor, allerAAncre)
+   amenait la section titre compris SOUS la barre — on arrivait sur un
+   formulaire dont on ne voyait pas le nom. Repéré en posant le bouton
+   « Rejoindre une équipe » (08.12.2026), mais le défaut valait pour CHAQUE
+   ancre du site. scroll-margin-top ne déplace rien à l'écran : elle ne dit
+   que l'endroit où un défilement s'arrête.
+   ⚠ --barre-h est MESURÉE par majHauteurBarre() (index.js) et remise à jour
+   au redimensionnement : la barre fait 65 px sur un écran large et 111 px sur
+   un téléphone, où elle passe sur deux rangées. Le repli 65px sert le temps
+   que le script tourne. */
+.wsec{margin:0 0 var(--sec-sm);scroll-margin-top:calc(var(--barre-h, 65px) + 16px)}
 .wsec:last-child{margin-bottom:0}
 .wsec>h2{font-size:1.7rem;color:var(--blue-ink);margin:0 0 18px}
 .wsec-note{color:var(--muted);font-style:italic;font-size:.92rem;margin:14px 0 0}
