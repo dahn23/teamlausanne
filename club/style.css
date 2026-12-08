@@ -5740,7 +5740,7 @@ button{border-radius:10px;font-weight:650;letter-spacing:-.005em;
    ⚠ C'est bien la liste d'exclusion qu'il faut allonger, pas une règle posée
    plus bas : ce sélecteur pèse (0,4,1) et écrase `.swm-l{box-shadow:none}`
    quelle que soit sa position dans le fichier. */
-button:not(.ghost):not(.nav):not(.chip):not(.swm-l){box-shadow:0 1px 2px rgba(7,62,181,.18)}
+button:not(.ghost):not(.nav):not(.chip):not(.swm-l):not(.ic-filtre){box-shadow:0 1px 2px rgba(7,62,181,.18)}
 button:active{transform:translateY(1px)}
 button.ghost{border-radius:9px}
 button.ghost:hover{background:rgba(7,62,181,.07);color:var(--blue-ink)}
@@ -8159,3 +8159,70 @@ body[data-world="club"] footer .muted{color:#9aa8c8}
   color:var(--fluo-ink);font-family:var(--font-body);
   font-size:.64rem;font-weight:800;text-transform:uppercase;
   letter-spacing:.06em;white-space:nowrap}
+
+/* ===================================================================
+   INTERCLUBS — page #interclubs
+   ===================================================================
+   ⚠⚠ `.ic-filtre` est un <button>, donc la règle générale du bloc
+   « Boutons » lui pose une ombre portée (button:not(.ghost):not(.nav)
+   :not(.chip):not(.swm-l), ~5743). Une pastille de filtre avec une ombre
+   ne ressemble plus à une pastille : son nom est AJOUTÉ à la liste
+   d'exclusion là-haut plutôt qu'annulé ici. Ce sélecteur pèse (0,5,1) et
+   gagne quelle que soit la position dans le fichier — même piège que
+   `button.ghost`, `button.rt-sign` et les entrées `.swm-l` du menu.
+
+   ⚠ On n'a PAS repris le nom `.chip` pour ces pastilles, alors qu'il
+   existe déjà et ressemble : `.chip` est défini DEUX fois dans cette
+   feuille — un carré de 14 px (~155) puis une pastille (~1794) qui ne
+   remet pas width/height, d'où la rustine `.chip-select .chip,…
+   {width:auto;height:auto}` (~1800). S'en servir ici obligerait à
+   s'inscrire dans cette liste de rattrapage. Préfixe `ic-`, et rien à
+   rattraper.
+
+   ⚠ `.ic-eq` ne rejoint PAS l'entrée en cascade de `.feature` / `.ag-item`
+   (~7252) : cette mécanique pose un `transition-delay` sur l'élément
+   lui-même, et un transition-delay vaut pour TOUTES ses transitions, pour
+   toujours — le survol de la 4ᵉ carte attendrait 120 ms. La section entière
+   est déjà révélée par `.reveal`, c'est suffisant. */
+
+.ic-filtres{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.ic-filtre{font:inherit;font-size:.86rem;font-weight:700;line-height:1;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--muted);
+  transition:background .18s ease,color .18s ease,border-color .18s ease}
+.ic-filtre:hover{border-color:var(--blue);color:var(--blue)}
+.ic-filtre[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Le compteur : assez lisible pour servir, assez discret pour ne pas
+   concurrencer le libellé. En pastille claire sur le bouton actif, sinon
+   il disparaîtrait sur le bleu plein. */
+.ic-filtre-n{font-size:.72rem;font-weight:800;padding:2px 7px;border-radius:999px;
+  background:#eef1f7;color:var(--muted);transition:background .18s ease,color .18s ease}
+.ic-filtre[aria-pressed="true"] .ic-filtre-n{background:rgba(255,255,255,.22);color:#fff}
+
+.ic-groupe[hidden]{display:none}
+.ic-groupe + .ic-groupe{margin-top:32px}
+/* Le filet qui prolonge le titre : il sépare les deux groupes sans ajouter
+   une bordure de plus à une page qui en a déjà beaucoup. */
+.ic-groupe-h{display:flex;align-items:center;gap:14px;
+  font-family:var(--font-accent);font-size:1rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--blue-ink);margin:0 0 14px}
+.ic-groupe-h::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.ic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+.ic-eq{display:flex;flex-direction:column;gap:3px;
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);
+  border-radius:var(--radius-md);padding:15px 17px;
+  transition:transform .18s ease,box-shadow .18s ease}
+.ic-eq:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+/* Le raccourci de ligue (LNB, 1L…) : c'est lui qu'on balaie des yeux pour
+   situer une équipe, le nom complet vient confirmer juste après. */
+.ic-eq-court{font-family:var(--font-accent);font-size:.72rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.ic-eq-ligue{font-size:1rem;font-weight:700;color:var(--ink);line-height:1.25}
+.ic-eq-cat{font-size:.86rem;color:var(--muted)}
+
+@media (max-width:420px){
+  .ic-grid{grid-template-columns:1fr}
+  .ic-filtre{font-size:.8rem;padding:8px 13px}
+}

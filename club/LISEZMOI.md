@@ -751,6 +751,68 @@ est **gardé** : l'académie ne l'a pas, mais ici tous les boutons de la page le
 font, et en priver les seules entrées du menu les rendrait étrangères à leur
 propre site.
 
+## La page Interclubs (08.12.2026)
+
+Reprise du contenu de l'ancien site (la page « Interclubs », texte + liste des
+équipes), avec trois différences assumées.
+
+**1. Les deux cartes du carrousel menaient nulle part.** « Interclubs 2027 » et
+« Interclubs juniors 2027 » n'avaient pas de `href` : `pill()` rend alors un
+`<span class="ccard-pill-static">` qui garde l'allure d'un bouton, flèche ↗
+comprise, et ne fait rien. Elles pointent maintenant sur `#interclubs`.
+
+**2. Les cartes d'équipe ne sont pas des liens.** SwissTennis n'expose pas
+d'adresse par équipe qu'on puisse écrire ici à la main sans se tromper. Huit
+cartes cliquables menant toutes vers la même page d'accueil sont pires que
+huit cartes qui ne le sont pas : le lien vers les résultats est donc **unique**,
+en haut de page.
+
+**3. Le filtre cache des GROUPES, pas des cartes.** Cacher les cartes une à une
+laisserait le titre « Dames » posé au-dessus d'une grille vide. `hidden` va
+donc sur `.ic-groupe`. Et il est posé **par le JavaScript**, jamais dans le
+HTML rendu : si `monterEquipes()` ne tourne pas, les deux groupes restent
+visibles et la page dit tout. Un groupe caché d'avance qu'on ne saurait plus
+rouvrir serait du contenu perdu sans un mot.
+
+### ⚠⚠ Les équipes sont celles du DERNIER ÉTAT CONNU, pas de 2027
+L'ancienne page ne porte aucune année, alors que les deux cartes du carrousel
+annoncent « 2027 ». Les huit équipes sont donc recopiées telles quelles et
+**à confirmer auprès de Dan** avant la mise en ligne. C'est aussi pourquoi la
+section s'appelle « Nos équipes » et non « Nos équipes 2027 » : une équipe
+annoncée qui ne joue pas se repère tout de suite. Rien ne vient d'une base,
+comme l'agenda : à relire chaque saison.
+
+### ⚠ La section « Interclubs juniors » ne liste aucune équipe, exprès
+L'ancien site n'en listait pas une seule. Elle existe parce que la carte
+« Interclubs juniors 2027 » mène ici : sans elle, on cliquerait « juniors »
+pour arriver sur une page qui ne parle que des actifs. Dès que Dan donne les
+équipes, elles rejoignent « Nos équipes » dans un troisième groupe
+(`cle: "juniors"`) et ce bloc redevient du texte d'introduction.
+
+### ⚠⚠ `goto` et `contact` ne sont PAS interchangeables
+`data-contact` appelle `openContact()`, qui fait défiler vers `#contact` — une
+section de la **page d'accueil**. Sur une page détaillée elle n'existe pas : le
+bouton ne fait alors strictement rien, sans erreur ni message. D'où la branche
+`goto` ajoutée à `linkHTML`, qui redessine l'accueil PUIS descend. **Depuis une
+page détaillée, utiliser `goto` ; depuis l'accueil, `contact`.**
+
+### ⚠ Trois pièges de feuille de style, tous déjà connus ici
+- `.ic-filtre` est un `<button>` : la règle générale `button:not(.ghost)…`
+  (~5743) lui posait une ombre portée. Son nom est **ajouté à la liste
+  d'exclusion** là-haut plutôt qu'annulé plus bas — ce sélecteur pèse (0,5,1)
+  et gagne où qu'on écrive. Même piège que `.swm-l` et `button.ghost`.
+- `.ic-eq` ne rejoint **pas** l'entrée en cascade de `.feature` / `.ag-item`
+  (~7252) : elle pose un `transition-delay` sur l'élément, et un
+  transition-delay vaut pour TOUTES ses transitions — le survol de la 4ᵉ carte
+  aurait attendu 120 ms. Le `.reveal` de section suffit.
+- Le nom `.chip` existe déjà et ressemble, mais il est défini **deux fois**
+  (carré de 14 px ~155, puis pastille ~1794 qui ne remet pas width/height,
+  d'où la rustine ~1800). Préfixe `ic-`, et rien à rattraper.
+
+Vérifié à 1280 px et à 375 px : aucun débordement, les trois pastilles de
+filtre tiennent sur une ligne, la grille passe à une colonne, et le bouton
+« Rejoindre une équipe » ramène bien sur la section Contact de l'accueil.
+
 ## Ce qui reste à faire
 - **Le contenu est figé là où Dan s'est arrêté** : l'agenda annonce « 2 mai
   Apéro d'ouverture » et « 23–30 août Lausanne Open » sans année, l'histoire

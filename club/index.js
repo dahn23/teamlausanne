@@ -45,8 +45,14 @@ const WORLDS = {
           { name: "Devenir membre", photo: "assets/club/devenir-membre.png", href: "#devenir-membre" },
           { name: "Jouer librement", photo: "assets/club/jouer-librement.jpg", login: true },
           { name: "Plan des courts", photo: "assets/club/plan-courts.webp", plan: true },
-          { name: "Interclubs 2027", photo: "assets/club/interclubs.jpg" },
-          { name: "Interclubs juniors 2027", photo: "assets/club/interclubs-juniors.jpg" },
+          // ⚠ Sans `href`, `pill()` rend un `<span class="ccard-pill-static">` :
+          // la carte garde l'allure d'un bouton, flèche ↗ comprise, et ne fait
+          // rien. Ces deux-là sont restées ainsi depuis le départ. Elles mènent
+          // maintenant à la page Interclubs — la juniors y trouve sa propre
+          // section, sinon on cliquerait « juniors » pour lire du texte sur
+          // les actifs.
+          { name: "Interclubs 2027", photo: "assets/club/interclubs.jpg", href: "#interclubs" },
+          { name: "Interclubs juniors 2027", photo: "assets/club/interclubs-juniors.jpg", href: "#interclubs" },
         ]},
       { type: "instagram", anchor: "vie", title: "Vie du club", handle: "team_lausanne_academy",
         photos: ["assets/webflow/tennis-day.webp", "assets/webflow/prog-club.webp",
@@ -212,6 +218,61 @@ const DETAILS = {
         lead: "Remplissez le formulaire, le secrétariat revient vers vous pour finaliser votre adhésion." },
     ],
   },
+
+  // ⚠⚠ LES ÉQUIPES SONT REPRISES DE L'ANCIEN SITE, SANS ANNÉE. La page d'où
+  // elles viennent ne dit pas de quelle saison elle parle, alors que les deux
+  // cartes du carrousel annoncent « Interclubs 2027 ». Les huit équipes
+  // ci-dessous sont donc celles du dernier état connu, et PAS une inscription
+  // vérifiée pour 2027 : à confirmer auprès de Dan avant la mise en ligne du
+  // site. C'est aussi pourquoi le titre de la section ne porte pas d'année —
+  // écrire « Nos équipes 2027 » affirmerait quelque chose que personne n'a
+  // vérifié, et une équipe annoncée qui ne joue pas est le genre d'erreur
+  // qu'un visiteur repère tout de suite.
+  //
+  // ⚠ Rien ici ne vient d'une base : même règle que l'agenda, c'est tenu à la
+  // main et ça ne se met pas à jour tout seul. À relire chaque saison.
+  interclubs: {
+    world: "club", title: "Interclubs",
+    subtitle: "Nos équipes aux SwissTennis Rado Interclubs, des actifs de Ligue Nationale à la 3ᵉ ligue",
+    hero: "assets/club/interclubs.jpg",
+    sections: [
+      { type: "rich", title: "Jouer pour le club", body: [
+        "Chaque saison, le Lausanne-Sports Tennis engage plusieurs équipes aux SwissTennis Rado Interclubs — la compétition par équipes la plus suivie de Suisse.",
+        "De la Ligue Nationale B à la 3ᵉ ligue, nos couleurs sont défendues à tous les niveaux, chez les messieurs comme chez les dames. On y joue le week-end, en équipe, et on y vient autant pour le match que pour ce qui se passe autour.",
+      ], link: { label: "Tous les résultats sur swisstennis.ch", href: "https://www.swisstennis.ch" } },
+
+      { type: "equipes", anchor: "equipes", title: "Nos équipes",
+        sub: "Filtrez par catégorie. Les ligues vont de la Ligue Nationale B (le plus haut niveau où le club est engagé) à la 3ᵉ ligue.",
+        groupes: [
+          { cle: "messieurs", nom: "Messieurs", equipes: [
+            { court: "LNB", ligue: "Ligue Nationale B", cat: "Actifs" },
+            { court: "LNC", ligue: "Ligue Nationale C", cat: "Actifs" },
+            { court: "1L", ligue: "1ʳᵉ ligue", cat: "Actifs" },
+            { court: "2L", ligue: "2ᵉ ligue", cat: "Actifs" },
+            { court: "3L", ligue: "3ᵉ ligue", cat: "Actifs" },
+          ]},
+          { cle: "dames", nom: "Dames", equipes: [
+            { court: "LNB", ligue: "Ligue Nationale B", cat: "Actifs" },
+            { court: "1L", ligue: "1ʳᵉ ligue", cat: "+30" },
+            { court: "2L", ligue: "2ᵉ ligue", cat: "Actifs" },
+          ]},
+        ],
+        note: "Équipes du dernier état connu — l'inscription de la saison à venir est à confirmer auprès du secrétariat.",
+        link: { label: "Rejoindre une équipe", goto: { world: "club", anchor: "contact" } } },
+
+      // ⚠ Cette section ne dit RIEN des équipes juniors engagées, et c'est
+      // volontaire : l'ancien site n'en listait aucune. Elle existe parce que
+      // le carrousel de l'accueil porte une carte « Interclubs juniors 2027 »
+      // qui mène ici — sans elle, on cliquerait « juniors » pour arriver sur
+      // une page qui ne parle que des actifs. Dès que Dan donne les équipes,
+      // elles rejoignent la section « Nos équipes » dans un troisième groupe
+      // (`cle: "juniors"`), et ce bloc redevient du texte d'introduction.
+      { type: "split", title: "Interclubs juniors", photo: "assets/club/interclubs-juniors.jpg", body: [
+        "Les interclubs juniors font jouer les plus jeunes dans le même cadre que les actifs : des rencontres par équipes, le week-end, contre les clubs de la région.",
+        "Les équipes engagées pour la saison à venir seront annoncées ici. Pour savoir si votre enfant peut en être, écrivez au secrétariat.",
+      ], link: { label: "Nous écrire", goto: { world: "club", anchor: "contact" } } },
+    ],
+  },
 };
 
 // ===================================================================
@@ -237,6 +298,15 @@ function linkHTML(link) {
     return `<button class="btn-cta" data-contact="${esc(link.contact)}">${esc(link.label)}</button>`;
   if (link.scroll)
     return `<button class="btn-cta" data-scroll="${esc(link.scroll)}">${esc(link.label)}</button>`;
+  // ⚠ `goto` et `contact` ne sont PAS interchangeables, et c'est le piège de
+  // ce fichier. `data-contact` appelle openContact(), qui fait défiler vers
+  // `#contact` — une section de la PAGE D'ACCUEIL. Sur une page détaillée
+  // (« Devenir membre », « Interclubs ») cette section n'existe pas : le
+  // bouton ne fait alors strictement rien, sans erreur ni message. `goto`
+  // redessine l'accueil PUIS descend, donc il marche depuis les deux.
+  // Depuis une page détaillée, utiliser goto. Depuis l'accueil, contact.
+  if (link.goto)
+    return `<button class="btn-cta" data-goto="${esc(link.goto.world)}" data-anchor="${esc(link.goto.anchor)}">${esc(link.label)}</button>`;
   const ext = link.href.startsWith("http");
   return `<a class="btn-cta" href="${esc(link.href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(link.label)}</a>`;
 }
@@ -626,6 +696,48 @@ function sectionHTML(sec) {
             ${pill(o)}</article>`).join("")}</div></section>`;
     }
 
+    // Les équipes d'interclubs, groupées par catégorie, avec un filtre.
+    //
+    // ⚠ Le filtre montre et cache des GROUPES entiers, pas des cartes une à
+    // une : cacher des cartes laisserait le titre « Dames » posé au-dessus
+    // d'une grille vide. C'est aussi pourquoi `hidden` est mis sur
+    // `.ic-groupe` et non sur `.ic-eq`.
+    //
+    // ⚠ Les cartes ne sont PAS des liens. SwissTennis n'expose pas d'adresse
+    // par équipe qu'on puisse écrire ici à la main sans se tromper, et une
+    // carte qui a l'air cliquable mais renvoie huit fois vers la même page
+    // d'accueil est pire qu'une carte qui ne l'est pas. Le lien vers les
+    // résultats est donc UNIQUE, en haut de page.
+    //
+    // ⚠ Les compteurs du filtre sont calculés, jamais écrits à la main :
+    // ajouter une équipe et oublier le chiffre donnerait « Messieurs (5) »
+    // au-dessus de six cartes.
+    case "equipes": {
+      const total = sec.groupes.reduce((n, g) => n + g.equipes.length, 0);
+      const pastille = (cle, nom, n, actif) =>
+        `<button type="button" class="ic-filtre" data-ic="${esc(cle)}" aria-pressed="${actif}">`
+        + `${esc(nom)}<span class="ic-filtre-n">${n}</span></button>`;
+      return `<section class="wsec ic-sec"${sec.anchor ? ` data-anchor="${esc(sec.anchor)}"` : ""}>
+        <h2>${esc(sec.title)}</h2>
+        ${sec.sub ? `<p class="wsec-sub">${esc(sec.sub)}</p>` : ""}
+        <div class="ic-filtres" role="group" aria-label="Filtrer les équipes">
+          ${pastille("tout", "Toutes", total, true)}
+          ${sec.groupes.map((g) => pastille(g.cle, g.nom, g.equipes.length, false)).join("")}
+        </div>
+        <div class="ic-groupes">${sec.groupes.map((g) =>
+          `<div class="ic-groupe" data-grp="${esc(g.cle)}">
+            <h3 class="ic-groupe-h">${esc(g.nom)}</h3>
+            <div class="ic-grid">${g.equipes.map((e) =>
+              `<article class="ic-eq">
+                <span class="ic-eq-court">${esc(e.court)}</span>
+                <span class="ic-eq-ligue">${esc(e.ligue)}</span>
+                <span class="ic-eq-cat">${esc(e.cat)}</span>
+              </article>`).join("")}</div>
+          </div>`).join("")}</div>
+        ${sec.note ? `<p class="wsec-note">${esc(sec.note)}</p>` : ""}
+        ${linkHTML(sec.link)}</section>`;
+    }
+
     case "formules":
       return `<section class="wsec"><h2>${esc(sec.title)}</h2>
         ${sec.intro ? `<p class="stg-intro">${sec.intro}</p>` : ""}
@@ -981,6 +1093,7 @@ function animate() {
   setTimeout(monterFrise, 0);
   setTimeout(monterCarrousels, 0);
   setTimeout(monterResto, 0);
+  setTimeout(monterEquipes, 0);
   for (const el of [$("hero-content"), $("world-main")]) {
     el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in");
   }
@@ -1272,6 +1385,34 @@ let instaRecaler = null;          // le dernier ecouteur de resize, pour le reti
 // marquée au chargement : `data-pret` si la photo est arrivée (elle devient
 // cliquable), `data-vide` sinon (on retire l'image, sans quoi le navigateur
 // peint son icône de fichier cassé, et le sujet attendu reste lisible).
+// ===================================================================
+//  INTERCLUBS — le filtre des équipes
+// ===================================================================
+// ⚠ Rien à désabonner ici, contrairement à `revealCheck` : les écouteurs sont
+// posés sur des nœuds que `renderWorld`/`renderDetail` jettent en refaisant
+// #world-main de zéro. Ils partent avec eux. Même raison que les carrousels.
+//
+// ⚠⚠ Le filtre est un CONFORT, jamais une condition : si ce code ne tourne
+// pas (JavaScript en panne, erreur plus haut dans animate()), les trois
+// groupes restent simplement tous visibles et la page dit tout ce qu'elle a
+// à dire. C'est pourquoi `hidden` est posé ICI et pas dans le HTML rendu —
+// un groupe caché d'avance qu'on ne saurait plus rouvrir serait du contenu
+// perdu sans un mot, le piège du bac « Sans date » du Social.
+function monterEquipes() {
+  const sec = document.querySelector(".ic-sec");
+  if (!sec) return;
+  const btns = [...sec.querySelectorAll(".ic-filtre")];
+  const grps = [...sec.querySelectorAll(".ic-groupe")];
+  if (!btns.length || !grps.length) return;
+  for (const b of btns) {
+    b.addEventListener("click", () => {
+      const cle = b.dataset.ic;
+      for (const x of btns) x.setAttribute("aria-pressed", String(x === b));
+      for (const g of grps) g.hidden = cle !== "tout" && g.dataset.grp !== cle;
+    });
+  }
+}
+
 function monterResto() {
   const mos = document.querySelector("#world-main .rp-mosaique");
   if (!mos || mos.dataset.monte) return;

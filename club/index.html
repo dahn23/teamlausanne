@@ -17,7 +17,7 @@
        Noto Sans = repli officiel prevu par les guidelines de marque. -->
   <link rel="stylesheet" href="https://use.typekit.net/uxl8yzy.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=463" />
+  <link rel="stylesheet" href="style.css?v=464" />
 </head>
 <body class="public" data-world="club">
   <header class="nav">
@@ -57,6 +57,10 @@
             <div class="swm-col">
               <p class="swm-h">La vie du club</p>
               <button type="button" class="swm-l" data-goto="club" data-anchor="agenda"><span class="swm-n">Agenda</span><span class="swm-a">fêtes, camps, tournois</span></button>
+              <!-- Page autonome (route `#interclubs`), comme « Devenir membre » :
+                   lien de page, PAS data-goto — data-goto redessine l'accueil
+                   et chercherait une ancre qui n'y est pas. -->
+              <a class="swm-l" href="#interclubs"><span class="swm-n">Interclubs</span><span class="swm-a">nos équipes en compétition</span></a>
               <button type="button" class="swm-l" data-goto="club" data-anchor="resto"><span class="swm-n">Restaurant</span><span class="swm-a">club-house et restauration</span></button>
               <button type="button" class="swm-l" data-goto="club" data-anchor="comite"><span class="swm-n">Le comité</span><span class="swm-a">qui fait tourner le club</span></button>
             </div>
@@ -141,6 +145,6 @@
   <!-- ⚠ Versionné comme la feuille de style, et sur le MÊME numéro. Sans cela
        le navigateur garde l'ancien module : le faux « troisième bug » des
        ancres du menu, cherché longtemps le 27.11.2026, n'était que ça. -->
-  <script type="module" src="index.js?v=462"></script>
+  <script type="module" src="index.js?v=464"></script>
 </body>
 </html>
