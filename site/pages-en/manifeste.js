@@ -57,7 +57,15 @@ export const PAGES_AUTONOMES = [
     fr: "confidentialite.html",          // la source française, à la racine de site/
     en: "privacy.html",                  // sa traduction, dans pages-en/
     slug: "privacy",                     // servie à /en/privacy
-    empreinte: "5d577d478088acb6",
+    // 08.12.2026 : 5d577d478088acb6 → ecf03d6a3f61cb3d. Le seul changement
+    // côté français était `style.css?v=147` → `v=150` (cache-bust), reporté
+    // à l'identique dans privacy.html — un numéro de version ne se traduit
+    // pas. L'alarme était donc juste, et le feu bien éteint avant de la
+    // couper. ⚠ Cette garde arrête le build avec un code 2 : le site reste
+    // sur l'ancienne version et RIEN ne le signale ailleurs que dans le
+    // journal Netlify. Tout commit qui touche confidentialite.html doit
+    // emporter la nouvelle empreinte, sinon le déploiement échoue en silence.
+    empreinte: "ecf03d6a3f61cb3d",
     // Une politique de confidentialité se lit, elle ne s'explore pas : elle
     // n'a pas sa place dans le plan du site, pas plus que la version
     // française (qui n'y figure pas non plus par priorité, mais y est).
