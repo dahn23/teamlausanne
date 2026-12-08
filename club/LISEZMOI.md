@@ -868,15 +868,38 @@ chargement, au redimensionnement et une fois les polices de marque posées
 `calc(var(--barre-h, 65px) + 16px)`, le repli servant le temps que le script
 tourne.
 
-⚠ Reste une dérive de ~14 px **antérieure** à tout ceci : les sections
-apparaissent en `.reveal` pendant que le défilement court, ce qui déplace un
-peu la cible après l'arrivée. Le titre reste visible ; ce n'était pas le cas
-avant.
+### ⚠⚠ La marge seule ne suffisait pas : les 28 px de l'apparition
+Une section pas encore apparue est **décalée de 28 px vers le bas**
+(`.reveal{transform:translateY(28px)}`), et `scrollIntoView` vise la boîte
+telle qu'elle est **à l'écran**, transformation comprise. On arrivait donc pile
+au bon endroit — puis la section remontait de 28 px en apparaissant, et le
+titre repassait sous la barre. Ce n'était pas une course entre deux
+minuteries : l'écart valait 28 px, exactement, à chaque fois.
+
+Deux gestes, et **l'un sans l'autre laisse les 28 px** : on pose `in` sur la
+cible avant de descendre (`revelerCible`, c'est de toute façon ce que
+l'observateur lui aurait posé une seconde plus tard), ET on recale une fois le
+défilement arrêté — parce que la transformation met 600 ms à retomber et que
+`scrollIntoView`, appelé dans la foulée, lit encore une boîte à mi-chemin.
+
+Le recalage n'existait que pour les ancres (`allerAAncre`), pas pour
+`data-scroll` : d'où `descendreVers(cible)`, partagée par les deux chemins.
+⚠ Son paramètre est une **fonction** qui retrouve la cible et non la cible :
+entre le clic et le recalage la page a pu être redessinée (`data-goto` rend un
+monde entier), et un élément gardé de côté ne serait plus dans le document.
+
+⚠ Au passage, le test de `recaler` comparait la position à **0**. Avec une
+marge de défilement, toute arrivée réussie lui paraissait ratée et il relançait
+un saut pour rien : il lit maintenant le `scroll-margin-top` de la section.
+
+Vérifié : les six ancres de l'accueil, les deux boutons du formulaire et le
+`data-scroll` du restaurant atterrissent tous à **81 px** pour une barre de
+65 px, et à **127 px** pour la barre de 111 px du téléphone.
 
 Vérifié à 1280 px et à 375 px : aucun débordement, les trois pastilles de
 filtre tiennent sur une ligne, la grille et le formulaire passent à une
 colonne, les deux boutons descendent bien au formulaire, et son titre est
-visible sous la barre dans les deux largeurs. L'envoi lui-même n'a **pas** été
+entièrement visible sous la barre dans les deux largeurs. L'envoi lui-même n'a **pas** été
 exécuté (il écrirait dans la vraie boîte du secrétariat) : la policy a été
 évaluée à part sur le pire cas, et le chemin est celui, déjà éprouvé, des
 trois autres formulaires.

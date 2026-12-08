@@ -1233,9 +1233,26 @@ function openContact() {
 //    donc UNE fois en douceur, puis on recale d'un coup sec, seulement si
 //    c'est nécessaire — et jamais si la personne a repris la main entre-temps,
 //    sinon on la ramènerait de force où elle ne veut plus aller.
-function allerAAncre(a) {
-  if (!a) return;
-  const cible = () => document.querySelector(`#world-main [data-anchor="${a}"]`);
+// ⚠⚠ Une section pas encore apparue est DÉCALÉE DE 28 PX vers le bas
+// (`.reveal{transform:translateY(28px)}`), et `scrollIntoView` vise la boîte
+// telle qu'elle est À L'ÉCRAN, transformation comprise : on arrivait pile au
+// bon endroit, puis la section remontait de 28 px en apparaissant et le titre
+// passait sous la barre. Ce n'était pas une course entre deux minuteries — le
+// décalage était exactement de 28 px, à chaque fois. On la fait donc
+// apparaître AVANT de descendre ; `in` est de toute façon ce que l'observateur
+// lui aurait posé une seconde plus tard.
+// ⚠ Poser `in` ne suffit PAS à soi seul : la transformation s'efface en 600 ms
+// (`transition`), et `scrollIntoView`, appelé dans la foulée, lit une boîte
+// encore à mi-chemin. D'où le recalage une fois le défilement arrêté, plus
+// bas — les deux vont ensemble, l'un sans l'autre laisse les 28 px.
+function revelerCible(el) { el?.classList.add("in"); }
+
+// Descendre vers une section et s'assurer qu'on y est VRAIMENT arrivé.
+// ⚠ Le paramètre est une FONCTION qui retrouve la cible, pas la cible : entre
+// le clic et le recalage, la page a pu être redessinée (data-goto rend un
+// monde entier), et l'élément gardé de côté ne serait plus dans le document.
+function descendreVers(cible) {
+  revelerCible(cible());
   requestAnimationFrame(() => cible()?.scrollIntoView({ behavior: "smooth", block: "start" }));
 
   let repris = false;                       // la personne a fait défiler elle-même
@@ -1250,7 +1267,12 @@ function allerAAncre(a) {
     removeEventListener("keydown", mainMise);
     if (repris) return;
     const el = cible();
-    if (el && Math.abs(Math.round(el.getBoundingClientRect().top)) > 8) {
+    if (!el) return;
+    // ⚠ Le bon endroit n'est PAS 0 : c'est la marge de défilement de la
+    // section (la hauteur de la barre collante). Comparer à 0 faisait croire
+    // à un ratage à chaque arrivée réussie, et relançait un saut pour rien.
+    const marge = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    if (Math.abs(Math.round(el.getBoundingClientRect().top) - marge) > 8) {
       el.scrollIntoView({ behavior: "auto", block: "start" });
     }
   };
@@ -1260,6 +1282,12 @@ function allerAAncre(a) {
   // appelé deux fois ne fait rien la seconde : on est déjà en place).
   if ("onscrollend" in window) addEventListener("scrollend", recaler, { once: true });
   setTimeout(recaler, 1100);
+}
+
+// Par ancre, dans le monde affiché.
+function allerAAncre(a) {
+  if (!a) return;
+  descendreVers(() => document.querySelector(`#world-main [data-anchor="${a}"]`));
 }
 
 // ===================================================================
@@ -1343,7 +1371,15 @@ document.addEventListener("click", (e) => {
   const plan = e.target.closest("[data-plan]");
   if (plan) { $("plan-img").src = plan.dataset.plan; $("plan-modal").classList.remove("hidden"); return; }
   const scroll = e.target.closest("[data-scroll]");
-  if (scroll) { document.querySelector("." + scroll.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (scroll) {
+    // ⚠ Même mécanique que les ancres — révélation PUIS recalage. Sans elle,
+    // le bouton « Rejoindre une équipe » arrivait 28 px trop haut et le titre
+    // du formulaire restait sous la barre : la cible venait d'apparaître, sa
+    // transformation n'était pas encore retombée.
+    const cls = scroll.dataset.scroll;
+    descendreVers(() => document.querySelector("." + cls));
+    return;
+  }
   // ⚠ Distinct de [data-goto], qui CHANGE de monde et redessine toute la page.
   // Ici on est déjà au bon endroit : on descend, c'est tout. Passer par
   // data-goto ferait un renderWorld complet pour un simple défilement, et la
