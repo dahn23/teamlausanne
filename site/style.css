@@ -3559,7 +3559,20 @@ html.bot-ouvert{overflow:hidden}
 .actu-une{display:flex;flex-wrap:wrap;background:#fff;border:1px solid var(--line);
   border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;
   box-shadow:var(--shadow);margin-bottom:28px}
-.actu-une img{flex:1 1 440px;min-width:0;width:100%;height:100%;min-height:300px;object-fit:cover;display:block}
+/* ⚠⚠ SURTOUT PAS `height:100%` ici, et c'est contre-intuitif : c'est lui qui
+   EMPÊCHAIT l'image de remplir la carte (08.12.2026). `.actu-une` n'a aucune
+   hauteur fixe — elle est donnée par la colonne de texte — donc le pourcentage
+   se résout sur un parent indéfini et retombe sur `auto` : l'image reprenait
+   son ratio d'origine (1240x640) et s'arrêtait à 308 px dans une carte de
+   409, soit 101 px de blanc sous elle. Et poser une hauteur explicite, quelle
+   qu'elle soit, DÉSACTIVE l'étirement du flex (`stretch` ne s'applique qu'à
+   une taille croisée `auto`) — on retirait donc la seule mécanique qui
+   remplissait la place. `align-self:stretch` la rétablit, `object-fit:cover`
+   recadre sans déformer.
+   ⚠ Quand la carte passe en colonne (elle a `flex-wrap:wrap`), l'image est
+   seule sur sa ligne : elle s'étire sur sa propre hauteur et garde donc son
+   ratio, ce qui est le rendu voulu sur téléphone. Rien à prévoir pour ce cas. */
+.actu-une img{flex:1 1 440px;min-width:0;width:100%;align-self:stretch;min-height:300px;object-fit:cover;display:block}
 .actu-une-txt{flex:1 1 400px;min-width:0;padding:34px 36px;display:flex;flex-direction:column;
   justify-content:center;gap:12px}
 .actu-une-txt h2{margin:0;font-size:1.9rem;line-height:1.18;color:var(--blue-ink)}
