@@ -8,7 +8,8 @@
     const G = window.__GZ || {};
     const KEY = G.k || "__KEY__", RCV = G.r || "__RCV__", WHO = G.w || "__WHO__";
     const FN = "https://lnrmtwamuaqcubohontn.supabase.co/functions/v1/gz-import";
-    const base = "/advantage/servlet/";
+    // Advantage a déménagé sur advantage.mytennis.ch (12.2026) : les pages sont sous /servlet/.
+    const base = /mytennis/.test(location.host) ? "/servlet/" : "/advantage/servlet/";
     // Bandeau d'avancement : sur téléphone, sans lui, rien ne bouge pendant la lecture.
     const info = (t) => {
       let b = document.getElementById("gz-bm-info");
@@ -22,7 +23,7 @@
     };
     info("lecture de la liste des tournois…");
     const g = async (u) => await (await fetch(u, { credentials: "include" })).text();
-    if (!/swisstennis/.test(location.host)) { info(""); alert("Ouvre d'abord ta liste de tournois Swiss Tennis (connecté), puis clique ce favori."); return; }
+    if (!/swisstennis|mytennis/.test(location.host)) { info(""); alert("Ouvre d'abord ta liste de tournois Swiss Tennis (connecté), puis clique ce favori."); return; }
     let listH = await g(base + "MyTournamentList?lang=F");
     if (/Login Zone/i.test(listH)) { info(""); alert("Tu n'es pas connecté à Swiss Tennis. Connecte-toi puis réessaie."); return; }
     // Basculer sur le compte « Team Lausanne » si un autre est actif
@@ -64,6 +65,22 @@
       info("tournoi " + (T.length + 1) + " sur " + ids.length + "…");
       const dH = await g(base + "ProtectedDisplayTournament?tournament=Id" + id + "&lang=F");
       const d = new DOMParser().parseFromString(dH, "text/html");
+      // Nouvelle page (12.2026) : les infos sont dans des attributs data-*
+      // (bloc « tournament-view » et liste #vt-events). L'ancienne lecture reste en secours.
+      const isl = d.querySelector('[data-island="tournament-view"]');
+      if (isl) {
+        const sp = (s) => String(s || "").replace(/\s+/g, " ").trim();
+        const eps2 = [...d.querySelectorAll("#vt-events [data-name]")].map((e) => ({ name: sp(e.getAttribute("data-name")), count: parseInt(e.getAttribute("data-reg")) || 0, status: sp(e.getAttribute("data-status")) }));
+        let b64n = null;
+        try {
+          const buf = await (await fetch(base + "PlayerList.xls?tournament=Id" + id + "&lang=F", { credentials: "include" })).arrayBuffer();
+          const by = new Uint8Array(buf); let s = "";
+          for (let i = 0; i < by.length; i += 8192) s += String.fromCharCode.apply(null, by.subarray(i, i + 8192));
+          b64n = btoa(s);
+        } catch (e) { /* xls indisponible avant tirage */ }
+        T.push({ swiss_id: "Id" + id, name: sp(isl.getAttribute("data-name")) || ("Tournoi " + id), start_date: isl.getAttribute("data-begin") || "", deadline: isl.getAttribute("data-reg-close") || "", draw_date: isl.getAttribute("data-draw") || "", status: sp(isl.getAttribute("data-status")), epreuves: eps2, players_b64: b64n });
+        continue;
+      }
       const tds = [...d.querySelectorAll("td")];
       const val = (l) => { const t = tds.find((x) => x.textContent.trim() === l); return t && t.nextElementSibling ? t.nextElementSibling.textContent.trim() : ""; };
       const titleEl = d.querySelector("td.textbold");
