@@ -227,11 +227,11 @@ coachs:
       "Encadre le Kids Tennis, le Club et la Compétition.",
     ]},
 
-  { slug: "talia-picci", role: "Coach junior", nom: "Talia Picci",
+  { slug: "talia-picci", role: "Coach junior", nom: "Talia Du Pasquier Picci",
     resume: "Compétitrice R1 en activité, elle accompagne les jeunes dans des séances vivantes, détendues et motivantes, centrées sur l'engagement et le plaisir.",
     tags: ["Kids Tennis", "Club", "Stages"],
     bio: [
-      "Talia Picci a 18 ans et vise une carrière professionnelle. Classée R1, elle dispute des tournois presque chaque week-end et aborde progressivement le circuit international.",
+      "Talia Du Pasquier Picci a 18 ans et vise une carrière professionnelle. Classée R1, elle dispute des tournois presque chaque week-end et aborde progressivement le circuit international.",
       "Son entraînement repose sur l'engagement et le plaisir. Quand les joueurs fournissent de vrais efforts, elle aime les récompenser par des jeux, dans une ambiance détendue et motivante.",
     ],
     classement: ["Classement actuel : R1 (117).", "Meilleur classement : R1 (99)."],
@@ -593,7 +593,7 @@ details:
       { type: "students", eyebrow: "On vous présente",
         title: "Nos athlètes",
         lead: "Derrière le programme, il y a d'abord des joueuses et des joueurs. Touchez une carte pour en savoir plus.", items: [
-          { nom: "Talia Dupasquier Picci", age: "18 ans", classement: "R1 (117)",
+          { nom: "Talia Du Pasquier Picci", age: "18 ans", classement: "R1 (117)",
             photo: "/assets/photos/eleve-talia-picci.jpg",
             mytennis: "19757017",
             mot: "Dix-huit ans et déjà joueuse professionnelle : vivre de son tennis, c'est le projet. Un tournoi presque chaque week-end, et les premiers rendez-vous internationaux. Elle donne des cours en stage et au Kids Tennis. Son moteur : aller chercher tout ce qu'elle peut, et passer au-dessus de son R1.",
