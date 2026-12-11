@@ -695,6 +695,35 @@ ne passe par la console.
 | Produits | Le catalogue |
 | Tarifs | Les prix |
 
+### « À facturer » — qui y figure, et qui n'y figure pas
+
+Ce sous-onglet répond à une seule question : **qui suit un programme cette
+saison sans avoir encore reçu sa facture ?** Il regroupe par produit (Kids
+Tennis, Club, Compétition, Performance) et chaque groupe a son bouton
+« Préparer le lot », qui ouvre le lot par filière habituel.
+
+Pour y apparaître, il faut **deux** choses, pas une :
+
+1. porter la filière de la saison en cours (fiche › bloc « Filière ») ;
+2. avoir **au moins une leçon** dans la saison.
+
+La deuxième condition est là parce qu'une filière se pose d'un clic depuis la
+fiche : c'est une ligne de répertoire, et elle ne dit pas que l'enfant vient
+aux cours. Sans ce garde-fou, des fiches d'essai et des inscriptions qui n'ont
+jamais démarré se présentaient à facturer — dont deux fiches de démonstration
+à 1'990.— pièce. Elles ne se repéraient pas à l'œil : 87 des 91 lignes étaient
+justes, et c'est bien ce qui rendait la liste risquée.
+
+**Ce que la liste ne fait pas pour vous.** Elle ne juge pas si quelqu'un est
+encore présent. Un jeune venu trois fois en septembre puis disparu reste
+affiché : il doit probablement son trimestre, et c'est au secrétariat de
+décider s'il faut facturer, réduire ou annuler. Un abandon se constate, il ne
+se devine pas.
+
+Les programmes **sans prix au catalogue** — Pro, Pro U18, Sport-études — ne
+remontent jamais ici : leurs contrats sont individuels et se facturent depuis
+la fiche.
+
 ### Facturer quelqu'un
 
 - **Une facture isolée** : « ➕ Nouvelle facture ».
