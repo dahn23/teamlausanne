@@ -3104,6 +3104,17 @@ td.he-acts{display:table-cell;vertical-align:middle;white-space:nowrap}
 .p-fil-card{border-left:3px solid var(--blue)}
 .p-fil-sai{font-weight:400;font-size:.88rem;color:var(--muted)}
 .p-fil-msg{margin:8px 0 0;font-size:.82rem;color:var(--muted);min-height:1em}
+/* Arrêt en cours de saison (db/270). Discret tant que personne n'a arrêté :
+   c'est un cas minoritaire, il ne doit pas peser dans la fiche. Une fois la
+   date posée, le bloc s'ambre pour qu'on le voie en ouvrant la fiche. */
+.p-fil-arret{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.p-fil-arret-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.p-fil-arret-row label{font-size:.85rem;color:var(--muted)}
+.p-fil-arret-row .pd-wrap{max-width:170px}
+.p-fil-arret-row input[type=text]{flex:1 1 180px;min-width:140px}
+.p-fil-bilan{margin:8px 0 0;font-size:.82rem;color:var(--muted);min-height:1em}
+.p-fil-arret-on{background:#fff8e6;border-radius:8px;padding:10px;border-top:0}
+.p-fil-arret-on .p-fil-bilan{color:#8a5a00;font-weight:600}
 
 .pconsent-hint{display:block;margin-top:4px;font-size:.78rem;color:var(--muted);line-height:1.35}
 .pconsent-hint.ok{color:#1d6b3a}
@@ -6128,6 +6139,11 @@ h1,h2,h3,.dstat-v,.brand,.brand-sm{letter-spacing:-.02em}
 .afact-g{margin:0 0 22px}
 .afact-g-t{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 8px}
 .afact-g-t h3{margin:0;font-size:1.02rem}
+/* Ligne d'une personne qui a arrêté en cours de saison (db/270). Le prix de
+   la colonne reste le plein tarif : l'ambre dit « ce montant est à revoir »,
+   il ne faut pas qu'on puisse le confondre avec une ligne ordinaire. */
+.afact-stop-row{background:#fff8e6}
+.afact-stop{font-size:.78rem;font-weight:600;color:#8a5a00}
 
 /* ---- Factures › versements et avoirs (db/161) --------------------------- */
 .pay-solde{background:#f6f8fb;border:1px solid var(--line,#e4e8f0);border-radius:12px;padding:12px 14px;

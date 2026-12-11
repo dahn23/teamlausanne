@@ -5215,28 +5215,106 @@ async function loadPersonSeasons(personId) {
    de la fiche. Un bouton qui attend un enregistrement qu'on ne fait pas est
    précisément ce qui donne « j'ai coché et il ne s'est rien passé ».
    ------------------------------------------------------------------- */
+// Lignes juniors de la saison affichée — mémorisées pour que l'arrêt les
+// touche toutes d'un coup (cf. pFilArretSave).
+let pFilRows = [];
+const pFilDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("fr-CH"); };
+
 async function loadPersonFiliere(personId) {
   const card = $("p-fil-card"); if (!card) return;
   card.classList.toggle("hidden", !personId);
   if (!personId) return;
-  const host = $("p-fil"), msg = $("p-fil-msg");
+  const host = $("p-fil"), msg = $("p-fil-msg"), arret = $("p-fil-arret");
   const sea = currentSeason("juniors");
   $("p-fil-saison").textContent = sea ? `saison ${sea.label}` : "";
   if (!sea) {
     host.innerHTML = "";
     msg.textContent = "Aucune saison juniors en cours — à créer dans Réglages › Saisons.";
+    if (arret) arret.classList.add("hidden");
     return;
   }
   const { data, error } = await sb.from("role_periods")
-    .select("id,role").eq("person_id", personId).eq("season_id", sea.id).in("role", SEASONAL_JUNIORS);
-  if (error) { host.innerHTML = ""; msg.textContent = "Lecture impossible : " + error.message; return; }
+    .select("id,role,left_on,left_note").eq("person_id", personId).eq("season_id", sea.id).in("role", SEASONAL_JUNIORS);
+  if (error) {
+    host.innerHTML = ""; msg.textContent = "Lecture impossible : " + error.message;
+    if (arret) arret.classList.add("hidden");
+    return;
+  }
+  pFilRows = data || [];
   const idParRole = {};
-  for (const r of (data || [])) idParRole[r.role] = r.id;
+  for (const r of pFilRows) idParRole[r.role] = r.id;
   host.innerHTML = SEASONAL_JUNIORS.map((r) =>
     `<button type="button" class="chip${idParRole[r] ? " sel" : ""}" data-fil="${r}">${esc(roleLabel(r))}</button>`).join("");
   msg.textContent = Object.keys(idParRole).length ? "" : "Aucune filière pour cette saison.";
   host.querySelectorAll("[data-fil]").forEach((b) =>
     b.addEventListener("click", () => basculerFiliere(b, sea.id, personId, idParRole[b.dataset.fil])));
+  await pFilArret(personId, sea);
+}
+
+/* -------------------------------------------------------------------
+   Arrêt en cours de saison (db/270).
+
+   ⚠ L'arrêt est une propriété de la SAISON de la personne, pas d'une
+   filière : on le pose sur TOUTES ses lignes juniors de la saison. Quelqu'un
+   qui arrête le tennis n'arrête pas « sa ligne compétition » en gardant la
+   ligne club — et poser la date sur une seule ligne laisserait l'autre
+   facturable à l'année sans rien dire.
+
+   ⚠ On ne supprime PAS la ligne : c'est ce qu'on faisait avant, et ça effaçait
+   le fait que l'enfant avait suivi des cours. La ligne reste, datée.
+   ------------------------------------------------------------------- */
+async function pFilArret(personId, sea) {
+  const arret = $("p-fil-arret"); if (!arret) return;
+  if (!pFilRows.length) { arret.classList.add("hidden"); return; }
+  arret.classList.remove("hidden");
+  const stop = pFilRows.find((r) => r.left_on) || null;
+  $("p-fil-left").value = stop ? stop.left_on : "";
+  $("p-fil-leftnote").value = stop ? (stop.left_note || "") : "";
+  $("p-fil-left-clear").classList.toggle("hidden", !stop);
+  arret.classList.toggle("p-fil-arret-on", !!stop);
+
+  const bil = $("p-fil-bilan");
+  bil.textContent = "Calcul des séances…";
+  const { data, error } = await sb.rpc("filiere_bilan", { p_person: personId, p_season: sea.id });
+  if (error) {
+    bil.textContent = "Séances : lecture impossible (" + error.message + ")";
+  } else {
+    const l = (data || []).filter((r) => SEASONAL_JUNIORS.includes(r.role));
+    const s = l.reduce((a, r) => Math.max(a, r.seances || 0), 0);
+    const pr = l.reduce((a, r) => Math.max(a, r.presences || 0), 0);
+    const der = l.map((r) => r.derniere).filter(Boolean).sort().pop();
+    bil.textContent = !s
+      ? "Aucune séance enregistrée pour cette saison."
+      : `${s} séance${s > 1 ? "s" : ""} ${stop ? "jusqu'à l'arrêt" : "à ce jour"} · ${pr} présence${pr > 1 ? "s" : ""}`
+        + (der ? ` · dernière le ${pFilDate(der)}` : "") + ".";
+  }
+
+  // Écouteurs par ASSIGNATION : loadPersonFiliere est rappelée après chaque
+  // changement, et un addEventListener empilé enregistrerait deux fois
+  // (même piège que loadPersonCertifs, db/244).
+  $("p-fil-left-save").onclick = () => pFilArretSave(personId, sea, false);
+  $("p-fil-left-clear").onclick = () => pFilArretSave(personId, sea, true);
+  const stopEntree = (e) => { if (e.key === "Enter") { e.preventDefault(); pFilArretSave(personId, sea, false); } };
+  $("p-fil-left").onkeydown = stopEntree;
+  $("p-fil-leftnote").onkeydown = stopEntree;
+}
+
+async function pFilArretSave(personId, sea, effacer) {
+  const msg = $("p-fil-msg");
+  const d = effacer ? null : ($("p-fil-left").value || null);
+  if (!effacer && !d) { msg.textContent = "Indique la date d'arrêt."; return; }
+  if (d && sea && (d < sea.start_date || d > sea.end_date)) {
+    msg.textContent = `Date hors saison (${pFilDate(sea.start_date)} – ${pFilDate(sea.end_date)}).`;
+    return;
+  }
+  const note = effacer ? null : ($("p-fil-leftnote").value.trim() || null);
+  const ids = pFilRows.map((r) => r.id);
+  if (!ids.length) return;
+  const { error } = await sb.from("role_periods").update({ left_on: d, left_note: note }).in("id", ids);
+  msg.textContent = error ? "Enregistrement impossible : " + error.message
+    : (d ? "Arrêt enregistré." : "Remis en inscrit.");
+  await loadPersonFiliere(personId);
+  loadPeople();   // la colonne « Filière » du Répertoire suit tout de suite
 }
 async function basculerFiliere(btn, seasonId, personId, rowId) {
   btn.disabled = true;
@@ -16607,6 +16685,11 @@ function oiBasculer(ens, v) {
 // destinataire, l'adresse, les échéances et le PDF. Dupliquer cette mécanique,
 // c'était se condamner à corriger deux fois chaque bug.
 let afactList = [];
+// Une personne qui a ARRÊTÉ reste listée : elle a suivi des cours, elle doit
+// probablement un prorata, et l'écarter effacerait la créance en silence
+// (db/270). Le prix affiché reste le PLEIN tarif — c'est la référence, pas le
+// montant à envoyer ; « Facturer seul » permet de l'ajuster.
+const afactDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("fr-CH"); };
 
 async function loadAFacturer() {
   const host = $("afact-liste"); if (!host) return;
@@ -16635,10 +16718,11 @@ async function loadAFacturer() {
           <button type="button" class="afact-lot" data-fil="${esc(fil)}">Préparer le lot ${esc(prod)}</button>
         </div>
         <div class="table-wrap"><table class="crm-table">
-          <thead><tr><th>Joueur</th><th>Filière</th><th>Prix</th><th></th></tr></thead>
-          <tbody>${l.map((r) => `<tr>
-            <td><b>${esc(r.nom)}</b></td>
+          <thead><tr><th>Joueur</th><th>Filière</th><th>Suivi</th><th>Prix plein</th><th></th></tr></thead>
+          <tbody>${l.map((r) => `<tr${r.left_on ? ' class="afact-stop-row"' : ""}>
+            <td><b>${esc(r.nom)}</b>${r.left_on ? `<br><span class="afact-stop">a arrêté le ${afactDate(r.left_on)}</span>` : ""}</td>
             <td class="muted">${esc(oiFil(r.filiere))}</td>
+            <td class="muted" style="white-space:nowrap">${Number(r.seances) || 0} séance${(Number(r.seances) || 0) > 1 ? "s" : ""}</td>
             <td style="white-space:nowrap">${oiChf(Number(r.prix) || 0)}</td>
             <td><button type="button" class="ghost afact-un" data-p="${esc(r.person_id)}" data-prod="${esc(r.product_id)}">Facturer seul</button></td>
           </tr>`).join("")}</tbody></table></div>

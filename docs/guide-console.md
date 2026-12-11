@@ -720,6 +720,12 @@ affiché : il doit probablement son trimestre, et c'est au secrétariat de
 décider s'il faut facturer, réduire ou annuler. Un abandon se constate, il ne
 se devine pas.
 
+Quand c'est constaté, la fiche a ce qu'il faut : **« A arrêté le … »** sous
+les pastilles de filière (voir *Quand quelqu'un arrête en cours de saison*).
+La personne reste alors dans cette liste, **sur fond ambre**, avec sa date
+d'arrêt et le nombre de séances suivies jusque-là — de quoi décider du montant
+sans aller le chercher ailleurs.
+
 Les programmes **sans prix au catalogue** — Pro, Pro U18, Sport-études — ne
 remontent jamais ici : leurs contrats sont individuels et se facturent depuis
 la fiche.
@@ -1443,6 +1449,33 @@ Ce bloc ne montre que la **saison en cours**. Les saisons passées, les
 cotisations « Membre » et les intentions (reste / monte / descend / part)
 restent dans l'onglet **Saisons**, qui écrit exactement la même chose : les
 deux vues se mettent à jour l'une l'autre.
+
+#### Quand quelqu'un arrête en cours de saison
+
+Sous les pastilles de filière : **« A arrêté le … »**, une date et un motif
+facultatif. La console affiche alors **combien de séances ont eu lieu jusqu'à
+cette date** — et combien de présences, « en retard » comptant comme présent.
+
+Mettre la date plutôt que **retirer la filière**, c'est tout l'intérêt :
+retirer la pastille efface le fait que l'enfant a suivi des cours, et personne
+ne sait plus ce qui lui est dû. La ligne reste, datée. Pour annuler un arrêt
+— reprise, erreur de saisie — le bouton **« Toujours inscrit »** remet tout à
+zéro.
+
+L'arrêt vaut pour **toutes** les filières juniors de la personne sur cette
+saison : quelqu'un qui arrête le tennis n'arrête pas sa seule ligne
+Compétition en gardant Club.
+
+> La console ne calcule **aucun prorata**, et c'est voulu. Pour un prorata il
+> faudrait un dénominateur — « 12 séances sur 34 » — or les cours ne sont
+> créés qu'à quelques semaines d'avance : le même calcul donnerait 12/14 en
+> décembre et 12/90 en mars. Le chiffre vérifiable, c'est le nombre de séances
+> données jusqu'à l'arrêt. Le montant reste une décision.
+
+La personne **reste dans « À facturer »**, sur fond ambre, avec sa date
+d'arrêt et son nombre de séances, et le prix affiché est le **plein tarif** —
+une référence, pas le montant à envoyer. « Facturer seul » permet de
+l'ajuster. La sortir de la liste reviendrait à effacer la créance en silence.
 
 #### Coach, senior coach, head coach
 
