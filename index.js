@@ -130,7 +130,7 @@ const WORLDS = {
           { name: "Yann Perez", role: "Coach", photo: "assets/webflow/coach-yann.jpg" },
           { name: "Loris Gander", role: "Coach", photo: "assets/webflow/coach-loris.jpg" },
           { name: "Séline Rivarolli", role: "Coach jeunesse", photo: "assets/webflow/coach-seline.jpg" },
-          { name: "Talia Picci", role: "Coach junior", photo: "assets/webflow/coach-talia.jpg" },
+          { name: "Talia Du Pasquier Picci", role: "Coach junior", photo: "assets/webflow/coach-talia.jpg" },
         ]},
     ],
   },
