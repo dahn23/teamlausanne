@@ -25,6 +25,15 @@ et ce qui demande du jugement.
 La console est à l'adresse **/console**. On s'y connecte avec son adresse
 e-mail et son mot de passe. `/admin` redirige vers `/console`.
 
+**Où arrive-t-on après la connexion ?** Le staff arrive sur la console, les
+familles sur Mon espace. Quelqu'un qui est les deux (un coach qui est aussi
+parent) retrouve le dernier espace choisi avec le bouton de bascule. Un
+**responsable de tournoi** n'arrive sur la console que s'il est **nommé sur un
+tournoi pas encore clôturé** (GameZone → « Gérer le tournoi » → « Nommer
+responsable ») : le rôle de sa fiche ne suffit pas, il permet seulement de le
+choisir dans cette liste. Une fois ses tournois clôturés, il arrive de nouveau
+sur Mon espace.
+
 L'entête change selon le rôle : « Console » pour l'administration,
 « Espace coach », « Espace prof », « Espace mental ». Le menu est sur la
 gauche, groupé par thème. **Chacun ne voit que ses onglets** : si un onglet

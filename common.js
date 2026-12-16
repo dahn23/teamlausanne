@@ -46,9 +46,19 @@ export async function isGzManager() {
 export async function landingAfterLogin() {
   const roles = await myRoles();
   const staff = hasAny(roles, CONSOLE_ROLES) || await isGzManager();
-  try { localStorage.setItem("tl-landing", staff ? "staff" : "membre"); } catch (_e) { /* navigation privée */ }
-  if (staff) return lastSpace() === "espace" ? "espace.html" : "/console";
-  return "espace.html";
+  rememberLanding(staff);
+  if (!staff) return "espace.html";
+  if (lastSpace() !== "espace") return "/console";
+  // « Dernier espace = Mon espace » est retenu sur l'APPAREIL, pas sur le compte : le choix d'une autre personne
+  // ne doit pas envoyer sur un Mon espace vide quelqu'un qui n'est ni joueur ni parent (16.12.2026).
+  if (await hasFamilySpace()) return "espace.html";
+  rememberSpace("console");
+  return "/console";
+}
+export function rememberLanding(staff) { try { localStorage.setItem("tl-landing", staff ? "staff" : "membre"); } catch (_e) { /* navigation privée */ } }
+// Ce compte a-t-il vraiment quelque chose dans Mon espace (joueur ou parent) ? En cas de panne : oui, on ne déplace personne.
+export async function hasFamilySpace() {
+  try { const { data, error } = await sb.rpc("portal_has_space"); return error ? true : data === true; } catch (_e) { return true; }
 }
 // Dernier espace choisi via le bouton de bascule Console ⇄ Mon espace (mémorisé sur l'appareil).
 export function lastSpace() { try { return localStorage.getItem("tl-space") || ""; } catch (_e) { return ""; } }

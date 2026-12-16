@@ -1,5 +1,5 @@
 // Mon espace — portail membre (jeunes & parents). 100% responsive.
-import { sb, myRoles, hasAny, CONSOLE_ROLES, isGzManager, rememberSpace, isNativeApp, initNativePush, releaseNativePush, openDeleteAccount, frDate, messageAuth } from "./common.js";
+import { sb, myRoles, hasAny, CONSOLE_ROLES, isGzManager, rememberSpace, rememberLanding, landingAfterLogin, hasFamilySpace, isNativeApp, initNativePush, releaseNativePush, openDeleteAccount, frDate, messageAuth } from "./common.js";
 import { ONESIGNAL_APP_ID, SITE_PUBLIC, SAISON_COURS, RESEAUX, BOUTIQUES } from "./config.js";
 
 /* ============================================================
@@ -190,6 +190,9 @@ $("pt-login-form").addEventListener("submit", async (e) => {
   // PAS la bonne réponse à un accès non activé, à un trop-plein de tentatives
   // ni à une panne de réseau : la famille cherchait une faute de frappe.
   if (error) { err.textContent = messageAuth(error, "Email ou mot de passe incorrect."); err.hidden = false; return; }
+  // Se déconnecter de Mon espace ramène à CE formulaire : un responsable de tournoi ou un membre du staff qui n'est ni
+  // joueur ni parent restait donc ici, sur un espace vide, au lieu d'arriver sur la console (16.12.2026).
+  if (!APERCU && (await landingAfterLogin()) === "/console" && !(await hasFamilySpace())) { location.replace("/console"); return; }
   await startApp();
 });
 $("pt-logout").addEventListener("click", async () => { await releaseNativePush(); await sb.auth.signOut(); location.reload(); });
@@ -300,6 +303,7 @@ async function startApp() {
   if (!apercu) myRoles().then(async (roles) => {
     // Rôle staff, ou responsable d'un tournoi GameZone en cours : la console lui est ouverte.
     if (!hasAny(roles, CONSOLE_ROLES) && !(await isGzManager())) return;
+    rememberLanding(true);   // nommé APRÈS sa dernière connexion : sans ça, l'ouverture express de connexion.html le croit toujours « membre »
     const b = $("pt-to-console"); b.classList.remove("hidden");
     b.addEventListener("click", () => { rememberSpace("console"); location.href = "/console"; });
   });
