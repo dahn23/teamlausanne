@@ -344,7 +344,7 @@ La croix sur une vignette retire la photo et son fichier, définitivement.
 
 Dans une réservation de court, le champ **Nom** propose les noms déjà
 utilisés. Depuis le 26.11.2026, **choisir un nom connu repose sa couleur** —
-Xavier Schumacher revient en brun, un Tournoi en rose, sans y penser. Vous
+TC Lutry retrouve sa couleur, un Tournoi revient en rose, sans y penser. Vous
 pouvez toujours changer la couleur juste après : c'est alors **ce dernier
 choix qui devient la couleur de ce nom** pour les fois suivantes.
 
