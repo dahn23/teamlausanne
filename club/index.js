@@ -130,8 +130,8 @@ const WORLDS = {
           { nom: "Bertrand Gygax", role: "Membre du comité", photo: "assets/comite/bertrand-gygax.jpg" },
           { nom: "Loïc Colotti", role: "Membre du comité", photo: "assets/comite/loic-colotti.jpg" },
           { nom: "Philémon Isakov", role: "Membre du comité", photo: "assets/comite/philemon-isakov.jpg" },
-          { nom: "Arsalan Huber", role: "Membre du comité", photo: "assets/comite/arsalan-huber.jpg", pos: "50% 13%" },
-          { nom: "Serge Devaud", role: "Membre du comité" },
+          { nom: "Arsalan Huber", role: "Membre du comité", photo: "assets/comite/arsalan-huber.jpg" },
+          { nom: "Serge Devaud", role: "Membre du comité", photo: "assets/comite/serge-devaud.jpg" },
           { nom: "Dan Hafner", role: "Membre du comité" },
           { nom: "Laurent Aubert", role: "Membre du comité" },
         ],
@@ -609,11 +609,19 @@ function sectionHTML(sec) {
                   aria-label="Membres suivants" hidden></button>
           <div class="cch-piste" data-piste tabindex="0" role="group"
                aria-label="${esc(sec.title)}, liste défilante">${sec.members.map((m) => {
-          // ⚠ `pos` cadre un portrait qui n'est pas un carré serré comme les
-          // autres. Celui d'Arsalan fait 1066×1600 : dans un cadre de 386/340
-          // le recouvrement n'en montre que le haut, soit un cinquième de blanc
-          // vide au-dessus de la tête là où les autres sont cadrés court. Même
-          // idée que `portraitPos` dans site/contenu.js.
+          // ⚠⚠ Les six portraits sont NORMALISÉS (21.12.2026) : 772×680 — le
+          // cadre 386/340 de `.cch-photo` en double résolution — fond blanc pur,
+          // tête (haut des cheveux au menton) à 62 % de la hauteur, haut des
+          // cheveux à 10 %. C'est ce qui les fait lire comme une seule série :
+          // avant, Bertrand était en 1024×683 avec une tête deux fois plus
+          // petite et Arsalan en 1066×1600, et chacun ressortait à une échelle
+          // différente du `object-fit:cover`. Un portrait ajouté plus tard doit
+          // être recadré aux mêmes mesures, sinon il se verra aussitôt.
+          // ⚠ `pos` reste disponible pour un portrait hors norme, mais plus
+          // aucun ne s'en sert : Arsalan portait `50% 13%`, son recadrage l'a
+          // rendu inutile. Même idée que `portraitPos` dans site/contenu.js.
+          // Ne pas le remettre pour rattraper un cadrage : c'est le FICHIER
+          // qu'il faut reprendre.
           const visuel = m.photo
             ? `<img src="${m.photo}" alt="${esc(m.nom)}" loading="lazy"${m.pos ? ` style="object-position:${m.pos}"` : ""} />`
             : `<span class="cch-vide" aria-hidden="true">${esc(initiales(m.nom))}</span>`;
