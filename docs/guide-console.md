@@ -242,6 +242,8 @@ créer. C'est l'écran le plus utilisé de la console.
 ### Les sous-onglets
 
 - **« Planning »** — la grille des cours. Vues « Jour » et « Semaine ».
+- **Observateurs** — dans la fenêtre d'un cours, qui vient regarder la
+  séance sans l'encadrer, et combien de temps. Œil sur la barre de la grille.
 - **« Semaine type »** — un brouillon de planning, à côté du vrai : on copie
   une semaine, on la retouche, on la pose ensuite sur les semaines à venir.
   Rien n'est réservé tant qu'on ne l'applique pas.
@@ -289,6 +291,50 @@ Ce que ça change :
 constate le jour même : la personne n'est pas venue. « Non disponible » se
 décide à l'avance, le remplacement est organisé — d'où le gris hachuré, et
 jamais le rouge. Les deux ne racontent pas la même chose.
+
+### Observateurs — quelqu'un qui regarde la séance
+
+Entre **Courts** et **Coachs**, la fenêtre d'un cours porte une ligne
+**Observateurs**. Elle sert à noter qui vient *regarder* une séance sans
+l'encadrer : le responsable de l'école de tennis qui passe voir un coach,
+un head coach qui suit un groupe.
+
+Cochez la personne, puis indiquez **combien de minutes** elle a observé. La
+durée est pré-remplie avec celle du cours, mais elle se corrige : on peut
+regarder 45 minutes d'une séance de deux heures, et c'est le cas le plus
+fréquent.
+
+⚠️ **Un observateur n'est pas un coach.** Ne le cochez pas dans la liste des
+coachs pour « faire plus simple » : il y serait payé la durée entière du
+cours, il apparaîtrait sur la grille comme l'encadrant de la séance, et il
+entrerait dans l'appel des présences. Les deux listes ne disent pas la même
+chose.
+
+**Qui peut figurer dans la liste.** Seules les personnes portant la pastille
+**« observateur »** dans leur fiche. Aujourd'hui : **Quentin Mege** seulement,
+qui est responsable de l'école de tennis. Pour en ajouter un, posez-lui la
+pastille depuis sa fiche. Si la liste est vide, la ligne le dit en toutes lettres — ce n'est pas
+une panne, c'est une pastille qui manque.
+
+**Sur la grille.** Un cours observé porte un petit **œil** collé au bord
+gauche de sa barre, dans les Réservations comme dans la Semaine type. On voit
+donc d'un seul regard, sur la journée entière, où quelqu'un est passé. Le
+survol donne le nom de l'observateur et la durée.
+
+**Dans la Semaine type.** Les observateurs se posent aussi sur un cours du
+brouillon, et ils sont **recopiés sur les vrais cours** quand on applique la
+semaine. On planifie donc les observations une fois, et on les retrouve
+semaine après semaine — libre à vous de les déplacer ensuite.
+
+**Et la paie.** Les heures d'observation entrent dans les heures du mois,
+donc dans le décompte. Concrètement :
+
+- une personne **payée à l'heure** est payée pour ses heures d'observation,
+  à son tarif habituel ;
+- une personne **au salaire fixe** voit ses heures monter, mais **son brut ne
+  bouge pas** — un salaire fixe ne dépend pas des heures.
+
+L'observateur retrouve ses propres heures dans **Heures › Mes heures**.
 
 ### Photos des jeunes
 

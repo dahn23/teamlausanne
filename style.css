@@ -7035,3 +7035,25 @@ button.nf-sans:hover{color:#7f1d1a}
   background-image:repeating-linear-gradient(135deg,
     rgba(255,255,255,.26) 0 4px, rgba(255,255,255,0) 4px 8px)}
 .att-set.st-indispo:not(.on){font-style:italic}
+
+/* ==== Observateurs d'un cours (db/273) ==== */
+/* L'oeil colle au bord GAUCHE de la barre : on doit reperer d'un regard,
+   sur la journee entiere, les seances observees.
+   ⚠ .rcell est un flex CENTRE (ligne ~154) : un appendChild poserait l'oeil
+   a cote du nom du coach et pousserait le texte hors de l'axe. D'ou le
+   positionnement absolu, et le padding-left qui lui menage la place. */
+.rcell.has-obs{position:relative;padding-left:17px}
+.robs{position:absolute;left:2px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.93);border-radius:3px;color:#0f2050}
+.robs svg{width:11px;height:11px;display:block}
+
+/* Minutes observees : une ligne par observateur coche. */
+/* ⚠ .obs-mins.hidden explicite : .hidden seul (0,1,0) ne battrait pas
+   .obs-mins (0,1,0) selon l'ordre — meme piege que button.ghost. */
+.obs-mins{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px}
+.obs-mins.hidden{display:none}
+.obs-min{display:flex;align-items:center;gap:8px;font-size:.85rem}
+.obs-min-n{min-width:170px}
+.obs-min input{width:86px}
+@media(max-width:640px){.obs-min-n{min-width:0;flex:1}}

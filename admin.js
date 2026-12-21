@@ -874,12 +874,14 @@ async function loadResaDay() {
   const { data: bookings } = await sb.from("court_bookings").select("*").eq("booking_date", date);
   // Pour les cours : coachs (affichés à la place du type) + couleur du TYPE (source de vérité, pas la couleur figée à l'enregistrement)
   const courseIds = [...new Set((bookings || []).filter((b) => b.course_id).map((b) => b.course_id))];
-  const coachMap = {}, colorMap = {};
+  const coachMap = {}, colorMap = {}, obsMap = {};
   if (courseIds.length) {
-    const [{ data: cc }, { data: crs }] = await Promise.all([
+    const [{ data: cc }, { data: crs }, { data: obs }] = await Promise.all([
       sb.from("course_coaches").select("course_id,coach_person_id,statut").in("course_id", courseIds),
       sb.from("courses").select("id,color,course_types(color)").in("id", courseIds),
+      sb.from("course_observers").select("course_id,person_id,minutes").in("course_id", courseIds),
     ]);
+    for (const x of obs || []) (obsMap[x.course_id] = obsMap[x.course_id] || []).push(x);
     // Un coach non disponible n'apparaît pas sur la grille des courts : ce
     // qu'on y cherche, c'est qui sera là. Il reste au cours, visible dans le
     // planning et dans la fiche du cours.
@@ -889,12 +891,12 @@ async function loadResaDay() {
     }
     for (const c of crs || []) colorMap[c.id] = c.course_types?.color || c.color || null;
   }
-  drawResaGrid(date, bookings || [], coachMap, colorMap);
+  drawResaGrid(date, bookings || [], coachMap, colorMap, obsMap);
 }
 
-let resaJour = { date: null, bookings: [], coachMap: {}, colorMap: {} };
-function drawResaGrid(date, bookings, coachMap = {}, colorMap = {}) {
-  resaJour = { date, bookings, coachMap, colorMap };
+let resaJour = { date: null, bookings: [], coachMap: {}, colorMap: {}, obsMap: {} };
+function drawResaGrid(date, bookings, coachMap = {}, colorMap = {}, obsMap = {}) {
+  resaJour = { date, bookings, coachMap, colorMap, obsMap };
   const grid = $("resa-grid");
   grid.style.gridTemplateColumns = `64px repeat(${resaCourts.length}, minmax(74px,1fr))`;
   grid.innerHTML = "";
@@ -934,7 +936,12 @@ function drawResaGrid(date, bookings, coachMap = {}, colorMap = {}) {
           full = label;
         }
         el.textContent = label;
-        el.title = full + (b.recurrence_id ? " · série" : "");
+        // Observateurs (db/273) : un œil à gauche de la barre, pour voir d'un
+        // coup d'œil qui observe quoi sur la journée entière.
+        const obsIci = b.course_id ? (obsMap[b.course_id] || []) : [];
+        if (obsIci.length) { el.classList.add("has-obs"); el.appendChild(obsOeil(obsIci)); }
+        el.title = full + (b.recurrence_id ? " · série" : "")
+          + (obsIci.length ? " · observé" : "");
         el.dataset.resa = b.id;
         el.dataset.hour = h;
         el.dataset.court = c.id;
@@ -1119,14 +1126,14 @@ async function rdepAppliquer(b, d) {
     if (bouge) { x.start_time = rdepDecale(x.start_time, d.dh); x.end_time = rdepDecale(x.end_time, d.dh); }
     if (x.id === b.id) x.court_id = d.court;
   }
-  drawResaGrid(resaJour.date, resaJour.bookings, resaJour.coachMap, resaJour.colorMap);
+  drawResaGrid(resaJour.date, resaJour.bookings, resaJour.coachMap, resaJour.colorMap, resaJour.obsMap);
 
   const rendre = (msg) => {
     for (const a of avant) {
       const x = resaJour.bookings.find((y) => y.id === a.id);
       if (x) Object.assign(x, a);
     }
-    drawResaGrid(resaJour.date, resaJour.bookings, resaJour.coachMap, resaJour.colorMap);
+    drawResaGrid(resaJour.date, resaJour.bookings, resaJour.coachMap, resaJour.colorMap, resaJour.obsMap);
     uiAlert(msg);
   };
 
@@ -9059,6 +9066,74 @@ function renderChips(containerId, items, selected) {
     c.addEventListener("click", () => c.classList.toggle("sel")));
 }
 const chipValues = (id) => [...document.querySelectorAll("#" + id + " .chip.sel")].map((c) => c.dataset.val);
+
+// =====================================================================
+//  Observateurs d'un cours (db/273)
+// =====================================================================
+// Un observateur REGARDE la séance, il ne l'encadre pas. D'où une table à
+// part : le mettre dans course_coaches le paierait la durée entière du cours
+// et l'afficherait sur la grille comme l'encadrant (piège de db/263 — un
+// même objet ne peut pas porter deux règles de paie).
+// ⚠ La durée OBSERVÉE n'est pas celle du cours : on peut regarder 45 min
+// d'une séance de 2 h. D'où une saisie de minutes par observateur.
+const OBS_ROLES = ["observateur"];
+let cObsMin = new Map(), stcObsMin = new Map();   // préfixe -> (person_id -> minutes)
+const obsMinMap = (p) => (p === "c" ? cObsMin : stcObsMin);
+function obsDureeDefaut(prefix) {
+  const d = $(prefix + "-start").value, f = $(prefix + "-end").value;
+  if (!d || !f) return 60;
+  const m = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  return Math.max(0, m(f) - m(d));
+}
+// prefix = "c" (vrai cours) ou "stc" (semaine type) : deux modales, un bloc.
+function renderObsChips(prefix, choisis) {
+  const gens = people.filter((p) => hasRoleIn(p.id, OBS_ROLES))
+    .map((p) => [String(p.id), `${p.last_name} ${p.first_name}`])
+    .sort((a, b) => a[1].localeCompare(b[1]));
+  const sel = new Set((choisis || []).map(String));
+  const box = $(prefix + "-observers");
+  // ⚠ Liste vide : le dire. Un bloc muet passerait pour une panne alors que
+  // c'est une pastille manquante dans les fiches.
+  box.innerHTML = gens.length
+    ? gens.map(([v, l]) => `<button type="button" class="chip ${sel.has(v) ? "sel" : ""}" data-val="${v}">${esc(l)}</button>`).join("")
+    : `<span class="muted">Personne ne porte la pastille « observateur » dans sa fiche.</span>`;
+  box.querySelectorAll(".chip").forEach((ch) =>
+    ch.addEventListener("click", () => { ch.classList.toggle("sel"); majObsMins(prefix); }));
+  majObsMins(prefix);
+}
+function majObsMins(prefix) {
+  const mins = obsMinMap(prefix), pris = chipValues(prefix + "-observers"), box = $(prefix + "-obs-mins");
+  box.classList.toggle("hidden", !pris.length);
+  if (!pris.length) { box.innerHTML = ""; return; }
+  const parDefaut = obsDureeDefaut(prefix);
+  box.innerHTML = pris.map((v) => {
+    const p = people.find((x) => String(x.id) === v);
+    const m = mins.has(v) ? mins.get(v) : parDefaut;
+    return `<label class="obs-min"><span class="obs-min-n">${esc(p ? p.last_name + " " + p.first_name : "—")}</span>`
+      + `<input type="number" min="0" max="600" step="5" value="${m}" data-val="${v}" />`
+      + `<span class="muted">min observées</span></label>`;
+  }).join("");
+  box.querySelectorAll("input").forEach((i) => i.addEventListener("input", () =>
+    mins.set(i.dataset.val, Math.max(0, Math.min(600, Number(i.value) || 0)))));
+}
+// Mêmes clés sur toutes les lignes : un insert groupé dont les objets
+// diffèrent est refusé en bloc (PGRST102).
+const obsRows = (prefix) => chipValues(prefix + "-observers").map((v) => ({
+  person_id: v,
+  minutes: obsMinMap(prefix).has(v) ? obsMinMap(prefix).get(v) : obsDureeDefaut(prefix),
+}));
+// L'œil posé sur une barre de la grille : qui observe, et combien de temps.
+function obsOeil(liste) {
+  const noms = liste.map((o) => {
+    const p = people.find((x) => String(x.id) === String(o.person_id));
+    return (p ? `${p.last_name} ${p.first_name}` : "?") + (o.minutes ? ` (${o.minutes} min)` : "");
+  }).join(", ");
+  const el = document.createElement("span");
+  el.className = "robs";
+  el.title = "Observé par " + noms;
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 12S5.6 5.2 12 5.2 22.4 12 22.4 12 18.4 18.8 12 18.8 1.6 12 1.6 12z"/><circle cx="12" cy="12" r="2.7"/></svg>';
+  return el;
+}
 function updateCount() {
   $("c-count").textContent = `(${cPlayerSel.size} / 30)`;
 }
@@ -9107,6 +9182,8 @@ function openCourse(course, related, lecture) {
   const cType = courseTypes.find((t) => t.id === course?.course_type_id);
   $("c-color").value = cType?.color || course?.color || "#0b6b3a";
   renderChips("c-courts", resaCourtsAll.map((c) => [c.id, c.name.replace("Court ", "C")]), related?.courts);
+  cObsMin = new Map((related?.observers || []).map((o) => [String(o.person_id), o.minutes]));
+  renderObsChips("c", (related?.observers || []).map((o) => o.person_id));
   cCoachIndispo = new Map();
   for (const x of related?.coachRows || []) {
     if (x.statut === "indispo") {
@@ -9148,14 +9225,15 @@ function renderCourseAtt(course, coachIds, childIds, att) {
 
 async function editCourse(id, lecture) {
   const course = (await sb.from("courses").select("*").eq("id", id).single()).data;
-  const [courts, coachRows, children, attendance] = await Promise.all([
+  const [courts, coachRows, children, attendance, observers] = await Promise.all([
     sb.from("court_bookings").select("court_id").eq("course_id", id).then((r) => (r.data || []).map((x) => String(x.court_id))),
     sb.from("course_coaches").select("coach_person_id,statut,motif,remplace_par_person_id").eq("course_id", id).then((r) => r.data || []),
     sb.from("course_participants").select("child_person_id").eq("course_id", id).then((r) => (r.data || []).map((x) => x.child_person_id)),
     sb.from("attendance").select("person_id,status").eq("course_id", id).then((r) => r.data || []),
+    sb.from("course_observers").select("person_id,minutes").eq("course_id", id).then((r) => r.data || []),
   ]);
   const coaches = coachRows.map((x) => x.coach_person_id);
-  openCourse(course, { courts, coaches, coachRows, children, attendance }, lecture);
+  openCourse(course, { courts, coaches, coachRows, children, attendance, observers }, lecture);
 }
 
 async function saveCourse(e) {
@@ -9192,6 +9270,7 @@ async function saveCourse(e) {
       sb.from("course_coaches").delete().eq("course_id", id),
       sb.from("course_participants").delete().eq("course_id", id),
       sb.from("court_bookings").delete().eq("course_id", id),
+      sb.from("course_observers").delete().eq("course_id", id),
     ]);
   } else {
     const { data, error } = await sb.from("courses").insert(row).select("id").single();
@@ -9229,6 +9308,11 @@ async function saveCourse(e) {
     }));
   }
   if (children.length) await sb.from("course_participants").insert(children.map((p) => ({ course_id: courseId, child_person_id: p })));
+  const obs = obsRows("c");
+  if (obs.length) {
+    await sb.from("course_observers").insert(obs.map((o) => ({
+      course_id: courseId, person_id: o.person_id, minutes: o.minutes, created_by: meId })));
+  }
 
   if (conflicts) alert(`Cours enregistré, mais ${conflicts} court(s) étai(en)t déjà occupé(s) sur ce créneau.`);
   $("course-modal").classList.add("hidden");
@@ -9352,7 +9436,7 @@ async function cwRun() {
    ===================================================================== */
 const ST_JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 let stListe = [], stId = null, stModele = null;
-let stCours = [], stCourts = new Map(), stCoachs = new Map(), stJoueurs = new Map();
+let stCours = [], stCourts = new Map(), stCoachs = new Map(), stJoueurs = new Map(), stObs = new Map();
 let stcSel = new Set(), stcPlayers = [], stDrag = null, stNomTimer = null, stApplyPret = null;
 let styVue = "semaine", styJour = 1, stySaison = "hiver", stDragH = 0, stDragCourt = null;
 // Les réservations qui ne sont PAS des cours (db/252) : abonnés d'hiver,
@@ -9505,17 +9589,19 @@ async function stOuvrirModele(id) {
   stCours = cs || [];
   stResas = rs || [];
   const ids = stCours.map((c) => c.id);
-  stCourts = new Map(); stCoachs = new Map(); stJoueurs = new Map();
+  stCourts = new Map(); stCoachs = new Map(); stJoueurs = new Map(); stObs = new Map();
   if (ids.length) {
-    const [ct, co, jo] = await Promise.all([
+    const [ct, co, jo, ob] = await Promise.all([
       sb.from("plan_template_courts").select("*").in("template_course_id", ids).then((r) => r.data || []),
       sb.from("plan_template_coaches").select("*").in("template_course_id", ids).then((r) => r.data || []),
       sb.from("plan_template_players").select("*").in("template_course_id", ids).then((r) => r.data || []),
+      sb.from("plan_template_course_observers").select("*").in("template_course_id", ids).then((r) => r.data || []),
     ]);
     const pousser = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
     for (const x of ct) pousser(stCourts, x.template_course_id, x.court_id);
     for (const x of co) pousser(stCoachs, x.template_course_id, String(x.coach_person_id));
     for (const x of jo) pousser(stJoueurs, x.template_course_id, String(x.child_person_id));
+    for (const x of ob) pousser(stObs, x.template_course_id, { person_id: String(x.person_id), minutes: x.minutes });
   }
   $("sty-liste").classList.add("hidden");
   $("sty-editeur").classList.remove("hidden");
@@ -9851,6 +9937,8 @@ function stGrilleDunJour(dow, courts, avecBandeau) {
           nj ? `${nj} joueur${nj > 1 ? "s" : ""}` : "",
           !b.resa && (stCourts.get(b.c.id) || []).length > 1 ? "Plusieurs courts : le glisser ne change que l'heure" : "",
           enConflit.has(b.c.id) ? "⚠ Deux cours se chevauchent sur ce court" : ""].filter(Boolean).join(" · ");
+        const obsIci = b.resa ? [] : (stObs.get(b.c.id) || []);
+        if (obsIci.length) { el.classList.add("has-obs"); el.appendChild(obsOeil(obsIci)); }
         el.classList.add("rbloc", "sty-bloc");
         if (enConflit.has(b.c.id)) el.classList.add("sty-clash");
         el.draggable = true;
@@ -10034,6 +10122,9 @@ function stOuvrirCours(c, dowDefaut, pose) {
   renderChips("stc-coaches", people.filter((p) => hasRoleIn(p.id, COACH_ROLES))
     .map((p) => [String(p.id), `${p.last_name} ${p.first_name}`])
     .sort((a, b) => a[1].localeCompare(b[1])), stCoachs.get(c?.id) || []);
+  const obsDuCours = stObs.get(c?.id) || [];
+  stcObsMin = new Map(obsDuCours.map((o) => [String(o.person_id), o.minutes]));
+  renderObsChips("stc", obsDuCours.map((o) => o.person_id));
   stcPlayers = people.filter((p) => hasRoleIn(p.id, COURSE_ROLES))
     .map((p) => [String(p.id), `${p.last_name} ${p.first_name}`])
     .sort((a, b) => a[1].localeCompare(b[1]));
@@ -10097,6 +10188,7 @@ async function stEnregistrerCours(e) {
     sb.from("plan_template_courts").delete().eq("template_course_id", cid),
     sb.from("plan_template_coaches").delete().eq("template_course_id", cid),
     sb.from("plan_template_players").delete().eq("template_course_id", cid),
+    sb.from("plan_template_course_observers").delete().eq("template_course_id", cid),
   ]);
   const poser = async (table, col, vals) => {
     if (!vals.length) return null;
@@ -10108,6 +10200,13 @@ async function stEnregistrerCours(e) {
     poser("plan_template_coaches", "coach_person_id", coachs),
     poser("plan_template_players", "child_person_id", joueurs),
   ])).filter(Boolean);
+  // Les observateurs portent une colonne de plus (minutes) : insert à part.
+  const obsT = obsRows("stc");
+  if (obsT.length) {
+    const { error: eObs } = await sb.from("plan_template_course_observers")
+      .insert(obsT.map((o) => ({ template_course_id: cid, person_id: o.person_id, minutes: o.minutes })));
+    if (eObs) return failC(err, eObs.message);
+  }
   if (erreurs.length) return failC(err, erreurs[0].message);
   // Idem : la vue suit le cours qu'on vient d'enregistrer.
   styJour = row.dow;

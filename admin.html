@@ -21,7 +21,7 @@
   <!-- Poppins : la police de l'interface (console + Mon espace). Noto Sans reste
        en repli, il est prevu par la charte. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" />
-  <link rel="stylesheet" href="style.css?v=431" />
+  <link rel="stylesheet" href="style.css?v=432" />
   <!-- Filet de diagnostic : admin.js est un module, et une seule erreur de
        syntaxe y empeche l'analyse du fichier entier — aucun gestionnaire pose,
        .side et .admin-main restent a opacity 0. L'utilisateur voit une page
@@ -3844,6 +3844,13 @@ Team Lausanne Tennis</textarea></label>
         <label>Fin<select id="c-end"></select></label>
       </div>
       <label class="cs-lbl">Courts</label><div id="c-courts" class="chip-select"></div>
+      <!-- Observateurs (db/273) : qui REGARDE la séance sans l'encadrer. Placé
+           entre Courts et Coachs à dessein — un observateur n'est PAS un coach,
+           et le mettre dans la liste des coachs le paierait comme encadrant et
+           l'afficherait sur la grille comme responsable du cours. -->
+      <label class="cs-lbl">Observateurs <span class="muted" style="font-weight:400">(ils regardent, ils n'encadrent pas)</span></label>
+      <div id="c-observers" class="chip-select"></div>
+      <div id="c-obs-mins" class="obs-mins hidden"></div>
       <label class="cs-lbl">Coachs</label><div id="c-coaches" class="chip-select"></div>
       <!-- Le « ∅ » d'une pastille de coach ouvre cette ligne : motif et
            remplaçant. Caché tant que tout le monde est disponible (db/240). -->
@@ -4133,6 +4140,13 @@ Team Lausanne Tennis</textarea></label>
         <label>Fin<select id="stc-end"></select></label>
       </div>
       <label class="cs-lbl">Courts</label><div id="stc-courts" class="chip-select"></div>
+      <!-- Observateurs (db/273) : qui REGARDE la séance sans l'encadrer. Placé
+           entre Courts et Coachs à dessein — un observateur n'est PAS un coach,
+           et le mettre dans la liste des coachs le paierait comme encadrant et
+           l'afficherait sur la grille comme responsable du cours. -->
+      <label class="cs-lbl">Observateurs <span class="muted" style="font-weight:400">(ils regardent, ils n'encadrent pas)</span></label>
+      <div id="stc-observers" class="chip-select"></div>
+      <div id="stc-obs-mins" class="obs-mins hidden"></div>
       <label class="cs-lbl">Coachs</label><div id="stc-coaches" class="chip-select"></div>
       <label class="cs-lbl">Joueurs <span id="stc-count" class="muted"></span></label>
       <input id="stc-search" class="c-search" type="text" placeholder="Rechercher un joueur (nom, prénom)…" autocomplete="off" />
