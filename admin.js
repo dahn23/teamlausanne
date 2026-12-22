@@ -5625,9 +5625,18 @@ async function loadTypes() {
   // (il lit select.options) mais saute les options désactivées, donc la ligne
   // s'affiche sans pouvoir être choisie. C'est le séparateur qui marche ici.
   const opt = (t) => `<option value="${t.id}">${esc(t.name)}</option>`;
-  $("c-type").innerHTML = '<option value="">— Type —</option>'
+  const optionsType = '<option value="">— Type —</option>'
     + cours.map(opt).join("")
     + (locs.length ? '<option value="" disabled>— Locations de court —</option>' + locs.map(opt).join("") : "");
+  $("c-type").innerHTML = optionsType;
+  // ⚠⚠ La MÊME liste pour la Semaine type, et au MÊME endroit. Elle manquait :
+  // stWire pose stc-dow, stc-start et stc-end (~9505) mais avait oublié
+  // stc-type, le seul des quatre. Le menu restait donc VIDE — un cours type ne
+  // pouvait ni recevoir ni changer de type, il gardait le vert de repli
+  // (#0b6b3a), et rien ne disait pourquoi. Les remplir ici tous les deux
+  // garantit qu'un type ajouté dans Types de cours apparaît dans les deux
+  // fenêtres sans qu'on ait à y penser.
+  $("stc-type").innerHTML = optionsType;
 }
 
 async function addType() {
@@ -10107,8 +10116,9 @@ function stOuvrirCours(c, dowDefaut, pose) {
   $("stc-error").hidden = true;
   $("stc-title").textContent = c ? "Modifier le cours" : "Nouveau cours de la semaine type";
   $("stc-id").value = c?.id || "";
-  // ⚠ Les <option> viennent d'être posées par stWire : poser la valeur
-  // explicitement, sinon pretty-select n'affiche rien au premier rendu.
+  // ⚠ Les <option> sont posées par le chargement des types (loadTypes), pas
+  // par stWire : poser la valeur explicitement après l'injection, sinon
+  // pretty-select n'affiche rien au premier rendu.
   $("stc-type").value = c?.course_type_id || "";
   $("stc-label").value = c?.title || "";
   $("stc-dow").value = String(c?.dow || dowDefaut || 1);
