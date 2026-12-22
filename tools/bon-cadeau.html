@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Bon cadeau — Team Lausanne Academy</title>
+<link rel="preconnect" href="https://use.typekit.net" crossorigin />
+<link rel="stylesheet" href="https://use.typekit.net/uxl8yzy.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" />
+
+<!-- =====================================================================
+     BON CADEAU — un seul endroit à modifier : le bloc BON ci-dessous.
+     Ouvrir ce fichier dans le navigateur, puis Ctrl+P → « Enregistrer au
+     format PDF ». Format A5 paysage (210 × 148 mm), marges « Aucune »,
+     et cocher « Graphiques d'arrière-plan » pour que le bleu s'imprime.
+     ===================================================================== -->
+<script>
+const BON = {
+  numero:      "",              // ex. « BC-2026-002 » — prendre le suivant libre
+  beneficiaire:"",              // vide = ligne à remplir à la main
+  offertPar:   "",              // vide = ligne à remplir à la main
+  montant:     200,             // en francs ; mettre null pour un bon « en nature »
+  prestation:  "",              // ex. « 3 leçons privées de 60 minutes » — remplace le montant si rempli
+  valableJusqu:"31.12.2027",
+};
+</script>
+
+<style>
+  @page { size: 210mm 148mm; margin: 0; }
+
+  :root{
+    --blue:#073eb5;
+    --blue-d:#052f8c;
+    --prussian:#003652;
+    --fluo:#b2fd13;
+    --ink:#141a2e;
+    --muted:#69708a;
+    --font-body:acumin-pro,"Noto Sans",system-ui,sans-serif;
+    --font-accent:circe,"Noto Sans",system-ui,sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  html,body{background:#eef1f7;font-family:var(--font-body);color:var(--ink)}
+
+  /* Le bon lui-même : exactement une page A5 paysage. */
+  .bon{
+    position:relative;
+    width:210mm;height:148mm;
+    background:#fff;
+    display:grid;grid-template-columns:74mm 1fr;
+    overflow:hidden;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+
+  /* ---------- Volet gauche : le bleu de la charte ---------- */
+  .volet{
+    position:relative;
+    background:var(--blue);
+    color:#fff;
+    padding:13mm 10mm;
+    display:flex;flex-direction:column;justify-content:space-between;
+    overflow:hidden;
+  }
+  /* Balle en filigrane, très discrète, qui déborde du volet. */
+  .volet::after{
+    content:"";position:absolute;right:-26mm;bottom:-30mm;
+    width:72mm;height:72mm;border-radius:50%;
+    border:7mm solid rgba(255,255,255,.07);
+  }
+  .volet-haut{position:relative;z-index:1}
+  .surtitre{
+    font-family:var(--font-body);
+    font-size:3mm;letter-spacing:.42em;text-transform:uppercase;
+    font-weight:600;color:var(--fluo);
+  }
+  .titre{
+    font-family:var(--font-accent);
+    font-weight:700;
+    font-size:15.5mm;line-height:.92;
+    margin-top:5mm;
+    letter-spacing:-.02em;
+  }
+  .filet{width:22mm;height:1.6mm;background:var(--fluo);margin-top:6mm;border-radius:1mm}
+  .volet-bas{position:relative;z-index:1;font-size:3.1mm;line-height:1.5;color:rgba(255,255,255,.85)}
+  .volet-bas strong{display:block;font-size:3.6mm;color:#fff;font-weight:600;letter-spacing:.01em}
+
+  /* ---------- Volet droit : les informations ---------- */
+  .corps{
+    padding:11mm 12mm 9mm;
+    display:flex;flex-direction:column;justify-content:space-between;
+    position:relative;
+  }
+  .corps-haut{display:flex;align-items:flex-start;justify-content:space-between;gap:8mm}
+  .logo{width:26mm;height:auto;flex:none;margin-top:-1mm}
+
+  .label{
+    font-size:2.9mm;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;
+  }
+
+  /* Ligne à remplir à la main : un trait, pas une boîte. */
+  .ligne{
+    margin-top:2.5mm;
+    border-bottom:.4mm solid #c3cad8;
+    min-height:7mm;
+    font-size:5mm;font-weight:600;color:var(--ink);
+    display:flex;align-items:flex-end;padding-bottom:1mm;
+  }
+
+  .montant-bloc{}
+  .montant{
+    font-family:var(--font-accent);font-weight:700;
+    font-size:17mm;line-height:1;color:var(--blue);
+    letter-spacing:-.025em;
+  }
+  .montant .dev{font-size:8mm;letter-spacing:.02em;vertical-align:.22em;margin-right:1.5mm;color:var(--prussian)}
+  .prestation{
+    font-family:var(--font-accent);font-weight:700;
+    font-size:9mm;line-height:1.1;color:var(--blue);letter-spacing:-.01em;
+  }
+  .lettres{
+    margin-top:1.5mm;font-size:3.2mm;color:var(--muted);
+    font-style:italic;letter-spacing:.01em;
+  }
+
+  .pied{
+    padding-top:4mm;
+    border-top:.3mm solid #e4e8f0;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;
+  }
+  .pied-info{font-size:3.05mm;line-height:1.55;color:var(--muted)}
+  .pied-info b{color:var(--ink);font-weight:600}
+  .numero{
+    font-size:3.4mm;font-weight:700;letter-spacing:.09em;
+    color:var(--prussian);
+    background:#eef1f7;border-radius:1.5mm;padding:1.4mm 3mm;white-space:nowrap;
+  }
+
+  /* Bandeau mint en bas, qui relie les deux volets. */
+  .bande{position:absolute;left:0;right:0;bottom:0;height:2.6mm;background:var(--fluo)}
+
+  /* ---------- Écran seulement ---------- */
+  .ecran{padding:10mm;display:flex;flex-direction:column;align-items:center;gap:6mm}
+  .aide{
+    font-size:13px;line-height:1.6;color:#41496a;background:#fff;
+    border:1px solid #dfe4ee;border-radius:10px;padding:14px 18px;max-width:210mm;
+  }
+  .aide code{background:#eef1f7;padding:1px 5px;border-radius:4px}
+  .bon{box-shadow:0 6px 30px rgba(20,26,46,.16);border-radius:2px}
+  @media print{
+    html,body{background:#fff}
+    .ecran{padding:0;gap:0;display:block}
+    .aide{display:none}
+    .bon{box-shadow:none;border-radius:0}
+  }
+</style>
+</head>
+<body>
+<div class="ecran">
+
+  <div class="aide">
+    <b>Pour produire le PDF :</b> Ctrl+P → Destination « Enregistrer au format PDF » →
+    Format <b>A5</b>, orientation <b>paysage</b>, marges <b>Aucune</b>, et cocher
+    <b>« Graphiques d'arrière-plan »</b> (sinon le bleu ne s'imprime pas).
+    Pour changer le montant ou le numéro, modifier le bloc <code>BON</code> en haut du fichier.
+  </div>
+
+  <div class="bon">
+    <!-- volet gauche -->
+    <div class="volet">
+      <div class="volet-haut">
+        <div class="surtitre">Team Lausanne Academy</div>
+        <div class="titre">Bon<br />cadeau</div>
+        <div class="filet"></div>
+      </div>
+      <div class="volet-bas">
+        <strong>Académie de tennis</strong>
+        Route des Plaines-du-Loup 7<br />
+        1018 Lausanne<br />
+        teamlausanne.ch<br />
+        info@teamlausanne.ch
+      </div>
+    </div>
+
+    <!-- volet droit -->
+    <div class="corps">
+      <div class="corps-haut">
+        <div style="flex:1">
+          <div class="label">Offert à</div>
+          <div class="ligne" id="f-benef"></div>
+        </div>
+        <img class="logo" src="../assets/logo-academie.webp" alt="Team Lausanne Academy" />
+      </div>
+
+      <div class="montant-bloc">
+        <div class="label" id="f-label-valeur">Valeur du bon</div>
+        <div id="f-valeur"></div>
+        <div class="lettres" id="f-lettres"></div>
+      </div>
+
+      <div>
+        <div class="label">De la part de</div>
+        <div class="ligne" id="f-offert"></div>
+      </div>
+
+      <div class="pied">
+        <div class="pied-info">
+          Valable jusqu'au <b id="f-validite"></b>.<br />
+          Non remboursable et non échangeable contre espèces.<br />
+          À présenter au secrétariat lors de la réservation.
+        </div>
+        <div class="numero" id="f-numero"></div>
+      </div>
+    </div>
+
+    <div class="bande"></div>
+  </div>
+</div>
+
+<script>
+// Montant en toutes lettres — français de Suisse romande (septante, huitante, nonante).
+function enLettres(n){
+  if (n == null || isNaN(n)) return "";
+  n = Math.round(n);
+  if (n === 0) return "zéro franc";
+  const u = ["","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix",
+             "onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
+  const d = {20:"vingt",30:"trente",40:"quarante",50:"cinquante",60:"soixante",
+             70:"septante",80:"huitante",90:"nonante"};
+  function souscent(x){
+    if (x < 20) return u[x];
+    const diz = Math.floor(x/10)*10, un = x%10;
+    if (un === 1) return d[diz] + " et un";
+    return un ? d[diz] + "-" + u[un] : d[diz];
+  }
+  function sousmille(x){
+    if (x < 100) return souscent(x);
+    const c = Math.floor(x/100), r = x%100;
+    const tete = c > 1 ? u[c] + " cent" : "cent";
+    if (!r) return c > 1 ? tete + "s" : tete;
+    return tete + " " + souscent(r);
+  }
+  let out = "";
+  const mille = Math.floor(n/1000), reste = n%1000;
+  if (mille) out += (mille > 1 ? sousmille(mille) + " mille" : "mille");
+  if (reste) out += (out ? " " : "") + sousmille(reste);
+  return out + (n > 1 ? " francs" : " franc");
+}
+
+(function(){
+  const txt = (id, v) => { document.getElementById(id).textContent = v; };
+  txt("f-benef",   BON.beneficiaire || "");
+  txt("f-offert",  BON.offertPar    || "");
+  txt("f-validite",BON.valableJusqu);
+  txt("f-numero",  BON.numero || "N° à compléter");
+
+  const valeur = document.getElementById("f-valeur");
+  if (BON.prestation) {
+    // Bon « en nature » : une prestation, pas une somme.
+    document.getElementById("f-label-valeur").textContent = "Donne droit à";
+    valeur.className = "prestation";
+    valeur.textContent = BON.prestation;
+    txt("f-lettres", "");
+  } else {
+    valeur.className = "montant";
+    valeur.innerHTML = '<span class="dev">CHF</span>' +
+      Number(BON.montant).toLocaleString("fr-CH").replace(/\u202f|\u00a0/g, "'") + ".—";
+    txt("f-lettres", enLettres(BON.montant));
+  }
+})();
+</script>
+</body>
+</html>

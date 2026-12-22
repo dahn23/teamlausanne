@@ -48,3 +48,8 @@ site/en/
 
 # Archive jetable du site du club (depot manuel sur Netlify) : 5,4 Mo, jamais dans git.
 club-site-brouillon.zip
+
+# Bons cadeaux et factures fabriqués en local : ils portent le NOM et
+# l'ADRESSE d'un client, et ce dépôt est public. Le gabarit se committe,
+# jamais ce qu'il fabrique.
+tools/*.pdf
