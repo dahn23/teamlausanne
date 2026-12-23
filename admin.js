@@ -12450,7 +12450,7 @@ async function physThread(mountId, youthId) {
     <div class="mt-composer">
       <textarea class="mt-body" rows="2" placeholder="Écrire au jeune…"></textarea>
       <input type="url" class="mt-link" placeholder="Lien (https://…) — optionnel" />
-      <div class="mt-crow"><label class="mt-file-lbl">📎 Photo, vidéo ou document<input type="file" class="mt-file" hidden></label><span class="mt-file-name muted"></span><span class="spacer"></span><button type="button" class="mt-send">Envoyer</button></div>
+      <div class="mt-crow"><label class="mt-file-lbl">📷 Photo / vidéo<input type="file" class="mt-cam" accept="image/*,video/*,.jpg,.jpeg,.png,.heic,.heif,.mp4,.mov" capture="environment" hidden></label><label class="mt-file-lbl">📎 Fichier<input type="file" class="mt-file" hidden></label><span class="mt-file-name muted"></span><span class="spacer"></span><button type="button" class="mt-send">Envoyer</button></div>
       <span class="mt-status muted"></span>
     </div>`;
   const th = el.querySelector(".mt-thread"); th.scrollTop = th.scrollHeight;
@@ -12460,10 +12460,26 @@ async function physThread(mountId, youthId) {
     if (u?.signedUrl) window.open(u.signedUrl, "_blank"); else uiAlert("Impossible d'ouvrir le fichier.");
   }));
   el.querySelectorAll(".mt-del").forEach((b) => b.addEventListener("click", async () => { if (!await uiConfirm("Supprimer ce message ?")) return; await sb.rpc("phys_thread_delete", { p_id: b.dataset.id }); physThread(mountId, youthId); }));
-  const fi = el.querySelector(".mt-file");
-  fi.addEventListener("change", () => { el.querySelector(".mt-file-name").textContent = fi.files[0]?.name || ""; });
+  // Deux portes vers la MÊME pièce jointe (cf. le fil Mental) : « 📷 Photo /
+  // vidéo » ouvre l'appareil photo, « 📎 Fichier » laisse choisir. Un seul
+  // fichier par message, donc choisir dans l'une vide l'autre.
+  // ⚠ webImage convertit une photo HEIC d'iPhone en JPEG (sinon le jeune ne
+  // pourrait pas l'ouvrir) et rend les VIDÉOS telles quelles — c'est ce qui
+  // permet de l'appliquer ici sans trier, ce fil acceptant les deux.
+  const fi = el.querySelector(".mt-file"), cam = el.querySelector(".mt-cam");
+  const nomFichier = el.querySelector(".mt-file-name");
+  el._mtFichier = null;
+  const phChoisir = async (src) => {
+    const f0 = src.files[0]; if (!f0) return;
+    (src === fi ? cam : fi).value = "";
+    nomFichier.textContent = "Préparation…";
+    try { el._mtFichier = await webImage(f0, 2000); } catch (_) { el._mtFichier = f0; }
+    nomFichier.textContent = el._mtFichier.name || "";
+  };
+  fi.addEventListener("change", () => phChoisir(fi));
+  cam.addEventListener("change", () => phChoisir(cam));
   el.querySelector(".mt-send").addEventListener("click", async (e) => {
-    const body = el.querySelector(".mt-body").value.trim(), link = el.querySelector(".mt-link").value.trim(), f = fi.files[0], st = el.querySelector(".mt-status");
+    const body = el.querySelector(".mt-body").value.trim(), link = el.querySelector(".mt-link").value.trim(), f = el._mtFichier, st = el.querySelector(".mt-status");
     if (!body && !link && !f) return;
     if (f && f.size > 50 * 1024 * 1024) { st.textContent = "Fichier trop lourd (50 Mo au maximum)."; return; }
     e.currentTarget.disabled = true; st.textContent = "Envoi…";
@@ -21981,11 +21997,29 @@ async function mentalThread(mountId, youthId) {
     <div class="mt-composer">
       <textarea class="mt-body" rows="2" placeholder="Écrire un message au jeune…"></textarea>
       <input type="url" class="mt-link" placeholder="Lien (https://…) — optionnel" />
-      <div class="mt-crow"><label class="mt-file-lbl">📎 Document<input type="file" class="mt-file" hidden></label><span class="mt-file-name muted"></span><span class="spacer"></span><button type="button" class="mt-send">Envoyer</button></div>
+      <div class="mt-crow"><label class="mt-file-lbl">📷 Photo<input type="file" class="mt-cam" accept="image/*,.jpg,.jpeg,.png,.heic,.heif" capture="environment" hidden></label><label class="mt-file-lbl">📎 Document<input type="file" class="mt-file" hidden></label><span class="mt-file-name muted"></span><span class="spacer"></span><button type="button" class="mt-send">Envoyer</button></div>
       <span class="mt-status muted"></span>
     </div>`;
-  const fi = el.querySelector(".mt-file");
-  fi.addEventListener("change", () => { el.querySelector(".mt-file-name").textContent = fi.files[0]?.name || ""; });
+  // Deux portes vers la MÊME pièce jointe : « 📷 Photo » ouvre directement
+  // l'appareil photo (attribut capture), « 📎 Document » laisse choisir un
+  // fichier. Un seul fichier part par message, donc choisir dans l'une vide
+  // l'autre — sans ça on croirait en envoyer deux.
+  // ⚠ Une photo prise sur un iPhone arrive souvent en HEIC : stockée telle
+  // quelle, le jeune ne la verrait jamais (illisible dans Chrome — c'est le
+  // piège de la photo envoyée cinq fois sans jamais s'afficher). webImage la
+  // convertit en JPEG et la réduit, comme pour les médias et les notes de frais.
+  const fi = el.querySelector(".mt-file"), cam = el.querySelector(".mt-cam");
+  const nomFichier = el.querySelector(".mt-file-name");
+  el._mtFichier = null;
+  const mtChoisir = async (src) => {
+    const f0 = src.files[0]; if (!f0) return;
+    (src === fi ? cam : fi).value = "";
+    nomFichier.textContent = "Préparation…";
+    try { el._mtFichier = await webImage(f0, 2000); } catch (_) { el._mtFichier = f0; }
+    nomFichier.textContent = el._mtFichier.name || "";
+  };
+  fi.addEventListener("change", () => mtChoisir(fi));
+  cam.addEventListener("change", () => mtChoisir(cam));
   el.querySelector(".mt-send").addEventListener("click", () => mentalThreadSend(mountId, youthId, el));
   el.querySelectorAll(".mt-file-dl").forEach((b) => b.addEventListener("click", () => mtOpenFile(b.dataset.path)));
   el.querySelectorAll(".mt-del").forEach((b) => b.addEventListener("click", async () => { if (!await uiConfirm("Supprimer ce message ?")) return; await sb.rpc("mental_thread_delete", { p_id: b.dataset.id }); mentalThread(mountId, youthId); }));
@@ -22001,7 +22035,7 @@ function mtMsgHtml(m) {
 async function mentalThreadSend(mountId, youthId, el) {
   const body = el.querySelector(".mt-body").value.trim();
   const link = el.querySelector(".mt-link").value.trim();
-  const fi = el.querySelector(".mt-file"), f = fi.files[0];
+  const f = el._mtFichier;   // posé par mtChoisir : photo ou document, déjà converti si besoin
   if (!body && !link && !f) return;
   const st = el.querySelector(".mt-status"); st.textContent = "Envoi…";
   let file_path = null, file_name = null;

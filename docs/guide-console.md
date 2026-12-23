@@ -1804,7 +1804,14 @@ désormais sur **Application**.
 haut, avec le début du dernier message et une **pastille rouge** quand le
 jeune a écrit depuis ton dernier passage ; à droite le fil, avec sa zone de
 saisie et ses pièces jointes — c'est le même composant que dans Physique et
-dans la fiche, donc les mêmes droits et le même envoi. Les puces filtrent :
+dans la fiche, donc les mêmes droits et le même envoi. La zone de saisie offre **deux
+boutons** : un qui ouvre directement l'**appareil photo** du téléphone, et un
+qui va chercher un **fichier** déjà enregistré. Un seul fichier part par
+message, donc choisir dans l'un vide l'autre. Dans **Mental** c'est
+« 📷 Photo » et « 📎 Document » ; dans **Prépa physique**, « 📷 Photo / vidéo »
+et « 📎 Fichier », la caméra y filmant aussi un mouvement. Une photo d'iPhone
+(HEIC) est convertie en JPEG à l'envoi, sinon le jeune ne pourrait pas
+l'ouvrir ; les vidéos partent telles quelles. Les puces filtrent :
 **Toutes**, **Non lues**, et le canal (ces deux dernières n'apparaissent que
 pour qui voit les deux canaux, c'est-à-dire le head coach et la direction).
 Ouvrir une conversation vaut lecture : la pastille et le compteur du menu

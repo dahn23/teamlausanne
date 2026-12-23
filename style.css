@@ -1214,7 +1214,15 @@ html{-webkit-tap-highlight-color:transparent}
 .mt-del{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:.8rem;margin-left:auto}
 .mt-composer{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .mt-composer .mt-body,.mt-composer .mt-link{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;box-sizing:border-box}
-.mt-crow{display:flex;align-items:center;gap:10px}
+/* Le nom du fichier doit pouvoir RÉTRÉCIR : une photo prise à l'appareil
+   s'appelle IMG_20261223_144501.jpg, et sur un téléphone ces 190 px
+   poussaient « Envoyer » hors de l'écran (mesuré à 375 px : 427 px de contenu
+   pour 349 px de place). min-width:0 est indispensable — sans lui un élément
+   flex refuse de passer sous la largeur de son texte. flex-wrap est le filet :
+   si ça ne tient toujours pas, le bouton descend d'une ligne au lieu de sortir. */
+.mt-crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mt-crow .mt-file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-crow .mt-file-lbl{flex:none}
 .mt-file-lbl{cursor:pointer;font-size:.85rem;color:#123cc4;font-weight:600}
 .mt-crow .spacer{flex:1}
 .mt-crow .mt-send{background:#123cc4;color:#fff;border:0;border-radius:9px;padding:9px 18px;font-weight:700;cursor:pointer}
